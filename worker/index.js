@@ -7,6 +7,7 @@
  *    `X-Robots-Tag: noindex, nofollow` and serve a crawlable /robots.txt without a sitemap, so
  *    crawlers can see the noindex
  *  - keep /version.txt uncacheable so deploy verification always sees the live build
+ *  - answer 500 (with the same headers) and log one line if the static assets binding throws
  *
  * No dependencies. The CSP is assembled in ./csp.js from hashes that the build writes to
  * ./csp.generated.js (see scripts/build-csp.mjs).
@@ -101,6 +102,25 @@ export default {
       )
     }
 
-    return withHeaders(await env.ASSETS.fetch(request), env, url)
+    try {
+      return withHeaders(await env.ASSETS.fetch(request), env, url)
+    } catch {
+      // One structured line for Workers Logs. Method and path only: no query string, no headers.
+      console.error(
+        JSON.stringify({
+          event: "assets_fetch_failed",
+          method: request.method,
+          pathname: url.pathname,
+        }),
+      )
+      return withHeaders(
+        new Response(request.method === "HEAD" ? null : "Internal Server Error\n", {
+          status: 500,
+          headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+        }),
+        env,
+        url,
+      )
+    }
   },
 }

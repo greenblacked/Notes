@@ -231,7 +231,7 @@ run_checks() {
     fail_on home "GET / returned HTTP $code"
   fi
 
-  for h in strict-transport-security content-security-policy x-content-type-options referrer-policy permissions-policy; do
+  for h in strict-transport-security content-security-policy x-content-type-options referrer-policy permissions-policy cross-origin-opener-policy; do
     v="$(header_value home "$h")"
     if [[ -n "$v" ]]; then
       pass "header $h present"
