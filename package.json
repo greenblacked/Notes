@@ -57,7 +57,7 @@
     "mdast-util-to-hast": "^13.2.1",
     "mdast-util-to-string": "^4.0.0",
     "micromorph": "^0.4.5",
-    "minimatch": "^10.2.6",
+    "minimatch": "^11.0.9",
     "preact": "^10.29.8",
     "preact-render-to-string": "^6.8.1",
     "pretty-bytes": "^7.2.0",
