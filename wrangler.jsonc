@@ -30,8 +30,10 @@
     // Quartz emits 404.html; serve it (with a 404 status) for unknown paths.
     "not_found_handling": "404-page",
   },
-  // Workers Logs: the Worker logs one JSON line when the assets binding throws.
-  "observability": { "enabled": true },
+  // Workers Logs: the Worker logs one JSON line (method and pathname only) when the assets binding
+  // throws. Automatic invocation logs are off because they record the full URL with the query string.
+  // Preview settings are not inherited, so the stage Preview has no Workers Logs.
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
   "vars": { "ENVIRONMENT": "production" },
   // Preview settings are not inherited from the top level.
   "previews": {

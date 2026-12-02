@@ -10,7 +10,7 @@ test("wrangler.jsonc: one Worker, production vars, Preview vars, Preview-enabled
   assert.equal(rawConfig.vars?.ENVIRONMENT, "production")
   assert.equal(rawConfig.previews?.vars?.ENVIRONMENT, "preview")
   assert.equal(rawConfig.workers_dev, true)
-  assert.deepEqual(rawConfig.observability, { enabled: true })
+  assert.deepEqual(rawConfig.observability, { enabled: true, logs: { invocation_logs: false } })
   assert.deepEqual(rawConfig.routes, [
     { pattern: "notes.szolotov.com", custom_domain: true, previews_enabled: true },
   ])
