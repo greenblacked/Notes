@@ -282,7 +282,11 @@ jobs:
       # (fetched when the step runs, not taken from the event payload, which keeps the body as it
       # was when the run started: a footer appended at creation and cleaned afterwards is gone
       # on a re-run) must carry no tooling attribution. A zero `before`
-      # (first push) checks only the head commit. Runs before any downloaded tool.
+      # (first push) checks only the head commit; any other range that cannot be listed fails.
+      # The checker runs from the pull request's base commit (a push: the previous main tip),
+      # never from the head, so a pull request cannot rewrite the check that judges it (bootstrap
+      # exception: a first push has no previous tip, so the checker runs from the pushed head).
+      # Runs before any downloaded tool.
       - name: Require no tooling attribution
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -293,12 +297,34 @@ jobs:
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
           PUSH_BEFORE: ${{ github.event.before }}
           PUSH_AFTER: ${{ github.event.after }}
+          GIT_NO_REPLACE_OBJECTS: "1"
         run: |
+          set -Eeuo pipefail
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            trusted_ref="$PR_BASE"
+          elif [[ "$PUSH_BEFORE" =~ ^0+$ ]]; then
+            trusted_ref="$PUSH_AFTER"
+          else
+            trusted_ref="$PUSH_BEFORE"
+          fi
+          if [[ ! "$trusted_ref" =~ ^[0-9a-f]{40}$ ]] || ! git cat-file -e "$trusted_ref^{commit}" 2>/dev/null; then
+            echo "::error::The trusted commit '$trusted_ref' is not in this checkout; refusing to run the attribution check."
+            exit 1
+          fi
+          mode="" type=""
+          read -r mode type _ < <(git ls-tree "$trusted_ref" -- scripts/check-attribution.mjs) || true
+          if [[ "$type" != "blob" || ! "$mode" =~ ^100(644|755)$ ]]; then
+            echo "::error::The commit $trusted_ref has no scripts/check-attribution.mjs."
+            exit 1
+          fi
+          checker="$RUNNER_TEMP/trusted-attribution"
+          mkdir "$checker"
+          git show "$trusted_ref:scripts/check-attribution.mjs" >"$checker/check-attribution.mjs"
           if [[ "$EVENT_NAME" == "pull_request" ]]; then
             gh api "repos/$GH_REPO/pulls/$PR_NUMBER" | jq '{pull_request: .}' >"$RUNNER_TEMP/pr.json"
-            node scripts/check-attribution.mjs --range "$PR_BASE..$PR_HEAD" --event "$RUNNER_TEMP/pr.json"
+            node "$checker/check-attribution.mjs" --range "$PR_BASE..$PR_HEAD" --event "$RUNNER_TEMP/pr.json"
           else
-            node scripts/check-attribution.mjs --range "$PUSH_BEFORE..$PUSH_AFTER"
+            node "$checker/check-attribution.mjs" --range "$PUSH_BEFORE..$PUSH_AFTER"
           fi
 
       # The head branch becomes the source ref in the merge commit subject, which stays in the

@@ -211,6 +211,12 @@ test("the attribution check runs in the workflow lint job and gates CI OK", () =
   assert.ok(attribution < idx("Install zizmor"))
   const checkout = job.steps.find((s) => (s.uses ?? "").startsWith("actions/checkout"))
   assert.equal(checkout.with["fetch-depth"], 0)
+  // The checker is read from the base commit (a push: the previous tip), never from the head.
+  assert.match(step.run, /git show "\$trusted_ref:scripts\/check-attribution\.mjs"/)
+  assert.match(step.run, /trusted_ref="\$PR_BASE"/)
+  assert.match(step.run, /node "\$checker\/check-attribution\.mjs"/)
+  assert.doesNotMatch(step.run, /node scripts\/check-attribution\.mjs/)
+  assert.equal(step.env.GIT_NO_REPLACE_OBJECTS, "1")
 })
 
 test("a text/ pull request may change only notes: the check runs early in the workflow lint job, from the base commit", () => {
