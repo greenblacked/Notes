@@ -116,3 +116,13 @@ test("the real content directory scans without failing", () => {
   assert.equal(r.status, 0, r.stderr)
   assert.match(r.stdout, /^score\ttype\tcmds/)
 })
+
+test("only the top-level templates/ folder is skipped, a nested one is scanned", () => {
+  const dir = tree({
+    "templates/top.md": note("pattern", "body"),
+    "patterns/templates/nested.md": note("pattern", "body"),
+  })
+  const paths = loadAll(dir).map((n) => n.path)
+  assert.equal(paths.length, 1, paths.join("|"))
+  assert.match(paths[0], /patterns\/templates\/nested\.md$/)
+})

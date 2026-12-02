@@ -31,7 +31,8 @@ import YAML from "yaml"
 export const EVIDENCE_LEVELS = ["source-reviewed", "lab-tested", "operationally-verified"]
 
 const SKIPPED_FILES = new Set(["index.md", "tags.md"])
-// content/templates/ holds copy-me files; Quartz ignores it (ignorePatterns), so they are not notes.
+// content/templates/ holds copy-me files; Quartz ignores only that top-level folder (ignorePatterns),
+// so only a direct child of the content root is skipped; a nested templates/ folder is published.
 const SKIPPED_DIRS = new Set(["templates"])
 const MAX_REVIEW_DAYS = 366
 const EXECUTABLE_SECTIONS = [
@@ -418,11 +419,11 @@ export function formatQueue(queue) {
   return { text: `${text.join("\n")}\n`, markdown: `${md.join("\n")}\n` }
 }
 
-function* walk(dir) {
+function* walk(dir, isRoot = true) {
   for (const name of readdirSync(dir).sort()) {
     const full = join(dir, name)
     if (statSync(full).isDirectory()) {
-      if (!SKIPPED_DIRS.has(name)) yield* walk(full)
+      if (!(isRoot && SKIPPED_DIRS.has(name))) yield* walk(full, false)
     } else if (name.endsWith(".md") && !SKIPPED_FILES.has(basename(name))) yield full
   }
 }
