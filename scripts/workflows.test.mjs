@@ -14,15 +14,29 @@ const files = readdirSync(dir)
 const raw = Object.fromEntries(files.map((f) => [f, readFileSync(join(dir, f), "utf8")]))
 const wf = Object.fromEntries(files.map((f) => [f, parse(raw[f])]))
 
-test("the workflow set is exactly ci, cut-release, delete-merged-branches, deploy-production, deploy-stage and text-release", () => {
+test("the workflow set is exactly ci, cut-release, delete-merged-branches, deploy-production, deploy-stage, strip-pr-attribution and text-release", () => {
   assert.deepEqual(files, [
     "ci.yml",
     "cut-release.yml",
     "delete-merged-branches.yml",
     "deploy-production.yml",
     "deploy-stage.yml",
+    "strip-pr-attribution.yml",
     "text-release.yml",
   ])
+})
+
+test("strip-pr-attribution only edits same-repository PR bodies and never runs PR code", () => {
+  const w = wf["strip-pr-attribution.yml"]
+  assert.deepEqual(w.on, {
+    pull_request: { types: ["opened", "edited", "reopened"], branches: ["main"] },
+  })
+  assert.deepEqual(Object.keys(w.jobs), ["strip"])
+  const job = w.jobs.strip
+  assert.deepEqual(job.permissions, { "pull-requests": "write" })
+  assert.match(job.if, /head\.repo\.full_name == github\.repository/)
+  for (const step of job.steps) assert.equal(step.uses, undefined, "no actions, no checkout")
+  assert.match(job.steps[0].run, /gh api -X PATCH "repos\/\$GH_REPO\/pulls\/\$PR_NUMBER"/)
 })
 
 test("every workflow drops all token permissions and every job declares its own", () => {

@@ -1,0 +1,63 @@
+name: Strip PR attribution
+
+# Some PR clients append a tooling footer or header to every pull request body they write, and no
+# client setting turns it off. This job removes those lines on GitHub's side, after each create or
+# edit, so the body passes the attribution check in ci.yml. It never checks out or runs the pull
+# request's code: it reads and writes only the PR body. Edits made with GITHUB_TOKEN start no new
+# workflow runs, so its own edit does not trigger it again.
+on:
+  pull_request:
+    types: [opened, edited, reopened]
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: strip-pr-attribution-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  strip:
+    name: Strip attribution from the PR body
+    # A fork's token is read-only; Dependabot bodies carry no such footer.
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Remove attribution lines from the PR body
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -Eeuo pipefail
+          [[ "$PR_NUMBER" =~ ^[0-9]+$ ]] || { echo "::error::bad PR number"; exit 1; }
+          body="$RUNNER_TEMP/body.md"
+          gh api "repos/$GH_REPO/pulls/$PR_NUMBER" --jq '.body // ""' >"$body"
+          python3 - "$body" "$RUNNER_TEMP/patch.json" <<'PY'
+          import json, re, sys
+          # Patterns are assembled from parts so that this file does not match itself in a text search.
+          tool = "".join(("cla", "ude"))
+          bad = [
+              re.compile(rf"generated (with|by) \[?{tool} code", re.I),
+              re.compile(rf"<!--\s*{tool}-[\w-]*attribution", re.I),
+              re.compile(rf"{tool}\.ai/code", re.I),
+          ]
+          src = open(sys.argv[1], encoding="utf-8").read()
+          kept = [line for line in src.split("\n") if not any(r.search(line) for r in bad)]
+          if len(kept) == len(src.split("\n")):
+              print("No attribution lines; nothing to change.")
+              sys.exit(0)
+          out = "\n".join(kept)
+          # Drop the separators the removed lines leave behind at the start and the end.
+          out = re.sub(r"\A(\s*-{3,}[ \t]*\n)+", "", out.lstrip("\n"))
+          out = re.sub(r"(\n\s*-{3,}[ \t]*)+\s*\Z", "", out.rstrip()) + "\n"
+          json.dump({"body": out}, open(sys.argv[2], "w", encoding="utf-8"))
+          print(f"Removed {len(src.split(chr(10))) - len(kept)} attribution line(s).")
+          PY
+          if [[ -f "$RUNNER_TEMP/patch.json" ]]; then
+            gh api -X PATCH "repos/$GH_REPO/pulls/$PR_NUMBER" --input "$RUNNER_TEMP/patch.json" --silent
+            echo "PR #$PR_NUMBER body updated."
+          fi

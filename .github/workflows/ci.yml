@@ -321,8 +321,16 @@ jobs:
           mkdir "$checker"
           git show "$trusted_ref:scripts/check-attribution.mjs" >"$checker/check-attribution.mjs"
           if [[ "$EVENT_NAME" == "pull_request" ]]; then
-            gh api "repos/$GH_REPO/pulls/$PR_NUMBER" | jq '{pull_request: .}' >"$RUNNER_TEMP/pr.json"
-            node "$checker/check-attribution.mjs" --range "$PR_BASE..$PR_HEAD" --event "$RUNNER_TEMP/pr.json"
+            # strip-pr-attribution.yml cleans a footer appended at creation a few seconds after
+            # the PR opens; give it that time before failing.
+            for attempt in 1 2 3; do
+              gh api "repos/$GH_REPO/pulls/$PR_NUMBER" | jq '{pull_request: .}' >"$RUNNER_TEMP/pr.json"
+              if node "$checker/check-attribution.mjs" --range "$PR_BASE..$PR_HEAD" --event "$RUNNER_TEMP/pr.json"; then
+                exit 0
+              fi
+              [[ "$attempt" -lt 3 ]] && sleep 20
+            done
+            exit 1
           else
             node "$checker/check-attribution.mjs" --range "$PUSH_BEFORE..$PUSH_AFTER"
           fi
