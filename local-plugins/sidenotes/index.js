@@ -1,7 +1,7 @@
 // Turns Markdown footnotes into sidenotes. Every footnote reference gets a sibling
 // `<span class="sidenote">` with a copy of the footnote text, and the footnotes section is marked
 // with `data-sidenotes`. Nothing is hidden here: quartz/styles/custom.scss shows the sidenotes
-// and hides the footnotes section from 1200px up, and does the opposite below that, so the page
+// and hides the footnotes section from 1280px up, and does the opposite below that, so the page
 // needs no script.
 //
 // A page is converted only as a whole: every footnote must be plain paragraphs (no lists, code

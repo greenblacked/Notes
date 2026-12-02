@@ -39,12 +39,8 @@ const SECURITY =
 const TYPE_WEIGHT = {
   runbook: 4,
   pattern: 2,
-  architecture: 2,
-  compliance: 2,
-  ai: 2,
   standard: 1,
   tool: 1,
-  management: 1,
   guide: 1,
   reference: 1,
   note: 1,
