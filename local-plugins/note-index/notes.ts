@@ -1,15 +1,14 @@
 import type { QuartzPluginData } from "../../quartz/plugins/vfile"
 import { SECTIONS } from "../top-bar/sections"
 
-/** Templates are copied, not read, so they stay out of the index. The All notes page lists notes; it is not one. */
+/** The All notes page lists notes; it is not one. Templates live in content/templates/, which Quartz ignores. */
 export const isNote = (slug: string) =>
   slug !== "index" &&
   slug !== "404" &&
   slug !== "tags" &&
   slug !== "all-notes" &&
   !slug.startsWith("tags/") &&
-  !slug.endsWith("/index") &&
-  !slug.endsWith("/template")
+  !slug.endsWith("/index")
 
 /** First folder of a slug; "" for a note at the top level of content/. */
 export const folderOf = (slug: string) => (slug.includes("/") ? slug.split("/")[0] : "")

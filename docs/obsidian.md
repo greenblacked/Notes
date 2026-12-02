@@ -17,7 +17,7 @@ The notes live in `content/` as plain Markdown with YAML frontmatter and wikilin
 
 Quartz ignores `.obsidian` (see `ignorePatterns` in `quartz.config.yaml`), so it never reaches the site. The repository `.gitignore` excludes the per-device state: `content/.obsidian/workspace*.json`, `cache`, `plugins/` (community plugin data can contain tokens) and `themes/`. Shared vault settings such as `app.json`, `appearance.json`, `core-plugins.json` and `hotkeys.json` may be committed. Re-apply the settings above if they are not yet in the repository.
 
-Notes that must never be published go in a `private/` folder or a `templates/` folder; both are in Quartz's default ignore patterns.
+Notes that must never be published go in a `private/` folder or a `templates/` folder; both are listed in `ignorePatterns` in `quartz.config.yaml`. The note templates live in `content/templates/`.
 
 ## Option B: Quartz Syncer plugin (selective publishing)
 

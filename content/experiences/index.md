@@ -35,7 +35,7 @@ Both are real. A lab case is not a lesser thing — it is the only honest way to
 
 ## Writing one
 
-Start from [[experiences/template|the experience template]]. It has the frontmatter, the section order and the evidence subsections the checker requires. Keep the case short: the reader wants the mechanism and the rule, not the story.
+Start from the experience template (`content/templates/experience-template.md`). It has the frontmatter, the section order and the evidence subsections the checker requires. Keep the case short: the reader wants the mechanism and the rule, not the story.
 
 > [!tip] The test for a good case
 > After reading it, a colleague should be able to answer three questions without asking you: what was the actual cause, what would they see that tells them it is happening again, and what is the one thing to do first. If the note cannot answer those, it is not finished.

@@ -243,7 +243,7 @@ Escalation is a normal path, not a failure. Put both positions in the RFC and as
 
 ## From RFC to ADR
 
-The RFC is long, discursive and full of options. The ADR is short and records one decision ([[adr/template|the ADR template]]).
+The RFC is long, discursive and full of options. The ADR is short and records one decision (`content/templates/adr-template.md`).
 
 1. On acceptance, the author (or scribe) writes the ADR: context in a paragraph, the decision, consequences, alternatives in one line each, and a link to the RFC merge request.
 2. The ADR goes through its own short review and merges with status `accepted`.
@@ -293,7 +293,7 @@ done
 
 ## Related
 
-- [[adr/index|ADR index]] and [[adr/template|ADR template]]: where decisions end up.
+- [[adr/index|ADR index]] and the ADR template (`content/templates/adr-template.md`): where decisions end up.
 - [[stakeholder-communication]]: announcing the decision to the people it affects.
 - [[platform-threat-modelling]] and [[production-readiness-review]]: the security and operability follow-ups.
 - [[api-deprecation-policy]]: rules for changes that remove or change interfaces.

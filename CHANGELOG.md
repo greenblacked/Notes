@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ### Changed
 
+- **The ADR and experience templates are no longer published.** They moved from `content/adr/template.md` and `content/experiences/template.md` to `content/templates/adr-template.md` and `content/templates/experience-template.md`, a folder the existing `templates` ignore pattern in `quartz.config.yaml` already covers. `check-notes` and `scan:unrated` skip that folder, and links to the old paths are now plain file paths.
 - **An operational claim must name its case.** A note that declares `operationally-verified` and is not itself in `content/experiences/` now needs an `### Operational check` that links to the case recording it; `npm run check:notes` fails otherwise. Before this the subsection only had to be non-empty, so a paragraph of confident prose passed. The check is in `scripts/check-notes.mjs` with tests, and the rule is written into the note contract.
 
 ### Removed

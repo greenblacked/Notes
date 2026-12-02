@@ -16,7 +16,7 @@ An Architecture Decision Record (ADR) captures one significant decision: the con
 - Files are named `NNNN-short-kebab-title.md`, for example `0001-gitops-with-argocd.md`.
 - `NNNN` is a four-digit, zero-padded sequence number. Numbers are never reused or renumbered, even if a record is rejected or superseded.
 - The note `title` is the decision in sentence case without the number, and the file stem (for example `0001-gitops-with-argocd`) is what wikilinks use. Optional `aliases` such as `ADR-0001` add short names.
-- Start from [[adr/template|the ADR template]].
+- Start from the ADR template (`content/templates/adr-template.md`).
 
 ## Lifecycle
 

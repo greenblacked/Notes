@@ -108,4 +108,4 @@ Choose **OpenTofu** when open source governance matters, you want built-in state
 
 ## Recommendation for a GCP shop
 
-If you do not use HCP Terraform and have no support contract, OpenTofu is a reasonable default for new work: GCS backend, Google provider and GitLab CI all work the same. For an existing estate that is stable on Terraform, there is no urgent reason to migrate; schedule it when you next upgrade tooling and have a clean plan. Wherever you land, pin the binary version in CI, keep one tool per state, and record the decision as an ADR (see [[adr/template|the ADR template]]).
+If you do not use HCP Terraform and have no support contract, OpenTofu is a reasonable default for new work: GCS backend, Google provider and GitLab CI all work the same. For an existing estate that is stable on Terraform, there is no urgent reason to migrate; schedule it when you next upgrade tooling and have a clean plan. Wherever you land, pin the binary version in CI, keep one tool per state, and record the decision as an ADR (see `content/templates/adr-template.md`).

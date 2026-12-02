@@ -10,7 +10,7 @@ This file holds the state, the backlog and the decisions that are still open.
 
 | Thing                                                | State                                                                                      |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `content/experiences/` section                       | Added, registered in the top bar, with an index and a template                             |
+| `content/experiences/` section                       | Added, registered in the top bar, with an index (the template is in `content/templates/`)  |
 | The standard                                         | Written                                                                                    |
 | ADR 0063                                             | Accepted                                                                                   |
 | Checker rule: an operational claim links to its case | Implemented in `scripts/check-notes.mjs`, with tests                                       |
