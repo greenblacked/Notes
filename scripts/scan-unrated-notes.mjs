@@ -20,6 +20,7 @@ import { pathToFileURL } from "node:url"
 import { parseNote } from "./check-notes.mjs"
 
 const SKIPPED = new Set(["tags.md"])
+// Top-level content/templates/ only, matching Quartz ignorePatterns.
 const SKIPPED_DIRS = new Set(["templates"])
 const RUNNABLE = new Set([
   "bash",
@@ -71,11 +72,11 @@ function linkSlug(target) {
   return bare.includes("/") ? bare.slice(bare.lastIndexOf("/") + 1) : bare
 }
 
-function* walk(dir) {
+function* walk(dir, isRoot = true) {
   for (const name of readdirSync(dir).sort()) {
     const full = join(dir, name)
     if (statSync(full).isDirectory()) {
-      if (!SKIPPED_DIRS.has(name)) yield* walk(full)
+      if (!(isRoot && SKIPPED_DIRS.has(name))) yield* walk(full, false)
     } else if (name.endsWith(".md") && !SKIPPED.has(basename(name))) yield full
   }
 }

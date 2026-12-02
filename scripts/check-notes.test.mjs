@@ -345,6 +345,16 @@ test("files under templates/ and index.md are skipped", () => {
   assert.equal(r.status, 0, r.stdout)
 })
 
+test("only the top-level templates/ folder is skipped, a nested one is checked", () => {
+  const bad = note({ fm: { evidence: "nope" } })
+  const top = tree({ "templates/x.md": bad })
+  assert.equal(run(top).status, 0, run(top).stdout)
+  const nested = tree({ "patterns/templates/x.md": bad })
+  const r = run(nested)
+  assert.notEqual(r.status, 0, r.stdout)
+  assert.match(r.stdout, /patterns\/templates\/x\.md/)
+})
+
 test("quoted and unquoted dates both work", () => {
   const quoted = note({ fm: { reviewed: '"2026-10-20"', "review-due": '"2027-04-20"' } })
   assert.deepEqual(problems(quoted), [])
