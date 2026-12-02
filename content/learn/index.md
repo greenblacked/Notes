@@ -219,7 +219,7 @@ Each core lesson shows its stage, its number in the path and the previous and ne
 
 - `junior` [[learn/study-system-retrieval-and-deliberate-practice|Career 02: A study system that sticks]]
 - `junior-middle` [[learn/reading-official-docs-release-notes-and-source|Career 03: Reading official docs, release notes and source]]
-- `junior-middle` [[learn/writing-runbooks-and-technical-docs|Career 04: Writing runbooks a stranger can follow]]
+- `junior-middle` [[learn/writing-runbooks-and-technical-docs|Career 04: Writing runbooks and technical docs a stranger can follow]]
 - `junior-middle` [[learn/giving-a-tech-talk-or-demo|Career 05: Giving a technical talk or an internal demo]]
 - `junior` [[learn/asking-for-help-and-contributing-to-communities|Career 06: Asking for help and contributing to open source]]
 - `middle` [[learn/breaking-down-and-estimating-infrastructure-work|Career 07: Breaking down and estimating infrastructure work]]

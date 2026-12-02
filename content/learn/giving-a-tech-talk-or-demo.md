@@ -147,7 +147,7 @@ Run these in Lab A, with Lab B (the kind cluster `lab`) for the demo script. All
    kubectl get pods -l app=web
 
    echo
-   echo "Demo finished. Clean up with: kubectl delete deployment web"
+   echo "Demo finished. Clean up with: kubectl --context kind-lab delete deployment web"
    EOF
    bash -n ~/lab-notes/talk/demo.sh && echo syntax ok
    ```
@@ -167,7 +167,7 @@ Run these in Lab A, with Lab B (the kind cluster `lab`) for the demo script. All
    Clean up:
 
    ```bash
-   kubectl delete deployment web
+   kubectl --context kind-lab delete deployment web
    ```
 
    Expected: `deployment.apps "web" deleted`.
@@ -179,7 +179,7 @@ Run these in Lab A, with Lab B (the kind cluster `lab`) for the demo script. All
    cd ~/lab-notes/talk
    bash demo.sh 2>&1 | tee demo-transcript.txt
    test -s demo-transcript.txt && echo "transcript not empty"
-   kubectl delete deployment web
+   kubectl --context kind-lab delete deployment web
    ```
 
    Expected: the same output as before, then `transcript not empty`, then `deployment.apps "web" deleted`.
@@ -192,7 +192,7 @@ Run these in Lab A, with Lab B (the kind cluster `lab`) for the demo script. All
    bash ~/lab-notes/talk/demo.sh
    end=$(date +%s)
    echo "elapsed: $((end - start)) seconds"
-   kubectl delete deployment web
+   kubectl --context kind-lab delete deployment web
    ```
 
    Expected: your demo output, then a line such as `elapsed: 95 seconds`. The number depends on how fast you press Enter and how fast the cluster pulls the image.

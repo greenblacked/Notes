@@ -14,6 +14,9 @@ draft: false
 
 Most resignations are not a surprise to the person leaving. They are a surprise to the manager, because the signals were there for months and nobody asked the right question while the engineer was still happy. This note describes how a platform team manager learns why people stay, notices when that is changing, acts early, and learns honestly from the people who leave anyway.
 
+> [!warning] Not legal or HR advice
+> Records about individuals, exit interviews and counter-offers are governed by employment and data-protection rules that differ by country and contract. Ask HR and employment counsel before you keep, share or act on them.
+
 > [!info] Scope and what is not verified
 > This is a practice guide. The examples are invented, nothing here was measured, and the sources were not re-checked. Adapt the habits to your organisation's HR policy, local employment law and decision rights.
 
@@ -40,7 +43,7 @@ Not every departure is a problem to solve. Separating them keeps the review hone
 
 **Who classifies.** The manager proposes the classification and agrees it with their own manager and HR. It is a judgement, so a second view stops it from being used to excuse a bad outcome ("they were never going to stay").
 
-**Keep it confidential.** The classification is a management record. It is never shown to the team, never shared with the leaver and never used as a label on a person's reputation.
+**Keep it confidential.** The classification is a management record. It is not shown to the team, not shared proactively with the leaver and never used as a label on a person's reputation.
 
 **Why the split matters.** The causes of regretted attrition are the ones worth learning from. A team that counts every departure the same way learns nothing from a planned transfer and hides the departures that hurt. The same split is useful elsewhere: attrition appears as an assumption in [[engineering-budget-planning]] and as a risk in [[quarterly-engineering-review]], and both are more useful when regretted leavers are counted apart.
 
@@ -84,7 +87,7 @@ Handle these signals carefully:
 
 - **Do not speculate about personal life, health or family.** A change in someone's behaviour is a reason to ask how things are going, not to guess why.
 - **Do not monitor covertly.** No watching of messaging activity, working hours or job-site visits. Use what the engineer tells you and the workload data the team already shares.
-- **Keep written notes minimal and factual.** Record what was said and what you agreed to do, not your theory about the person. Store notes as HR policy requires and no wider than that.
+- **Keep written notes minimal and factual.** Record what was said and what you agreed to do, not your theory about the person. Store notes as HR policy requires and no wider than that. Write them as if the person may one day read them: in many jurisdictions (GDPR and UK GDPR, for example) people have a right to request records held about them.
 
 ## Acting on risk
 

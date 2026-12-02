@@ -128,6 +128,7 @@ Run these in Lab A, with Lab B (the kind cluster `lab`) for exercises 2 and 3. A
      helm version --short
      terraform version || tofu version
    } > ~/lab-notes/help/versions.txt 2>&1
+   # Connection errors can include the API server address: redact versions.txt before you share it.
    cat ~/lab-notes/help/versions.txt
    ```
 
@@ -181,7 +182,7 @@ Run these in Lab A, with Lab B (the kind cluster `lab`) for exercises 2 and 3. A
    Expected: three lines with `app.example.com` and `192.0.2.10` in place of the original values, and no output from `grep`.
    If you see something else: on macOS, `sed -E` works, but `\b` is not supported by the BSD `sed`; if the addresses are not replaced, install GNU sed (`gsed`) or use `perl -pe` instead. On Windows, use Git Bash or WSL. The hostnames and addresses in this sample are made up for the exercise. Real redaction needs a human read as well: patterns will not catch everything, such as customer names or tokens in unusual formats.
 
-5. **Make a docs fix with a sign-off.** Work in a throwaway repository, not a real project.
+5. **Make a docs fix with a sign-off.** Work in a throwaway repository, not a real project. The first command deletes only `~/lab-notes/help/demo-repo`, and nothing else.
 
    ```bash
    rm -rf ~/lab-notes/help/demo-repo && mkdir -p ~/lab-notes/help/demo-repo && cd ~/lab-notes/help/demo-repo
@@ -207,7 +208,7 @@ Run these in Lab A, with Lab B (the kind cluster `lab`) for exercises 2 and 3. A
    Expected: no output.
    If you see something else: `rm` reports a permission error only if you changed permissions; fix them with `chmod -R u+w` on that folder, then run it again.
 
-6. **Write the final question and have it reviewed.** Copy the template to `~/lab-notes/help/question.md`, fill it in for a real problem you hit recently, and attach the contents of `versions.txt` and the smallest reproduction. Ask a colleague to read only that file and tell you what they would need to ask next.
+6. **Write the final question and have it reviewed.** Copy the template to `~/lab-notes/help/question.md`, fill it in for a real problem you hit recently, and attach the contents of `versions.txt` (read it first and redact any API server address or hostname from connection errors) and the smallest reproduction. Ask a colleague to read only that file and tell you what they would need to ask next.
 
    ```bash
    cp ~/lab-notes/help/question-template.md ~/lab-notes/help/question.md

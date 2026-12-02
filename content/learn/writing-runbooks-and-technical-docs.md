@@ -188,9 +188,10 @@ Run these in Lab A, except exercise 3, which uses Lab B (the kind cluster `lab`)
 3. **Break a Deployment and follow the runbook.** First confirm the context, then create the Deployment with the pinned image.
 
    ```bash
+   [ "$(kubectl config current-context)" = kind-lab ] || { echo "wrong context" >&2; return 1 2>/dev/null || exit 1; }
    kubectl config current-context
-   kubectl create deployment web --image=nginxinc/nginx-unprivileged:1.27-alpine --port=8080
-   kubectl rollout status deployment/web --timeout=60s
+   kubectl --context kind-lab create deployment web --image=nginxinc/nginx-unprivileged:1.27-alpine --port=8080
+   kubectl --context kind-lab rollout status deployment/web --timeout=60s
    ```
 
    Expected: `kind-lab`, then `deployment.apps/web created`, then `deployment "web" successfully rolled out`.
@@ -199,8 +200,8 @@ Run these in Lab A, except exercise 3, which uses Lab B (the kind cluster `lab`)
    Now break it with a tag that does not exist. The `'*='` form sets the image on every container, so you do not need the container's name.
 
    ```bash
-   kubectl set image deployment/web '*=nginxinc/nginx-unprivileged:no-such-tag'
-   kubectl rollout status deployment/web --timeout=60s
+   kubectl --context kind-lab set image deployment/web '*=nginxinc/nginx-unprivileged:no-such-tag'
+   kubectl --context kind-lab rollout status deployment/web --timeout=60s
    ```
 
    Expected (illustrative): a waiting message, then after about 60 seconds an error that the wait timed out, and a non-zero exit status.
@@ -215,9 +216,9 @@ Run these in Lab A, except exercise 3, which uses Lab B (the kind cluster `lab`)
    Follow the runbook steps. Confirm the cause, undo and verify:
 
    ```bash
-   kubectl get pods
-   kubectl rollout undo deployment/web
-   kubectl rollout status deployment/web --timeout=60s
+   kubectl --context kind-lab get pods
+   kubectl --context kind-lab rollout undo deployment/web
+   kubectl --context kind-lab rollout status deployment/web --timeout=60s
    ```
 
    Expected (illustrative): the first command lists one Pod that is `Running` (the old one) and one in `ImagePullBackOff` or `ErrImagePull`; after the undo, `deployment "web" successfully rolled out`.
@@ -226,7 +227,7 @@ Run these in Lab A, except exercise 3, which uses Lab B (the kind cluster `lab`)
    Paste each command and its real output into the Steps, Confirm and Verify sections of your runbook, and fill in Rollback from what you just did. Then clean up:
 
    ```bash
-   kubectl delete deployment web
+   kubectl --context kind-lab delete deployment web
    ```
 
    Expected: `deployment.apps "web" deleted`.
