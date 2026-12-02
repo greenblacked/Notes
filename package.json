@@ -113,7 +113,7 @@
     "prettier": "3.9.10",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "wrangler": "4.152.0"
+    "wrangler": "4.168.0"
   },
   "overrides": {
     "lodash-es": "^4.18.1",
