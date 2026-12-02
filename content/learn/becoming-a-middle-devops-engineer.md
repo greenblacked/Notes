@@ -16,7 +16,7 @@ draft: false
 
 > [!info] Level: middle | Time: about 8 h, then weeks of practice | You need: [[learn/on-call-incidents-and-postmortems|Incidents 02: On-call, incidents and postmortems]] and most of the earlier lessons | Lab: Lab B (the kind cluster `lab`) and Lab A, from [[learn/lab-setup|Start 01: Set up your lab]]; the Terraform exercise needs Terraform or OpenTofu installed
 
-This is the last core lesson of the path; two optional Going deeper lessons follow it. It does not teach one more tool. It describes what changes when you go from a junior engineer who completes tasks to a middle engineer who owns outcomes, and it gives you practical drills for the two moments where that shows: certifications and interviews.
+This is the last core lesson of the path; six optional Going deeper lessons follow it. It does not teach one more tool. It describes what changes when you go from a junior engineer who completes tasks to a middle engineer who owns outcomes, and it gives you practical drills for the two moments where that shows: certifications and interviews.
 
 The roadmap and the week-by-week plan live in [[learn/index|the learning path index]], so they are not repeated here.
 
@@ -579,7 +579,7 @@ An AI assistant can be a good study partner: ask it to quiz you, to explain a mi
 
 You have reached the end of the core path. Previous lesson: [[learn/on-call-incidents-and-postmortems|Incidents 02: On-call, incidents and postmortems]].
 
-Going deeper (optional): [[learn/study-system-retrieval-and-deliberate-practice|Career 02: A study system that sticks]] and [[learn/reading-official-docs-release-notes-and-source|Career 03: Reading official docs, release notes and source]].
+Going deeper (optional): [[learn/study-system-retrieval-and-deliberate-practice|Career 02: A study system that sticks]], [[learn/reading-official-docs-release-notes-and-source|Career 03: Reading official docs, release notes and source]], [[learn/writing-runbooks-and-technical-docs|Career 04: Writing runbooks and technical docs a stranger can follow]], [[learn/giving-a-tech-talk-or-demo|Career 05: Giving a technical talk or an internal demo]], [[learn/asking-for-help-and-contributing-to-communities|Career 06: Asking for help and contributing to open source]] and [[learn/breaking-down-and-estimating-infrastructure-work|Career 07: Breaking down and estimating infrastructure work]].
 
 Go further in the senior sections, which assume what you now know:
 

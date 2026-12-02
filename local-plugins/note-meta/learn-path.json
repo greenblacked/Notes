@@ -124,7 +124,11 @@
       "core": ["becoming-a-middle-devops-engineer"],
       "deeper": [
         "study-system-retrieval-and-deliberate-practice",
-        "reading-official-docs-release-notes-and-source"
+        "reading-official-docs-release-notes-and-source",
+        "writing-runbooks-and-technical-docs",
+        "giving-a-tech-talk-or-demo",
+        "asking-for-help-and-contributing-to-communities",
+        "breaking-down-and-estimating-infrastructure-work"
       ]
     }
   ]

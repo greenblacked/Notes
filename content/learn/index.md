@@ -15,7 +15,7 @@ This is a structured path for someone who has started a DevOps or platform job, 
 
 It is for people from their first job to middle level: new engineers, developers moving towards operations, and system administrators who want the cloud-native side. It assumes you can use a computer comfortably and have no prior Linux, Kubernetes or cloud knowledge. Where a lesson needs earlier material, it says so in its opening line.
 
-- **Go in order.** Later lessons build on earlier ones. A plan of about 8 to 10 hours a week finishes in about 14 weeks (see the week-by-week map below), or about 23 with the "Going deeper" lessons.
+- **Go in order.** Later lessons build on earlier ones. A plan of about 8 to 10 hours a week finishes in about 14 weeks (see the week-by-week map below), or about 25 with the "Going deeper" lessons.
 - **Or jump in.** Do the self-assessment below. If you score 3 on every row of a stage, skip that stage's lessons and read only the milestone. At 2, do the exercises as a test. Start at the first stage where you score below 3.
 - **Do the exercises.** Reading is not learning. Every lesson has numbered exercises with expected output and an "If you see something else" line for when it goes wrong.
 - **Keep a notes file** with the commands that worked. It becomes your own runbook.
@@ -219,6 +219,10 @@ Each core lesson shows its stage, its number in the path and the previous and ne
 
 - `junior` [[learn/study-system-retrieval-and-deliberate-practice|Career 02: A study system that sticks]]
 - `junior-middle` [[learn/reading-official-docs-release-notes-and-source|Career 03: Reading official docs, release notes and source]]
+- `junior-middle` [[learn/writing-runbooks-and-technical-docs|Career 04: Writing runbooks a stranger can follow]]
+- `junior-middle` [[learn/giving-a-tech-talk-or-demo|Career 05: Giving a technical talk or an internal demo]]
+- `junior` [[learn/asking-for-help-and-contributing-to-communities|Career 06: Asking for help and contributing to open source]]
+- `middle` [[learn/breaking-down-and-estimating-infrastructure-work|Career 07: Breaking down and estimating infrastructure work]]
 
 ## Self-assessment
 
@@ -281,9 +285,11 @@ After week 14, do P6 (the recovery drill) and repeat the self-assessment. Lesson
 
 **Week 23 (optional, going deeper):** Career 02 (the learning log habit can start any time) and Career 03 alongside any lesson whose Sources ask you to check the docs for your version. Times are estimates, not measured.
 
+**Weeks 24 and 25 (optional, going deeper):** week 24, Career 04 and Career 05; week 25, Career 06 and Career 07. Times are estimates, not measured.
+
 ## AI practice track
 
-Five additional lessons teach AI use as an engineering skill: understand the mechanism, verify claims, retrieve evidence and measure whether a change helps. This optional track complements the 66 DevOps lessons above; it does not change their stage numbers or the 14-week core schedule. No GPU, model download, paid API or cloud resources are required. Model exercises use an approved chat tool (defined in [[learn/ai/introduction|AI 01]]) and synthetic data; the Python retrieval lab runs offline without dependencies.
+Five additional lessons teach AI use as an engineering skill: understand the mechanism, verify claims, retrieve evidence and measure whether a change helps. This optional track complements the 70 DevOps lessons above; it does not change their stage numbers or the 14-week core schedule. No GPU, model download, paid API or cloud resources are required. Model exercises use an approved chat tool (defined in [[learn/ai/introduction|AI 01]]) and synthetic data; the Python retrieval lab runs offline without dependencies.
 
 | Lesson                                                                                      | When to take it                             | Artifact you keep                                                             |
 | ------------------------------------------------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------- |

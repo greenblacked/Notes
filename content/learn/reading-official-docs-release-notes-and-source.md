@@ -206,7 +206,7 @@ Run these in Lab B. Output is illustrative.
 
 ## Next steps
 
-This is the last optional lesson of the path, in Stage 11. Previous optional lesson: [[learn/study-system-retrieval-and-deliberate-practice|Career 02: A study system that sticks]].
+This is an optional Going deeper lesson of Stage 11. Next optional lesson: [[learn/writing-runbooks-and-technical-docs|Career 04: Writing runbooks and technical docs a stranger can follow]]. Previous optional lesson: [[learn/study-system-retrieval-and-deliberate-practice|Career 02: A study system that sticks]].
 
 Senior reading: [[management/end-of-life-tracking-platform-versions]] for tracking versions and support windows, [[standards/dependency-update-policy]] for how updates are decided, [[management/technology-radar-for-platform-tooling]] for how tools are adopted and retired. Back to [[learn/index|the learning path]].
 
