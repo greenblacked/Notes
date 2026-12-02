@@ -25,7 +25,7 @@ Almost everything that makes a case go well is done in a quiet week, not during 
 - **Know who can open cases.** Many vendors restrict case creation to specific roles or contacts. Confirm who on the team has console access and the right role, and that at least two people on every on-call rota can open a case at 03:00. A single person on holiday should not be the only route.
 - **Collect named account contacts.** Where the plan includes an account manager or a technical account manager, record their names, their working hours and how to reach them. Update the list after each vendor reorganisation.
 - **Keep a vendor contact page in the team's runbook repository.** One page per vendor: plan level, how to open a case, who may, escalation contacts, the case template below and the identifiers you will always need (organisation, project or account IDs, never credentials). Link it from the relevant [[runbooks/incident-response]] steps and review it in the [[weekly-operations-review]].
-- **Test it.** Open a low-severity case on a harmless question once or twice a year. You learn whether the right people can log in, how the vendor responds on an ordinary day, and what the form asks for, all without the pressure of an outage.
+- **Test it.** Open a low-severity case on a harmless question once or twice a year, if your plan allows it. You learn whether the right people can log in, how the vendor responds on an ordinary day, and what the form asks for, all without the pressure of an outage.
 
 ## Choosing severity honestly
 

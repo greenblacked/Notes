@@ -91,7 +91,7 @@ Legible does not mean exaggerated. A modest, specific, dated account will surviv
 
 ## Sponsorship versus mentoring
 
-Mentoring and sponsorship are different jobs. [[mentoring-and-coaching-engineers]] defines the difference: a mentor advises and a sponsor uses their own standing to open doors and speak for someone when they are not there. Both matter, but only sponsorship changes who is considered for promotion.
+Mentoring and sponsorship are different jobs. [[mentoring-and-coaching-engineers]] defines the difference: a mentor advises and a sponsor uses their own standing to open doors and speak for someone when they are not there. Both matter, but sponsorship is the one that most often changes who is considered for promotion.
 
 ### What a sponsor does
 

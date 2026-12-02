@@ -117,7 +117,7 @@ Stop accommodating when:
 
 - **The pattern repeats after clear, written expectations** and the agreed review dates, with the support given.
 - **The behaviour harms specific people or the team's work** in ways the expectation was meant to prevent, such as someone leaving or avoiding a review because of it.
-- **It is harassment, discrimination, bullying of a protected group or a threat.** Do not run your own coaching process. Report it to HR immediately and follow their direction, including on what you must not discuss with the engineer.
+- **It is harassment, discrimination, bullying or a threat.** Do not run your own coaching process. Report it to HR immediately and follow their direction, including on what you must not discuss with the engineer.
 
 Be consistent: the same expectations for the same behaviour, whoever the engineer is. Inconsistency is both unfair and a risk in any formal process. Whether the outcome is a formal warning, a change of role or an exit is decided under company policy with HR and your manager, not by you alone.
 

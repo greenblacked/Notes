@@ -154,7 +154,7 @@ After: <who is told, and what it says>
 
 Run these in Lab B. Every command names the context, and everything happens in a namespace the lesson creates and deletes. The image tag below may no longer exist when you read this: if a pull fails, pick another existing tag of the same image, and check the list of tags on the image's registry page.
 
-1. **Guard, create the namespace and the Deployment.** The guard stops you before any change if your shell points at another cluster.
+1. **Guard, create the namespace and the Deployment.** The guard only warns you if your shell points at another cluster; it does not stop anything. Every command below pins the context, so none of them touches another cluster.
 
    ```bash
    [ "$(kubectl config current-context)" = kind-lab ] || echo "WARNING: current context is not kind-lab; every command below still pins --context kind-lab" >&2
@@ -218,7 +218,7 @@ Run these in Lab B. Every command names the context, and everything happens in a
 3. **Dry-run the change.** A server-side dry run sends the request to the API server, which validates it, without storing it. `kubectl diff` compares your manifest with the live object.
 
    ```bash
-   kubectl --context kind-lab -n change-lab set image deployment/web web=nginxinc/nginx-unprivileged:1.28-alpine --dry-run=server -o yaml | grep image
+   kubectl --context kind-lab -n change-lab set image deployment/web web=nginxinc/nginx-unprivileged:1.28-alpine --dry-run=server -o yaml | grep -E '^[[:space:]]+image:'
    sed -e 's/1.27-alpine/1.28-alpine/' -e 's/replicas: 2/replicas: 3/' ~/career-lab/change/web.yaml > ~/career-lab/change/web-new.yaml
    kubectl --context kind-lab diff -f ~/career-lab/change/web-new.yaml
    echo "diff exit code: $?"

@@ -121,7 +121,7 @@ How to reverse: delete the cluster and follow the k3s steps.
 
 ## What never goes public
 
-A public repository is read by anyone, forever, including by automated scanners that look for secrets within minutes of a push. Before anything is published, make sure it contains none of these:
+A public repository is read by anyone, forever, including by automated scanners that can look for secrets within minutes of a push. Before anything is published, make sure it contains none of these:
 
 - **Secrets**: passwords, API keys, tokens, private keys and anything from a `.env` file.
 - **Kubeconfig files** and their contents, such as the `client-key-data` field, which holds a private key.
@@ -189,11 +189,12 @@ Run these in Lab A, except exercise 2, which reads the cluster in Lab B. Everyth
 2. **Capture evidence from the cluster.** This is read-only: it runs the guard first, then only `get`. Skip it if you have no cluster yet and use any command output from another project instead.
 
    ```bash
-   cd ~/portfolio
+   mkdir -p ~/portfolio-scratch
+   cd ~/portfolio || echo "missing ~/portfolio" >&2
    [ "$(kubectl config current-context)" = kind-lab ] || echo "WARNING: current context is not kind-lab; every command below still pins --context kind-lab" >&2
-   kubectl --context kind-lab get nodes -o wide > p3-cluster/evidence/nodes.txt
+   kubectl --context kind-lab get nodes -o wide > ~/portfolio-scratch/nodes.txt
    { date -u +%Y-%m-%d; kubectl version --client; } > p3-cluster/evidence/context.txt
-   cat p3-cluster/evidence/nodes.txt
+   cat ~/portfolio-scratch/nodes.txt
    ```
 
    Expected (illustrative; names, versions and addresses depend on your cluster):
@@ -204,6 +205,7 @@ Run these in Lab A, except exercise 2, which reads the cluster in Lab B. Everyth
    ```
 
    `context.txt` holds the date and the client version of `kubectl`, so a reader knows what produced the output. `kubectl version --client` does not contact the cluster.
+   The raw `nodes.txt` is written outside the repository, in `~/portfolio-scratch`, so it cannot be committed by accident; only the redacted copy goes into the repository in the next exercise.
    If you see something else: if the guard prints a `WARNING`, the commands still pin `--context kind-lab`, but check `kubectl config get-contexts` shows `kind-lab`. If `nodes.txt` is empty or shows a connection error, the cluster is not running; start it, and do not paste an error into your evidence. Note that the INTERNAL-IP column is a private address: it is redacted in the next exercise.
 
 3. **Redact private addresses in a copy.** Make a sample file outside the repository, with one address in each range and some that must not match.
@@ -220,11 +222,11 @@ Run these in Lab A, except exercise 2, which reads the cluster in Lab B. Everyth
    example  203.0.113.7
    version  110.1.2.3
    EOF
-   sed -E 's/\b(10(\.[0-9]{1,3}){3}|172\.(1[6-9]|2[0-9]|3[01])(\.[0-9]{1,3}){2}|192\.168(\.[0-9]{1,3}){2})\b/REDACTED-IP/g' ~/portfolio-scratch/sample.txt > ~/portfolio-scratch/sample.redacted.txt
+   perl -pe 's/\b(10(\.\d{1,3}){3}|172\.(1[6-9]|2[0-9]|3[01])(\.\d{1,3}){2}|192\.168(\.\d{1,3}){2})\b/REDACTED-IP/g' ~/portfolio-scratch/sample.txt > ~/portfolio-scratch/sample.redacted.txt
    cat ~/portfolio-scratch/sample.redacted.txt
    ```
 
-   Expected (checked with GNU sed):
+   Expected (`perl` is used because `\b` is not portable in `sed`: BSD `sed` on macOS ignores it and nothing is replaced):
 
    ```text
    control  REDACTED-IP
@@ -237,13 +239,21 @@ Run these in Lab A, except exercise 2, which reads the cluster in Lab B. Everyth
    version  110.1.2.3
    ```
 
-   The three alternatives match `10.x.x.x`, `172.16` to `172.31` and `192.168.x.x`; `\b` stops it matching inside a longer number such as `110.1.2.3`. Now apply the same command to your real evidence, writing a copy: `sed -E '...' p3-cluster/evidence/nodes.txt > p3-cluster/evidence/nodes.redacted.txt`, then delete the unredacted `nodes.txt` from the repository or keep it only outside it.
-   If you see something else: `sed: -E` not recognised or `\b` not working usually means an old BSD `sed` on macOS; install GNU sed (`gsed`) or use `perl -pe` with the same pattern. If nothing is replaced, check that you used `-E` and did not drop a backslash. The IP ranges are in Sources.
-
-4. **Run a pre-publish check and add a `.gitignore`.** The patterns build the private-key header at run time, so this page contains no secret-looking text.
+   The three alternatives match `10.x.x.x`, `172.16` to `172.31` and `192.168.x.x`; `\b` stops it matching inside a longer number such as `110.1.2.3`. This pattern covers private IPv4 ranges only: it does not redact hostnames, IPv6 unique local addresses (`fd00::/8`) or the shared range `100.64.0.0/10`, so read the output yourself. Now apply the same command to your real evidence, writing the redacted copy into the repository and leaving the raw file outside it, then check the copy:
 
    ```bash
-   cd ~/portfolio
+   cd ~/portfolio || echo "missing ~/portfolio" >&2
+   perl -pe 's/\b(10(\.\d{1,3}){3}|172\.(1[6-9]|2[0-9]|3[01])(\.\d{1,3}){2}|192\.168(\.\d{1,3}){2})\b/REDACTED-IP/g' ~/portfolio-scratch/nodes.txt > p3-cluster/evidence/nodes.redacted.txt
+   grep -nE '\b(10(\.[0-9]{1,3}){3}|172\.(1[6-9]|2[0-9]|3[01])(\.[0-9]{1,3}){2}|192\.168(\.[0-9]{1,3}){2})\b' p3-cluster/evidence/nodes.redacted.txt; echo "grep exit: $?"
+   ```
+
+   Expected: no matching lines and `grep exit: 1`. Run the same `grep` again before every commit.
+   If you see something else: if nothing is replaced, check that you used the exact pattern and did not drop a backslash; on a hit, redact that line by hand. The IP ranges are in Sources.
+
+4. **Run a pre-publish check and add a `.gitignore`.** The patterns build the private-key header at run time, so this page contains no secret-looking text. The last pattern, `$ip`, looks for private IPv4 addresses (IPv4 only, as in exercise 3).
+
+   ```bash
+   cd ~/portfolio || echo "missing ~/portfolio" >&2
    cat > .gitignore <<'EOF'
    kubeconfig
    *.kubeconfig
@@ -256,27 +266,31 @@ Run these in Lab A, except exercise 2, which reads the cluster in Lab B. Everyth
    *.tfstate.*
    .terraform/
    EOF
-   hdr="-----BEGIN ""PRIVATE KEY"
-   grep -rnIiE --exclude-dir=.git -e "$hdr" -e 'client-key-data' -e '(token|password)[[:space:]]*[:=]' . ; echo "grep exit: $?"
+   hdr="-----BEGIN [A-Z ]*""PRIVATE KEY"
    ```
 
-   Expected: no matching lines, then `grep exit: 1` (exit 1 means no matches).
-   Prove the check works on a throw-away file outside the repository:
+ip='\b(10(\.[0-9]{1,3}){3}|172\.(1[6-9]|2[0-9]|3[01])(\.[0-9]{1,3}){2}|192\.168(\.[0-9]{1,3}){2})\b'
+grep -rnIiE --exclude-dir=.git -e "$hdr" -e 'client-key-data' -e '(token|password)[[:space:]]*[:=]' -e "$ip" . ; echo "grep exit: $?"
 
-   ```bash
-   printf '%s\n' "$hdr" > ~/portfolio-scratch/fake.txt
-   printf 'password: not-a-real-value\n' >> ~/portfolio-scratch/fake.txt
-   grep -rnIiE -e "$hdr" -e '(token|password)[[:space:]]*[:=]' ~/portfolio-scratch/fake.txt; echo "grep exit: $?"
-   rm ~/portfolio-scratch/fake.txt
-   ```
+````
 
-   Expected: two matching lines and `grep exit: 0`.
-   If you see something else, on a hit in the repository: look at the line. If it is a real secret, remove it, rotate or revoke it (assume it is exposed), and do this before the first push, rewriting the local history if it was committed (see GitHub's guide in Sources; nothing is pushed yet, so a local rewrite is safe, but ask a colleague first if you are unsure). If it is only an example, rewrite it so it is obviously fake. A grep is a safety net, not proof: also read every file. See [[learn/security-basics-for-devops|Security 01]] for handling a leaked secret, and use a scanner as in [[patterns/secret-scanning-pre-commit-and-ci|Secret scanning in pre-commit and CI]].
+Expected: no matching lines, then `grep exit: 1` (exit 1 means no matches).
+Prove the check works on a throw-away file outside the repository:
+
+```bash
+printf '%s\n' "-----BEGIN ""PRIVATE KEY" "-----BEGIN ""OPENSSH PRIVATE KEY" > ~/portfolio-scratch/fake.txt
+printf 'password: not-a-real-value\n' >> ~/portfolio-scratch/fake.txt
+grep -rnIiE -e "$hdr" -e '(token|password)[[:space:]]*[:=]' ~/portfolio-scratch/fake.txt; echo "grep exit: $?"
+rm ~/portfolio-scratch/fake.txt
+````
+
+Expected: three matching lines (a PKCS#8 header, an OpenSSH header and the password line) and `grep exit: 0`. The `[A-Z ]*` in the header pattern also catches `RSA`, `EC` and `ENCRYPTED` private keys.
+If you see something else, on a hit in the repository: look at the line. If it is a real secret, remove it, rotate or revoke it (assume it is exposed), and do this before the first push, rewriting the local history if it was committed (see GitHub's guide in Sources; nothing is pushed yet, so a local rewrite is safe, but ask a colleague first if you are unsure). If it is only an example, rewrite it so it is obviously fake. A grep is a safety net, not proof: also read every file. See [[learn/security-basics-for-devops|Security 01]] for handling a leaked secret, and use a scanner as in [[patterns/secret-scanning-pre-commit-and-ci|Secret scanning in pre-commit and CI]].
 
 5. **Write one project README and one decision entry.** Use the template and your own project; this example is for P3.
 
    ```bash
-   cd ~/portfolio
+   cd ~/portfolio || echo "missing ~/portfolio" >&2
    cat > p3-cluster/README.md <<'EOF'
    # P3: A kind cluster with Helm, ingress and a rollback
 
@@ -329,7 +343,7 @@ Run these in Lab A, except exercise 2, which reads the cluster in Lab B. Everyth
 6. **Rehearse the five-minute walkthrough and time it.** Say it aloud for one project, with a timer and your README open.
 
    ```bash
-   cd ~/portfolio
+   cd ~/portfolio || echo "missing ~/portfolio" >&2
    start=$(date +%s)
    printf 'Press Enter when you have finished the walkthrough: '
    read -r _
@@ -337,17 +351,17 @@ Run these in Lab A, except exercise 2, which reads the cluster in Lab B. Everyth
    ```
 
    Expected: `elapsed:` followed by a number. Aim for 240 to 300 seconds.
-   If you see something else: far under four minutes usually means you skipped the part that broke or the "what I would change" part; far over five means the design section is too long, so cut it. Do it again, and then once for a friend. Commit locally if you are happy (`git add -A && git commit`), with the author details you normally use, and do not push.
+   If you see something else: far under four minutes usually means you skipped the part that broke or the "what I would change" part; far over five means the design section is too long, so cut it. Do it again, and then once for a friend. Before you commit, run the check from exercise 4 again and confirm it prints no match. Commit locally if you are happy (`git add -A && git commit`), with the author details you normally use, and do not push.
 
 ## Common mistakes
 
 - **Writing it up afterwards.** Why it bites: the output and the reasons are forgotten, so the README is vague. Fix: record commands, output and decisions in each session.
 - **Only the happy path.** Why it bites: it reads as copied from a tutorial. Fix: always fill in what broke and how you fixed it.
-- **Publishing a kubeconfig, a `.env` file or Terraform state.** Why it bites: they contain credentials, and scanners find them within minutes. Fix: a `.gitignore` from the first commit, and a check before every push.
+- **Publishing a kubeconfig, a `.env` file or Terraform state.** Why it bites: they contain credentials, and scanners can find them within minutes. Fix: a `.gitignore` from the first commit, and a check before every push.
 - **Leaving private addresses and hostnames in output.** Why it bites: it maps your network. Fix: redact in a copy and use documentation addresses and `example.com`.
 - **Deleting a leaked secret in a later commit.** Why it bites: it stays in the history. Fix: rotate it first, then remove it from the history.
 - **A regex that matches too much or too little.** Why it bites: it either breaks real public addresses or leaves private ones. Fix: test it on a sample with addresses just inside and just outside each range.
-- **Including employer or customer material.** Why it bites: it breaches your contract and their trust. Fix: leave it out entirely.
+- **Including employer or customer material.** Why it bites: it can breach your contract or confidentiality duties, and it breaks their trust. Fix: leave it out entirely.
 - **No cleanup section.** Why it bites: readers who run it are left with resources, and it suggests you do not think about cost. Fix: always give the exact cleanup commands.
 
 ## Check your understanding

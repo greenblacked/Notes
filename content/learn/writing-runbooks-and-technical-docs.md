@@ -188,7 +188,7 @@ Run these in Lab A, except exercise 3, which uses Lab B (the kind cluster `lab`)
 3. **Break a Deployment and follow the runbook.** First confirm the context, then create the Deployment with the pinned image.
 
    ```bash
-   [ "$(kubectl config current-context)" = kind-lab ] || { echo "wrong context" >&2; return 1 2>/dev/null || exit 1; }
+   [ "$(kubectl config current-context)" = kind-lab ] || echo "WARNING: current context is not kind-lab; every command below still pins --context kind-lab" >&2
    kubectl config current-context
    kubectl --context kind-lab create deployment web --image=nginxinc/nginx-unprivileged:1.27-alpine --port=8080
    kubectl --context kind-lab rollout status deployment/web --timeout=60s

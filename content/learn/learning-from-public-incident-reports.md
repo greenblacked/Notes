@@ -147,7 +147,7 @@ Work in `~/career-lab/incidents`. Exercises 1 to 3 and 5 are plain files in Lab 
 
    ```bash
    mkdir -p ~/career-lab/incidents
-   cd ~/career-lab/incidents
+   cd ~/career-lab/incidents || echo "missing ~/career-lab/incidents" >&2
    [ -f reading-log.md ] || printf '%s\t%s\t%s\n' "date read" "url" "why I chose it" > reading-log.md
    printf '%s\t%s\t%s\n' "$(date +%F)" "<paste the URL here>" "<one line>" >> reading-log.md
    cat reading-log.md
@@ -160,7 +160,7 @@ Work in `~/career-lab/incidents`. Exercises 1 to 3 and 5 are plain files in Lab 
 2. **Fill the template for your report.** Copy the template from the previous section into `report-1.md` and fill it in from the original page, not from memory or from a summary written by someone else.
 
    ```bash
-   cd ~/career-lab/incidents
+   cd ~/career-lab/incidents || echo "missing ~/career-lab/incidents" >&2
    ls -l report-1.md
    grep -c '^## ' report-1.md
    ```
@@ -171,7 +171,7 @@ Work in `~/career-lab/incidents`. Exercises 1 to 3 and 5 are plain files in Lab 
 3. **Extract the factors from an invented sample report.** The text below is invented, about a fictional service called "Postcard". It is not a real incident. Save it, read it, then fill the template for it in `report-sample.md`.
 
    ```bash
-   cd ~/career-lab/incidents
+   cd ~/career-lab/incidents || echo "missing ~/career-lab/incidents" >&2
    cat > sample-report.txt <<'EOF'
    Postcard (fictional) - post-incident report, invented for practice
 
@@ -215,7 +215,7 @@ Work in `~/career-lab/incidents`. Exercises 1 to 3 and 5 are plain files in Lab 
    ```
 
    Expected: `kind-lab`, then `namespace/incident-drill created` and `configmap/app-config created`.
-   If you see something else: a different context means you are on another cluster; run `kubectl config use-context kind-lab` and repeat the guard. Do not continue until it prints `kind-lab`. `AlreadyExists` means a previous attempt left the namespace; delete it with the cleanup command in exercise 6 and start again.
+   If you see something else: a different context means your shell points at another cluster. The guard only warns; every command below pins `--context kind-lab`, so none of them touches it. Check `kubectl config get-contexts` shows `kind-lab`, and do not continue until it does. `AlreadyExists` means a previous attempt left the namespace; delete it with the cleanup command in exercise 6 and start again.
 
    Create a Deployment of three replicas that reads `GREETING` from the ConfigMap.
 
@@ -281,7 +281,7 @@ Work in `~/career-lab/incidents`. Exercises 1 to 3 and 5 are plain files in Lab 
    ```
 
    The events list should include a warning that the key cannot be found in the ConfigMap. The exact wording varies by Kubernetes version.
-   If you see something else: if every Pod was replaced and is failing, the rolling update was configured more aggressively than the default; read the Deployment's strategy with `kubectl --context kind-lab -n incident-drill get deployment web -o jsonpath='{.spec.strategy}'`. If the Pods are all `Running`, your change did not apply; check the output of the patch or `set env` command for an error.
+   If you see something else: if every Pod was replaced and is failing, the rolling update was configured more aggressively than the default; read the Deployment's strategy with `kubectl --context kind-lab -n incident-drill get deployment web -o jsonpath='{.spec.strategy}'`. If the Pods are all `Running`, your change did not apply; check the output of the patch command for an error.
 
    Why only one new Pod is stuck: a Deployment's rolling update replaces Pods gradually, limited by `maxUnavailable` and `maxSurge` (see Sources). With the defaults of 25 percent for both, three replicas lets the controller start one new Pod and keep the others until the new one is ready. The new Pod never becomes ready, so the rollout stalls and the old Pods keep serving. That is the safeguard that was missing in the sample report. A readiness probe is the other half: a Pod that fails to start never counts as ready, and a probe that tests real behaviour keeps a Pod that starts but misbehaves out of service. A probe that only checks that the port is open would not have caught a bad value that the server accepted but mishandled, which is exactly the weakness in the sample.
 
@@ -300,7 +300,7 @@ Work in `~/career-lab/incidents`. Exercises 1 to 3 and 5 are plain files in Lab 
 5. **Write an action: one checklist item and one alert or test idea.** From the drill and from your own report, write one of each into `actions.md`.
 
    ```bash
-   cd ~/career-lab/incidents
+   cd ~/career-lab/incidents || echo "missing ~/career-lab/incidents" >&2
    cat > actions.md <<'EOF'
    Checklist item: Before applying a configuration change, name how it is rolled out in stages and what stops it halfway.
    Alert or test idea: Alert when a Deployment has had unavailable replicas for more than N minutes during a rollout (choose N from how long your rollouts normally take).
@@ -328,7 +328,7 @@ Work in `~/career-lab/incidents`. Exercises 1 to 3 and 5 are plain files in Lab 
 - **Mixing fact and interpretation.** Why it bites: you teach yourself a story the source never told. Fix: keep two columns.
 - **Learning from a summary of a summary.** Why it bites: errors and embellishments pile up. Fix: read the original and note the date.
 - **Stopping at "interesting".** Why it bites: nothing changes. Fix: always produce one drill, checklist item or alert idea.
-- **Running drills outside the lab.** Why it bites: a drill on a real cluster is an incident. Fix: guard the context and use only the namespace the lesson creates.
+- **Running drills outside the lab.** Why it bites: a drill on a real cluster is an incident. Fix: warn on the context, pin it in every command and use only the namespace the lesson creates.
 
 ## Check your understanding
 

@@ -97,7 +97,7 @@ Run these in Lab B. Exercises 1, 2, 3 and 6 write only to files under `~/career-
    } | tee ~/career-lab/upgrades/versions.txt
    ```
 
-   Expected (illustrative; your versions and addresses will differ): a client and server version for Kubernetes, one node named `lab-control-plane` with a Kubernetes version and a node image or OS in the wide output, and one line for Helm such as `v3.x.y+gabcdef1`.
+   The node listing includes internal addresses, so do not share `versions.txt` unredacted. Expected (illustrative; your versions and addresses will differ): a client and server version for Kubernetes, one node named `lab-control-plane` with a Kubernetes version and a node image or OS in the wide output, and one line for Helm such as `v3.x.y+gabcdef1`.
    If you see something else: `The connection to the server ... was refused` or `context "kind-lab" not found` means the lab cluster is not running or is named differently; go back to [[learn/lab-setup|Start 01: Set up your lab]] and do not continue until `kubectl config get-contexts` lists `kind-lab`. `helm: command not found` means Helm is not installed.
 
 2. **Classify three sample bumps.** These are sample bumps, not real packages. Write them to a file and decide for each whether it is a patch, minor or major bump, and what you would read before merging.
@@ -135,7 +135,7 @@ Run these in Lab B. Exercises 1, 2, 3 and 6 write only to files under `~/career-
 
    ```bash
    [ "$(kubectl config current-context)" = kind-lab ] || echo "WARNING: current context is not kind-lab; every command below still pins --context kind-lab" >&2
-   cd ~/career-lab/upgrades
+   cd ~/career-lab/upgrades || echo "missing ~/career-lab/upgrades" >&2
    helm create demo
    helm --kube-context kind-lab upgrade --install demo ./demo -n upgrade-lab --create-namespace --wait --timeout 120s
    helm --kube-context kind-lab -n upgrade-lab history demo

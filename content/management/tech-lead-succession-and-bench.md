@@ -75,6 +75,9 @@ A first-time lead needs more feedback than they will ask for.
 
 Succession planning is a list, not a promise. For each leadership role on the team (tech lead, incident commander, RFC chair, on-call lead), ask three questions: who could step in now, who could in about six months, and what is the gap between them and the role.
 
+> [!warning] Not legal or HR advice
+> A bench table is a record about named people. Company HR policy decides where you may keep it and who may see it, and in many jurisdictions people can ask for the records held about them, so write only what you could defend and ask HR before you store or share it.
+
 A small bench table is enough. Keep it in a private management note:
 
 ```markdown
