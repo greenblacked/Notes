@@ -5,7 +5,7 @@ tags:
   - runbooks
   - meta
 created: 2026-10-11
-modified: 2026-11-25
+modified: 2026-12-02
 draft: false
 ---
 
@@ -52,6 +52,7 @@ A runbook is a procedure written for the moment you have to do the thing: releas
 - [[hybrid-connectivity-bgp-troubleshooting|HA VPN, Interconnect and Cloud Router BGP troubleshooting]]: find where a hybrid link between on-prem and GCP is broken, layer by layer, from IKE and IPsec through the BGP session to routes and firewalls.
 - [[cloud-nat-egress-port-exhaustion|Cloud NAT egress failures and port exhaustion]]: prove outbound timeouts come from Cloud NAT, read port allocation and drops, and fix port exhaustion with port settings, NAT IPs and connection reuse.
 - [[gce-vm-ssh-access-recovery|Regain SSH access to a locked-out Compute Engine VM]]: classify a failed SSH login, fix the IAP, IAM or guest cause, and use the serial console or a rescue disk safely.
+- [[clock-skew-on-linux-hosts-and-nodes|Clock skew on Linux hosts and nodes]]: recognise a wrong system clock from TLS and token errors, check chrony or systemd-timesyncd, fix the time source safely, alert on offset and roll back.
 
 ## CI and artifacts
 
@@ -72,6 +73,8 @@ A runbook is a procedure written for the moment you have to do the thing: releas
 - [[gcs-deleted-object-recovery|Restore deleted or overwritten Cloud Storage objects]]: stop the cause, check soft delete and versioning, then restore deleted or overwritten objects or a deleted bucket with gcloud storage, and prove it.
 - [[alert-fired-but-nobody-was-paged|An alert fired but nobody was paged]]: trace a missed page hop by hop from the Prometheus rule through Alertmanager routing, silences and inhibition to the receiver, then prove the path end to end.
 - [[postgres-lock-queue-triage|Postgres lock queue triage]]: find the head of a blocking chain, cancel the session that restores service without losing a transaction, then remove the holder for good. Lab-tested with a narrower step 2 query than the one printed, from [[postgres-lock-queue-lab]].
+- [[postgres-slow-queries-and-cpu-saturation-triage|Postgres slow queries and CPU saturation triage]]: tell CPU saturation from lock waits and pool exhaustion, find the top statements with pg_stat_statements, read plans with EXPLAIN (ANALYZE, BUFFERS) safely, spot a plan regression and roll back.
+- [[failing-back-after-a-regional-failover|Failing back after a regional failover]]: go and no-go gates, a rebuilt replica, reconciling writes from the outage, a planned switch with a rollback point and post-checks in both regions.
 
 ## AI and inference
 

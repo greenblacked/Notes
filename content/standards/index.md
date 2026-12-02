@@ -5,7 +5,7 @@ tags:
   - standards
   - meta
 created: 2026-10-10
-modified: 2026-11-24
+modified: 2026-12-02
 draft: false
 ---
 
@@ -54,6 +54,7 @@ Standards say how the team works: how notes are written, how production changes 
 - [[kubernetes-workload-baseline-standard|Kubernetes workload baseline standard]]: required security context, image, resource, probe, disruption, spread, shutdown and service account fields for every workload, with admission enforcement.
 - [[repository-baseline-standard|Repository baseline standard]]: files, ownership metadata, protections and security settings every repository needs from its first commit, with read-only audit scripts.
 - [[scheduled-jobs-standard|Scheduled jobs standard]]: rules for Kubernetes CronJobs, Cloud Scheduler, GitLab schedules and Jenkins cron covering concurrency, deadlines, idempotency, time zones and missed-run alerts.
+- [[sonarqube-quality-profile-change-control|SonarQube quality profiles and rule changes under change control]]: keep SonarQube quality profiles in Git, review every rule activation or deactivation, detect silent drift with a scheduled job and link suppressions to the exception register.
 - [[terraform-module-standard|Terraform module standard]]: required files, input and output contracts, version constraints, lock file rules, testing and breaking-change rules for Terraform modules we publish or consume.
 - [[tls-and-certificate-standard|TLS and certificate standard]]: protocol floor, key types, certificate lifetimes, automated issuance, private CAs, mTLS and expiry alerting for every TLS endpoint we run.
 

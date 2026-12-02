@@ -5,7 +5,7 @@ tags:
   - architecture
   - meta
 created: 2026-10-17
-modified: 2026-10-21
+modified: 2026-12-02
 draft: false
 ---
 
@@ -61,6 +61,7 @@ These notes are reference designs for a GCP and GKE platform. Each one describes
 ## Security and guardrails
 
 - [[threat-detection-and-response-gcp-gke|Threat detection and response on GCP and GKE: findings, routing and first response]]: reference design for detecting threats on GCP and GKE, from signal sources and finding routing to starter detections, safe automation and evidence.
+- [[attack-detection-coverage-matrix|Mapping detections to MITRE ATT&CK and measuring coverage]]: a coverage matrix from technique to detection rule to rule test, with owned gaps and a CI check against a pinned ATT&CK release.
 - [[policy-guardrail-layers-org-to-admission|Guardrail layers: where each policy lives from the organization to the running pod]]: reference map of guardrail layers on GCP and GKE, from org policy and IAM deny to plan checks, CI gates, admission and detection, and where each rule belongs.
 
 Decisions that follow from these designs are recorded in the [[adr/index|architecture decisions]].
