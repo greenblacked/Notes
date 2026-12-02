@@ -91,7 +91,9 @@ export function readCommits(range, args) {
       }),
     )
   } catch (e) {
-    const detail = String(e.stderr ?? e.message ?? "").trim().split("\n")[0]
+    const detail = String(e.stderr ?? e.message ?? "")
+      .trim()
+      .split("\n")[0]
     throw new Error(
       `could not list the commits of ${range} (is the history fully fetched?): ${detail}`,
     )
