@@ -203,7 +203,7 @@ Use callouts sparingly, for things a skimming reader must not miss:
 
 Add a title after the type (`> [!warning] Records are immutable`). More than two callouts in a screenful is a sign the prose needs work.
 
-Compliance notes carry a `> [!warning] Not legal or audit advice` callout, because auditors, assessors or counsel decide what satisfies a control. AI notes link the owner's AI skills catalogue at [ai.szolotov.com](https://ai.szolotov.com).
+Compliance notes carry a `> [!warning] Not legal or audit advice` callout, because auditors, assessors or counsel decide what satisfies a control. The AI section index links the owner's AI skills catalogue at [ai.szolotov.com](https://ai.szolotov.com); other AI notes do not need the link, because the note credit on every note already carries it.
 
 ## Code and diagrams
 
