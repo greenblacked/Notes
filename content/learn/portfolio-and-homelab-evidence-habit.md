@@ -267,12 +267,10 @@ Run these in Lab A, except exercise 2, which reads the cluster in Lab B. Everyth
    .terraform/
    EOF
    hdr="-----BEGIN [A-Z ]*""PRIVATE KEY"
+   ip='\b(10(\.[0-9]{1,3}){3}|172\.(1[6-9]|2[0-9]|3[01])(\.[0-9]{1,3}){2}|192\.168(\.[0-9]{1,3}){2})\b'
+   grep -rnIiE --exclude-dir=.git -e "$hdr" -e 'client-key-data' -e '(token|password)[[:space:]]*[:=]' -e "$ip" . ; echo "grep exit: $?"
+
    ```
-
-ip='\b(10(\.[0-9]{1,3}){3}|172\.(1[6-9]|2[0-9]|3[01])(\.[0-9]{1,3}){2}|192\.168(\.[0-9]{1,3}){2})\b'
-grep -rnIiE --exclude-dir=.git -e "$hdr" -e 'client-key-data' -e '(token|password)[[:space:]]*[:=]' -e "$ip" . ; echo "grep exit: $?"
-
-````
 
 Expected: no matching lines, then `grep exit: 1` (exit 1 means no matches).
 Prove the check works on a throw-away file outside the repository:
@@ -282,7 +280,7 @@ printf '%s\n' "-----BEGIN ""PRIVATE KEY" "-----BEGIN ""OPENSSH PRIVATE KEY" > ~/
 printf 'password: not-a-real-value\n' >> ~/portfolio-scratch/fake.txt
 grep -rnIiE -e "$hdr" -e '(token|password)[[:space:]]*[:=]' ~/portfolio-scratch/fake.txt; echo "grep exit: $?"
 rm ~/portfolio-scratch/fake.txt
-````
+```
 
 Expected: three matching lines (a PKCS#8 header, an OpenSSH header and the password line) and `grep exit: 0`. The `[A-Z ]*` in the header pattern also catches `RSA`, `EC` and `ENCRYPTED` private keys.
 If you see something else, on a hit in the repository: look at the line. If it is a real secret, remove it, rotate or revoke it (assume it is exposed), and do this before the first push, rewriting the local history if it was committed (see GitHub's guide in Sources; nothing is pushed yet, so a local rewrite is safe, but ask a colleague first if you are unsure). If it is only an example, rewrite it so it is obviously fake. A grep is a safety net, not proof: also read every file. See [[learn/security-basics-for-devops|Security 01]] for handling a leaked secret, and use a scanner as in [[patterns/secret-scanning-pre-commit-and-ci|Secret scanning in pre-commit and CI]].
