@@ -193,16 +193,16 @@ gcloud projects describe "$SANDBOX" || true
 gcloud iam service-accounts create "honeytoken-test-$(date +%s)" --project="$SANDBOX" || true
 ```
 
-Then check what was logged, and how long it took to arrive:
+Then check what was logged, and how long it took to arrive. Query the sandbox project, with your own credentials and `SANDBOX` set to the same project ID: the test calls are audited in that project, and `--organization` does not search child project audit logs. An organization-level query works only if you configured a centralized org log bucket or view that collects them:
 
 ```bash
 gcloud logging read \
   'protoPayload.authenticationInfo.principalEmail="<decoy-sa-email>"' \
-  --organization="<org-id>" --freshness=15m --limit=10 \
+  --project="$SANDBOX" --freshness=15m --limit=10 \
   --format='table(timestamp,protoPayload.methodName,protoPayload.status.code,protoPayload.requestMetadata.callerIp)'
 ```
 
-Expected: at least one entry and a message on the Pub/Sub topic (`gcloud pubsub subscriptions pull` on a test subscription) within minutes, and a page reaching the on-call engineer.
+Expected: at least one entry in the sandbox project and a message on the Pub/Sub topic (`gcloud pubsub subscriptions pull` on a test subscription) within minutes, and a page reaching the on-call engineer.
 
 **If no entry appears, the detection does not work as designed.** Whether a denied call is logged depends on the call: administrative changes are recorded in Admin Activity logs, while reads are recorded only where Data Access logs are enabled for that service. Try a call from each class, and enable Data Access audit logs for the services where you need visibility (the cost and volume trade-offs are in [[architecture/threat-detection-and-response-gcp-gke]]). Record in the inventory which kinds of call the decoy is known to catch. Repeat the test after any change to the logging configuration and at least quarterly.
 

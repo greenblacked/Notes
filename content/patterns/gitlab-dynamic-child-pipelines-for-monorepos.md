@@ -129,7 +129,8 @@ def changed_stacks(root: Path, stacks: list[str]) -> list[str]:
         LOG.info("no diff base, selecting every stack")
         return stacks
     try:
-        paths = git("diff", "--name-only", f"{base}...HEAD").splitlines()
+        # --no-renames: with rename detection, a moved file lists only its destination, so the source stack would be skipped.
+        paths = git("diff", "--no-renames", "--name-only", f"{base}...HEAD").splitlines()
     except subprocess.CalledProcessError as exc:
         LOG.warning("git diff failed (%s), selecting every stack; is the clone deep enough?", exc.returncode)
         return stacks
