@@ -5,7 +5,7 @@ tags:
   - learning
   - meta
 created: 2026-10-17
-modified: 2026-11-01
+modified: 2026-12-02
 draft: false
 ---
 
@@ -15,7 +15,7 @@ This is a structured path for someone who has started a DevOps or platform job, 
 
 It is for people from their first job to middle level: new engineers, developers moving towards operations, and system administrators who want the cloud-native side. It assumes you can use a computer comfortably and have no prior Linux, Kubernetes or cloud knowledge. Where a lesson needs earlier material, it says so in its opening line.
 
-- **Go in order.** Later lessons build on earlier ones. A plan of about 8 to 10 hours a week finishes in about 14 weeks (see the week-by-week map below), or about 22 with the "Going deeper" lessons.
+- **Go in order.** Later lessons build on earlier ones. A plan of about 8 to 10 hours a week finishes in about 14 weeks (see the week-by-week map below), or about 23 with the "Going deeper" lessons.
 - **Or jump in.** Do the self-assessment below. If you score 3 on every row of a stage, skip that stage's lessons and read only the milestone. At 2, do the exercises as a test. Start at the first stage where you score below 3.
 - **Do the exercises.** Reading is not learning. Every lesson has numbered exercises with expected output and an "If you see something else" line for when it goes wrong.
 - **Keep a notes file** with the commands that worked. It becomes your own runbook.
@@ -215,6 +215,11 @@ Each core lesson shows its stage, its number in the path and the previous and ne
 
 - `middle` [[learn/becoming-a-middle-devops-engineer|Career 01: Becoming a middle DevOps engineer]]
 
+**Going deeper:**
+
+- `junior` [[learn/study-system-retrieval-and-deliberate-practice|Career 02: A study system that sticks]]
+- `junior-middle` [[learn/reading-official-docs-release-notes-and-source|Career 03: Reading official docs, release notes and source]]
+
 ## Self-assessment
 
 Score yourself honestly on each row: **0** I have not done it; **1** I have followed a guide; **2** I can do it alone, with the documentation open; **3** the description in the last column is true for me and I could teach it.
@@ -274,9 +279,11 @@ After week 14, do P6 (the recovery drill) and repeat the self-assessment. Lesson
 
 **Weeks 19 to 22 (optional, going deeper):** week 19, Linux 07, Kubernetes 09 and Kubernetes 10; week 20, Kubernetes 11, Kubernetes 12 and Security 02; week 21, GCP 05, Delivery 11 and Delivery 12; week 22, Config 01, Observability 05 and the self-assessment again. Times are estimates, not measured.
 
+**Week 23 (optional, going deeper):** Career 02 (the learning log habit can start any time) and Career 03 alongside any lesson whose Sources ask you to check the docs for your version. Times are estimates, not measured.
+
 ## AI practice track
 
-Five additional lessons teach AI use as an engineering skill: understand the mechanism, verify claims, retrieve evidence and measure whether a change helps. This optional track complements the 64 DevOps lessons above; it does not change their stage numbers or the 14-week core schedule. No GPU, model download, paid API or cloud resources are required. Model exercises use an approved chat tool (defined in [[learn/ai/introduction|AI 01]]) and synthetic data; the Python retrieval lab runs offline without dependencies.
+Five additional lessons teach AI use as an engineering skill: understand the mechanism, verify claims, retrieve evidence and measure whether a change helps. This optional track complements the 66 DevOps lessons above; it does not change their stage numbers or the 14-week core schedule. No GPU, model download, paid API or cloud resources are required. Model exercises use an approved chat tool (defined in [[learn/ai/introduction|AI 01]]) and synthetic data; the Python retrieval lab runs offline without dependencies.
 
 | Lesson                                                                                      | When to take it                             | Artifact you keep                                                             |
 | ------------------------------------------------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------- |

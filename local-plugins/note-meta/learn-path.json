@@ -122,7 +122,10 @@
     {
       "title": "Stage 11: Next level",
       "core": ["becoming-a-middle-devops-engineer"],
-      "deeper": []
+      "deeper": [
+        "study-system-retrieval-and-deliberate-practice",
+        "reading-official-docs-release-notes-and-source"
+      ]
     }
   ]
 }

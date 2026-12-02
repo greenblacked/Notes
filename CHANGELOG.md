@@ -17,6 +17,8 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - **Three notes for the observability, DR and performance gap.** A runbook for Postgres slow queries and CPU saturation (`pg_stat_statements`, `EXPLAIN (ANALYZE, BUFFERS)`, plan regressions), a pattern for continuous profiling in production with its overhead test and security limits, and a runbook for failing back after a regional failover. All three are unrated and say which documentation was not read.
 - **Three notes for the Kubernetes and supply-chain gap.** A pattern for hardening Argo CD as a deployment control plane (SSO, RBAC, project boundaries, sync windows, credential scope, ApplicationSet review), a pattern for Helm chart signing and provenance verification, and a pattern for isolating untrusted workloads with GKE Sandbox. All three are unrated and say which commands and field names were not verified.
 - **A `postgres` tag** in the taxonomy, for the platform notes that had no tag of their own.
+- **Four management notes on leading people.** Psychological safety and speaking up in a platform team, mentoring and coaching engineers, tech lead and staff influence without authority, and running team rituals (planning, standups, retrospectives and demos). All four are unrated and say what was not verified.
+- **Two optional Career lessons in Stage 11 of the learning path.** Career 02 teaches a study system (a learning log, retrieval questions, spaced review and deliberate practice) and Career 03 teaches reading official docs, release notes and source for the version you run. The path now has 43 core and 23 optional lessons; `learn-path.json`, the script test and the navigation test count them.
 
 ### Changed
 

@@ -5,7 +5,7 @@ tags:
   - management
   - leadership
 created: 2026-10-16
-modified: 2026-10-21
+modified: 2026-12-02
 draft: false
 ---
 
@@ -32,6 +32,10 @@ These notes cover the engineering manager's side of a platform or DevOps team. T
 - [[platform-team-across-time-zones|Running a platform team across time zones]]: overlap maths that handles daylight saving, async decisions, written handoffs of in-flight changes, fair meeting slots and on-call for distributed teams.
 - [[security-champions-programme|Running a security champions programme with product teams]]: scale security triage through one trained champion per product team, with agreed time, a responsibilities menu, platform support, a charter and honest metrics.
 - [[contractors-and-managed-service-providers|Working with contractors and managed service providers on platform work]]: scope, access, review, knowledge transfer and exit for contractors and MSPs, with time-bound GCP and GitLab access and an expiry report.
+- [[psychological-safety-in-platform-teams|Psychological safety and speaking up in a platform team]]: how a lead builds a team where people raise risks, admit mistakes and challenge decisions, with behaviours, rituals, signals and repair steps.
+- [[mentoring-and-coaching-engineers|Mentoring and coaching engineers as an EM or tech lead]]: a mentoring model for platform teams, coaching versus telling, pairing and review as teaching, mentee goals and how to see growth.
+- [[tech-lead-influence-without-authority|Tech lead and staff influence without authority]]: lead a design, build consensus, drive an RFC to a decision and land adoption across teams without a reporting line.
+- [[team-rituals-and-meeting-cadence|Running team rituals: planning, standups, retrospectives and demos]]: agendas, facilitation and action tracking for the team's recurring rituals, and when to change or cut one.
 
 ## Planning and delivery
 
