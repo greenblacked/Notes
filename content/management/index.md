@@ -40,7 +40,7 @@ These notes cover the engineering manager's side of a platform or DevOps team. T
 - [[layoffs-and-redundancy-communication|Leading a platform team through layoffs and budget cuts]]: what a platform manager owns in layoffs, redundancies and hiring freezes: the conversations, the handover of work, on-call cover and the people who stay.
 - [[retention-stay-interviews-and-regretted-attrition|Retention, stay interviews and regretted attrition]]: spot and act on retention risk in a platform team with stay interviews, honest regretted-attrition reviews and exit follow-up, before a resignation lands.
 - [[pay-reviews-raises-and-counter-offers|Pay reviews, raises and counter-offers for platform engineers]]: how a platform manager prepares pay recommendations, keeps bands consistent across levels, uses market data and handles a counter-offer.
-- [[hiring-first-platform-engineer|Hiring your first platform engineer]]: hire the first platform engineer for a team that has none: generalist or specialist, an interview loop without in-house experts, a contractor bridge and no new bus factor.
+- [[hiring-first-platform-engineer|Hiring your first platform engineer]]: hire a team's first platform engineer: generalist or specialist, an interview loop without in-house experts, a contractor bridge and no new bus factor.
 - [[docs-ownership-and-documentation-culture|Documentation ownership and a documentation culture for a platform team]]: give every platform doc and runbook an owner, review it on a cadence, make docs part of done and reward the work without turning it into glue work.
 
 ## Planning and delivery
