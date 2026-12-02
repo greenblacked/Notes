@@ -1,6 +1,6 @@
 ---
 title: "Career 07: Breaking down and estimating infrastructure work"
-description: Turn an infrastructure task into reviewable steps, estimate with ranges and assumptions, track estimate against actual and report a range with what would move it.
+description: Turn an infrastructure task into reviewable steps, estimate with ranges and assumptions, track estimate against actual and report a range and what moves it.
 type: guide
 tags:
   - learning
