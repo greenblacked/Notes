@@ -42,6 +42,12 @@ These notes cover the engineering manager's side of a platform or DevOps team. T
 - [[pay-reviews-raises-and-counter-offers|Pay reviews, raises and counter-offers for platform engineers]]: how a platform manager prepares pay recommendations, keeps bands consistent across levels, uses market data and handles a counter-offer.
 - [[hiring-first-platform-engineer|Hiring your first platform engineer]]: hire a team's first platform engineer: generalist or specialist, an interview loop without in-house experts, a contractor bridge and no new bus factor.
 - [[docs-ownership-and-documentation-culture|Documentation ownership and a documentation culture for a platform team]]: give every platform doc and runbook an owner, review it on a cadence, make docs part of done and reward the work without turning it into glue work.
+- [[promotion-calibration-and-sponsorship|Promotion calibration and sponsorship for platform engineers]]: prepare and argue a promotion case in calibration, sponsor engineers for visible work and check the process for bias toward loud or visible work.
+- [[managing-a-difficult-high-performer|Managing a high performer whose behaviour hurts the team]]: separate impact from conduct, set behaviour expectations for a senior engineer, count the cost to the team and know when to escalate.
+- [[team-health-checks|Running team health checks in a platform team]]: a recurring team-owned health check with self-rated dimensions, run in a retrospective, with action on red areas and no manager scorecards.
+- [[leave-coverage-and-return-from-absence|Leave coverage and return from long absence]]: plan cover for parental leave, sabbaticals and long sick leave, hand over services and on-call, and re-onboard on return.
+- [[protecting-your-own-load-as-a-lead|Protecting your own load as an engineering manager or tech lead]]: spot and cut a lead's hidden overload: IC work on the critical path, role switching and being the on-call of last resort.
+- [[tech-lead-succession-and-bench|Coaching a first-time tech lead and building a succession bench]]: onboard a first-time tech lead, hand over the lead's work in stages and plan succession so the team never depends on one lead.
 
 ## Planning and delivery
 
@@ -65,6 +71,7 @@ These notes cover the engineering manager's side of a platform or DevOps team. T
 - [[developer-experience-surveys|Developer experience surveys for platform teams]]: run a repeatable developer experience survey for a platform, with question design, a question bank, anonymity rules, an analysis script and follow-up.
 - [[fleet-wide-change-campaigns|Running fleet-wide change campaigns across many repositories]]: plan, automate, track and enforce a change that must land in every team's repositories, from inventory and bot merge requests to deadlines and exceptions.
 - [[flow-metrics-and-forecasting|Flow metrics and forecasting for platform work]]: use WIP, cycle time, throughput and work item age from GitLab issues, and a Monte Carlo forecast, to answer "when will it be done" with honest ranges.
+- [[tooling-consolidation-after-an-acquisition|Consolidating platform tooling after an acquisition or merger]]: run two tooling estates side by side, then consolidate identity, artifacts, CI and cloud in a safe order with a freeze and a sunset date.
 
 ## Operations
 
@@ -79,3 +86,4 @@ These notes cover the engineering manager's side of a platform or DevOps team. T
 - [[on-call-compensation-and-recovery|On-call compensation, incident fatigue and recovery time]]: design an auditable on-call compensation policy and fatigue rules for long incidents: shift limits, relief handover and recovery time afterwards.
 - [[weekly-operations-review|Weekly operations review for a platform team]]: a one-hour weekly review of error budgets, pages, incidents, toil, capacity, CI health, cost and upcoming changes, with queries and a template.
 - [[critical-vulnerability-response-programme|Coordinating a fleet-wide response to a critical vulnerability]]: run a widely exploited CVE as an incident, with an inventory of running images, triage, mitigation, base-image-first rebuilds and proof by rescan.
+- [[vendor-and-support-escalation|Escalating a live support case with a platform vendor]]: open, run and escalate a vendor support case during an incident, with honest severity, a good case, named contacts and a review afterwards.
