@@ -27,7 +27,7 @@ A quality profile is the list of rules SonarQube applies to one language. A [[so
 | The authoritative definition of every custom profile is a backup file in Git. The server is only where it is applied.                                                   | A reviewed merge request is the change record, and the diff is the evidence.                                  |
 | Every change to `profiles/` needs approval from the profile owners. Deactivating a rule or lowering its severity also needs a linked exception.                         | Tightening is cheap to reverse. Loosening hides defects and needs a reason on record.                         |
 | Only the pipeline's service account may change profiles on the server. People hold read access and the permission to edit profiles is not given to individuals.         | An edit in the UI leaves no review, so it must not be possible.                                               |
-| A scheduled job compares the server to Git and fails on any difference.                                                                                                 | It catches the edit that got past the permissions, and the restore that did not apply.                        |
+| A scheduled job compares the server to Git and fails on any difference.                                                                                                 | It catches the edit that got past the permissions, and the apply that did not take effect.                    |
 
 ## Copy or extend the built-in profile
 
@@ -99,17 +99,22 @@ The backup endpoint returns the XML for one profile, and the search endpoint lis
 
 ```bash title="scripts/sonar-profiles.sh"
 #!/usr/bin/env bash
-# Export or restore SonarQube quality profiles through the Web API.
+# Export, restore or reconcile SonarQube quality profiles through the Web API.
 set -Eeuo pipefail
 
 usage() {
   cat <<'USAGE'
 Usage:
   sonar-profiles.sh export <dir>      write profiles.json and one backup XML per custom profile
-  sonar-profiles.sh restore <file>    restore one backup XML (replaces the profile of the same name)
+  sonar-profiles.sh restore <file>    create a missing profile, or add rules that are missing, from one backup XML
+  sonar-profiles.sh apply <file>      reconcile the server profile to the XML: activate, deactivate and update rules
+  sonar-profiles.sh plan <file>       print what apply would do, change nothing
 Environment: SONAR_HOST_URL (https://...), SONAR_TOKEN (a token, never a password)
 USAGE
 }
+
+tmp=""
+trap 'rm -rf "${tmp:-}"' EXIT
 
 log() { printf '%s %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
@@ -142,6 +147,82 @@ restore_profile() {
   api --request POST --form "backup=@${file}" "${SONAR_HOST_URL}/api/qualityprofiles/restore" >/dev/null
 }
 
+# Print the actions that turn the server profile into the reviewed XML, one per line (tab separated):
+#   activate<TAB>repo:rule<TAB>SEVERITY<TAB>k=v;k=v     (new rule, or severity or parameters differ)
+#   deactivate<TAB>repo:rule                             (active on the server, absent from the XML)
+# The element names below are those of the backup XML on the versions I know; check yours.
+diff_profiles() {
+  local want=$1 have=$2
+  python3 -I - "${want}" "${have}" <<'PY'
+import sys
+import xml.etree.ElementTree as ET
+
+def rules(path):
+    out = {}
+    for r in ET.parse(path).getroot().iter("rule"):
+        key = f'{r.findtext("repositoryKey")}:{r.findtext("key")}'
+        params = {p.findtext("key"): p.findtext("value") or ""
+                  for p in r.iter("parameter")}
+        out[key] = (r.findtext("priority"), params)
+    return out
+
+want, have = rules(sys.argv[1]), rules(sys.argv[2])
+for key in sorted(want):
+    if want[key] != have.get(key):
+        sev, params = want[key]
+        print("activate", key, sev, ";".join(f"{k}={v}" for k, v in sorted(params.items())), sep="\t")
+for key in sorted(set(have) - set(want)):
+    print("deactivate", key, sep="\t")
+PY
+}
+
+# Reconcile one profile. restore only creates the profile or adds missing rules; every
+# deactivation, severity change and parameter change goes through activate_rule and deactivate_rule.
+apply_profile() {
+  local file=$1 mode=${2:-apply} lang name key action rule sev params
+  [[ -f ${file} ]] || { log "no such file: ${file}"; exit 2; }
+  lang=$(python3 -I -c 'import sys, xml.etree.ElementTree as E; print(E.parse(sys.argv[1]).getroot().findtext("language"))' "${file}")
+  name=$(python3 -I -c 'import sys, xml.etree.ElementTree as E; print(E.parse(sys.argv[1]).getroot().findtext("name"))' "${file}")
+  # tmp is global: the EXIT trap removes it on every exit path, including exit 1 above.
+  rm -rf "${tmp:-}"
+  tmp=$(mktemp -d)
+
+  key=$(lookup_profile_key "${lang}" "${name}")
+  if [[ -z ${key} ]]; then
+    [[ ${mode} == apply ]] || { log "plan: profile ${lang}/${name} does not exist; apply would create it with restore"; return 0; }
+    log "create ${lang}/${name} with restore"
+    restore_profile "${file}"
+    key=$(lookup_profile_key "${lang}" "${name}")
+    [[ -n ${key} ]] || { log "profile ${lang}/${name} not found after restore"; exit 1; }
+  fi
+
+  api --get --data-urlencode "language=${lang}" --data-urlencode "qualityProfile=${name}" \
+    "${SONAR_HOST_URL}/api/qualityprofiles/backup" >"${tmp}/server.xml"
+  diff_profiles "${file}" "${tmp}/server.xml" >"${tmp}/actions.tsv"
+  log "${lang}/${name}: $(wc -l <"${tmp}/actions.tsv") action(s)"
+
+  while IFS=$'\t' read -r action rule sev params; do
+    log "${mode}: ${action} ${rule} ${sev:-} ${params:-}"
+    [[ ${mode} == apply ]] || continue
+    if [[ ${action} == activate ]]; then
+      api --request POST --data-urlencode "key=${key}" --data-urlencode "rule=${rule}" \
+        --data-urlencode "severity=${sev}" --data-urlencode "params=${params}" \
+        "${SONAR_HOST_URL}/api/qualityprofiles/activate_rule" >/dev/null
+    else
+      api --request POST --data-urlencode "key=${key}" --data-urlencode "rule=${rule}" \
+        "${SONAR_HOST_URL}/api/qualityprofiles/deactivate_rule" >/dev/null
+    fi
+  done <"${tmp}/actions.tsv"
+  rm -rf "${tmp}"
+  tmp=""
+}
+
+lookup_profile_key() {
+  api --get --data-urlencode "language=$1" --data-urlencode "qualityProfile=$2" \
+    "${SONAR_HOST_URL}/api/qualityprofiles/search" |
+    jq -r --arg n "$2" '.profiles[] | select(.name == $n) | .key' | head -n 1
+}
+
 main() {
   case "${1:-}" in
     -h | --help | "") usage; exit 0 ;;
@@ -152,6 +233,8 @@ main() {
   case "$1" in
     export) export_profiles "${2:?directory required}" ;;
     restore) restore_profile "${2:?file required}" ;;
+    apply) apply_profile "${2:?file required}" apply ;;
+    plan) apply_profile "${2:?file required}" plan ;;
     *) usage; exit 2 ;;
   esac
 }
@@ -165,7 +248,8 @@ Things to check on your server before you trust the output:
 
 - Two exports of an unchanged profile give identical files. If the XML ordering differs between calls, normalise it (for example sort the rules) before committing, or the drift job will report noise.
 - The file name replaces any character outside `A-Za-z0-9._-` with `_`. Two profile names that differ only in such characters would collide, so keep names plain.
-- Whether the backup includes the parent profile and how `restore` treats an existing profile with the same name. Test both on a staging server first, as in the rollback section.
+- **`restore` is not a reconcile.** The SonarQube documentation describes restoring into an existing profile as adding the rules that are missing; it does not update rules that are already active. So a deactivated rule, a changed severity or a changed parameter in the XML is not applied by `restore`, and neither is a rollback of one. That is why the apply job uses `restore` only to create a profile or add missing rules, and reconciles everything else with `api/qualityprofiles/activate_rule` (with `severity` and `params`) and `api/qualityprofiles/deactivate_rule`. Confirm this behaviour and the parameter names (`key` for the profile, `rule`, `severity`, `params`, `reset`) on the **Web API** page of your own server (`<your-server>/web_api`), because they differ between versions.
+- The element names the diff reads (`repositoryKey`, `key`, `priority`, `parameter/key`, `parameter/value`) and whether the backup includes inherited rules or the parent profile. Check both on a staging server. Parameter values that contain `;`, `=`, a tab or a newline break the `params` encoding the script builds. Rules a child profile inherits may not be deactivatable in the child; the API refuses that, and the job then fails on purpose so a person looks at it.
 
 ## Pipeline jobs
 
@@ -198,7 +282,10 @@ sonar-profiles-apply:
   script:
     - |
       for file in profiles/*.xml; do
-        ./scripts/sonar-profiles.sh restore "${file}"
+        ./scripts/sonar-profiles.sh plan "${file}"
+      done
+      for file in profiles/*.xml; do
+        ./scripts/sonar-profiles.sh apply "${file}"
       done
     - ./scripts/sonar-profiles.sh export profiles
     - git diff --exit-code -- profiles/ # the server must now match Git
@@ -208,6 +295,7 @@ sonar-profiles-apply:
       changes: [profiles/**/*]
 ```
 
+- The apply job reconciles; it does not just restore. For each reviewed XML, `apply` creates the profile if it is missing, diffs the XML against the server's own export of the profile, and calls `activate_rule` or `deactivate_rule` for every difference. The closing export and `git diff --exit-code` prove the result: any rule the API refused shows up as a difference and fails the job. `plan` prints the actions and changes nothing, but it runs inside the same manual job, so its output stays in the job log as the record of what was applied, not as a separate pre-approval check.
 - `SONAR_TOKEN` is a masked CI/CD variable. For the apply job, scope it to a protected environment (`sonarqube-profiles`) so only the default branch can read it, and give its owner the global permission to administer quality profiles and nothing else. The drift job needs only a read token.
 - The drift job is schedule-only on purpose. `export` rewrites `profiles/` from the server, which still holds the default-branch state, so on a merge request that changes a profile it would always report a difference. To check a merge request's own change, apply it on a staging server before merge; if you want a merge request check, export to a temporary directory and diff it against the target branch version of the files (`git show $CI_MERGE_REQUEST_DIFF_BASE_SHA:profiles/<file>`), never against the merge request's working tree.
 - Create the `audit` and `deploy` stages if your pipeline does not have them. Create the schedule (nightly is a sensible start) with the variable `SONAR_PROFILE_DRIFT=true`, owned by a shared bot account and not by a person who may leave. See [[scheduled-jobs-standard]].
@@ -268,26 +356,26 @@ Expected: the diff prints nothing and "server matches Git", and the default prof
 
 ## Troubleshooting
 
-| Symptom                                                               | Likely cause                                                                          | Check and fix                                                                                                     |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| The gate turned green with no code change                             | A rule was deactivated or a profile changed                                           | Read the profile change log and the drift job; restore from Git.                                                  |
-| The gate turned red for every project after an approved change        | A rule activation raised new issues on new code                                       | Revert the merge request, apply, then roll the rule out in report-only mode first.                                |
-| The drift job fails every night with a different file each time       | Export ordering is not stable, or `activeRuleCount` changes with a plugin update      | Normalise the XML before committing; after a server upgrade, commit the new baseline in a reviewed merge request. |
-| `401` or `403` from the API                                           | The token expired, or the account lacks the permission to administer quality profiles | Check the token and the global permission. Never widen a read token to fix a restore.                             |
-| `restore` fails with a message about the language or a missing plugin | The language plugin for the profile is not installed on that server                   | Install it, or restore on a server with the same plugins; staging must mirror production.                         |
-| A project shows "no profile" or analyses with the language default    | The profile it used was deleted or renamed                                            | Assign the project to the right profile; keep names stable.                                                       |
-| New rules appear in a child profile after the upgrade                 | The child extends a built-in profile (inherits changes), not a copy                   | Review the new rules and keep or deactivate them through a merge request.                                         |
-| A project's gate result does not match the profile you expect         | The project is assigned to another profile, or the analysis ran before the change     | Check the project's assigned profile, re-run the analysis; see [[sonarqube-analysis-stuck-or-gate-missing]].      |
+| Symptom                                                                          | Likely cause                                                                          | Check and fix                                                                                                     |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| The gate turned green with no code change                                        | A rule was deactivated or a profile changed                                           | Read the profile change log and the drift job; run `plan` and `apply` from Git.                                   |
+| The gate turned red for every project after an approved change                   | A rule activation raised new issues on new code                                       | Revert the merge request, apply, then roll the rule out in report-only mode first.                                |
+| The drift job fails every night with a different file each time                  | Export ordering is not stable, or `activeRuleCount` changes with a plugin update      | Normalise the XML before committing; after a server upgrade, commit the new baseline in a reviewed merge request. |
+| `401` or `403` from the API                                                      | The token expired, or the account lacks the permission to administer quality profiles | Check the token and the global permission. Never widen a read token to fix an apply.                              |
+| `restore` or `apply` fails with a message about the language or a missing plugin | The language plugin for the profile is not installed on that server                   | Install it, or apply on a server with the same plugins; staging must mirror production.                           |
+| A project shows "no profile" or analyses with the language default               | The profile it used was deleted or renamed                                            | Assign the project to the right profile; keep names stable.                                                       |
+| New rules appear in a child profile after the upgrade                            | The child extends a built-in profile (inherits changes), not a copy                   | Review the new rules and keep or deactivate them through a merge request.                                         |
+| A project's gate result does not match the profile you expect                    | The project is assigned to another profile, or the analysis ran before the change     | Check the project's assigned profile, re-run the analysis; see [[sonarqube-analysis-stuck-or-gate-missing]].      |
 
 ## Rollback
 
 1. **Revert in Git first.** `git revert` the merge request that changed `profiles/`, merge it through the normal review (use the fast path of your emergency procedure if the gate is blocking every project), and run the apply job. The previous XML is the previous state.
-2. **If the server is wrong and Git is right**, run the apply job on the default branch without a new merge request; it restores every file and then checks that the export matches.
+2. **If the server is wrong and Git is right**, run the apply job on the default branch without a new merge request; it reconciles every file (activating, deactivating and resetting rule settings through the API) and then checks that the export matches. Do not rely on `restore` alone for this: it does not deactivate rules or change settings of rules that are already active.
 3. **If both are wrong** (a bad rule landed in Git), restore the last good file with `git checkout <good-sha> -- profiles/<file>.xml`, commit it as a new merge request, and apply.
 4. **Make it non-blocking while you investigate** with the same temporary measure as in [[sonarqube-quality-gates#Rollback]], recorded as an exception with an owner and an end date.
-5. Before the first real restore, run the whole cycle (export, change a rule on a staging server, restore, export again) on staging, and confirm that the restore replaces the profile and does not create a copy. That behaviour was not verified for this note.
+5. Before the first real apply, run the whole cycle on staging: export, then on the server deactivate one rule and change the severity of another, run `plan` and `apply`, export again, and confirm that the export matches Git and that no copy of the profile was created. Separately, activate an extra rule and change the severity of another rule on the server, then confirm that a plain `restore` of the Git XML leaves the extra rule active and the severity changed, as the documentation describes. None of this was verified for this note.
 
-Restoring does not re-evaluate past analyses. The new rule set applies from the next analysis of each project.
+Applying does not re-evaluate past analyses. The new rule set applies from the next analysis of each project.
 
 ## Related
 

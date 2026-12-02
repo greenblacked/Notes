@@ -131,7 +131,7 @@ patchConfig:
 rollout:
   mode: ZONE_BY_ZONE
   disruptionBudget:
-    percentage: 10
+    percent: 10
 recurringSchedule:
   timeZone:
     id: Europe/Kyiv
