@@ -51,7 +51,7 @@ test("the All notes link is in the first viewport and opens the full catalogue",
   page,
 }) => {
   await page.goto("/")
-  // Guards the intro link in content/index.md: if the intro is reworded so that this
+  // Guards the quick-links bar above Start here: if the intro grows so that this
   // link falls below the first screen, a returning visitor no longer reaches the catalogue at once.
   const link = page.locator('.center a[href$="all-notes"]').first()
   await expect(link).toBeVisible()

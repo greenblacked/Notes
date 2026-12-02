@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ### Changed
 
+- **A clearer home page.** The repeated "All notes" and search lines are one bar of quick links (All notes with the note count, Tags, Writing notes, a search hint). The four reader goals are equal-height cards in a 2×2 grid (one column on a phone), each with one list of notes in a single style, the review date under the notes that have one, and the sections to browse as chips; the cards list more notes than before. The section cards under them have a "Browse by section" label.
 - **An operational claim must name its case.** A note that declares `operationally-verified` and is not itself in `content/experiences/` now needs an `### Operational check` that links to the case recording it; `npm run check:notes` fails otherwise. Before this the subsection only had to be non-empty, so a paragraph of confident prose passed. The check is in `scripts/check-notes.mjs` with tests, and the rule is written into the note contract.
 
 ## [0.16.0] - 2026-11-02

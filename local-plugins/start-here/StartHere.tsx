@@ -15,11 +15,13 @@ type Goal = {
 }
 
 /**
- * Home page body (condition `home`), after the intro: "Start here" with a few reader goals (each
- * with a link to its section and a handful of notes that declare an evidence level), a card per
- * section (title, description, note count, last update), and a link to the All notes page, which
- * holds the full catalogue (local-plugins/note-index). The goals are listed in goals.json; a slug
- * that has no page (a draft, say) is skipped.
+ * Home page body (condition `home`), after the intro: a bar of quick links (All notes with the
+ * note count, tags, writing notes, a search hint), then "Start here" with a card per reader goal (a
+ * list of notes in one style, the review date beside the ones that declare an evidence level, and
+ * chips for the sections to browse), a card per section (title, description, note count, last
+ * update), and a link to the All notes page, which holds the full catalogue
+ * (local-plugins/note-index). The goals are listed in goals.json; a slug that has no page (a
+ * draft, say) is skipped.
  */
 export default (() => {
   const StartHere: QuartzComponent = ({
@@ -52,17 +54,24 @@ export default (() => {
 
     return (
       <>
+        <nav class={classNames(displayClass, "home-bar")} aria-label="Find a note">
+          <a href={href("all-notes")} class="internal home-bar-primary">
+            All notes <span class="home-bar-count">{pages.length}</span>
+          </a>
+          <a href={href("tags")} class="internal">
+            Tags
+          </a>
+          <a href={href("standards/writing-notes")} class="internal">
+            Writing notes
+          </a>
+          <span class="home-bar-search">
+            Search <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>K</kbd>
+          </span>
+        </nav>
         <section class={classNames(displayClass, "start-here")} aria-labelledby="start-here-title">
           <h2 id="start-here-title" class="start-here-title">
             Start here
           </h2>
-          <p class="start-here-lookup">
-            Looking for something specific? Open{" "}
-            <a href={href("all-notes")} class="internal">
-              All notes
-            </a>{" "}
-            ({pages.length} notes) or search with Ctrl+K.
-          </p>
           <ul class="start-here-goals">
             {(goals as Goal[]).map((goal) => {
               const featured = goal.featured.filter((slug) => bySlug.has(slug))
@@ -72,26 +81,14 @@ export default (() => {
                 <li class="start-here-goal" id={`start-here-${goal.id}`}>
                   <h3>{goal.title}</h3>
                   <p class="start-here-blurb">{goal.blurb}</p>
-                  {browse.length > 0 && (
-                    <p class="start-here-browse">
-                      Browse:{" "}
-                      {browse.map((b, i) => (
-                        <>
-                          {i > 0 && ", "}
-                          <a href={href(b.slug)} class="internal">
-                            {b.label}
-                          </a>
-                        </>
-                      ))}
-                    </p>
-                  )}
-                  {featured.length > 0 && (
-                    <ol class="start-here-featured">
-                      {featured.map((slug) => {
+                  {featured.length + more.length > 0 && (
+                    <ul class="start-here-notes">
+                      {[...featured, ...more].map((slug) => {
                         const fm = (bySlug.get(slug)?.frontmatter ?? {}) as Record<string, unknown>
-                        const reviewed = isoDay(fm.reviewed)
+                        const isFeatured = featured.includes(slug)
+                        const reviewed = isFeatured ? isoDay(fm.reviewed) : undefined
                         return (
-                          <li>
+                          <li class={isFeatured ? "start-here-featured" : undefined}>
                             <a href={href(slug)} class="internal">
                               {titleOf(slug)}
                             </a>
@@ -103,14 +100,14 @@ export default (() => {
                           </li>
                         )
                       })}
-                    </ol>
+                    </ul>
                   )}
-                  {more.length > 0 && (
-                    <ul class="start-here-more">
-                      {more.map((slug) => (
+                  {browse.length > 0 && (
+                    <ul class="start-here-browse" aria-label="Browse sections">
+                      {browse.map((b) => (
                         <li>
-                          <a href={href(slug)} class="internal">
-                            {titleOf(slug)}
+                          <a href={href(b.slug)} class="internal">
+                            {b.label}
                           </a>
                         </li>
                       ))}
@@ -122,6 +119,9 @@ export default (() => {
           </ul>
         </section>
         <section class={classNames(displayClass, "section-cards")} aria-label="Browse by section">
+          <p class="section-cards-title" aria-hidden="true">
+            Browse by section
+          </p>
           <ul>
             {cards.map((card) => (
               <li class="section-card" id={`note-index-${card.folder}`}>

@@ -1886,10 +1886,72 @@ body[data-slug="index"] {
 // ============================================================================
 // Home page: Start here
 // ============================================================================
-// local-plugins/start-here. Four reader goals on the sheet (one column on a phone, two from 40rem
-// of sheet width, a container query so it follows the sheet and not the screen), each with a link
-// to its section and a few notes. The evidence level is on the note itself, so only the review
-// date is repeated here, as plain text. Below the section cards, a short link to All notes.
+// local-plugins/start-here. A bar of quick links (All notes with the note count, tags, writing
+// notes, search hint), then four reader goals as cards: a title, a line of description, one list
+// of notes (the review date sits beside the notes that have one) and the sections to browse. The
+// cards run in two balanced columns from 40rem of sheet width (a container query, so it follows
+// the sheet and not the screen) and in one column below it.
+
+.home-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.6rem;
+  margin: 1.5rem 0 0;
+  font: 500 0.9rem/1.3 var(--ui);
+
+  & a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.25rem;
+    padding: 0.3rem 0.85rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--dark);
+    text-decoration: none;
+    transition:
+      border-color var(--dur) var(--ease-out),
+      color var(--dur) var(--ease-out);
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--secondary);
+      color: var(--secondary);
+    }
+  }
+
+  & .home-bar-primary {
+    font-weight: 600;
+  }
+
+  & .home-bar-count {
+    font-weight: 500;
+    font-size: 0.8rem;
+    color: var(--darkgray);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  & .home-bar-search {
+    margin-left: auto;
+
+    @media (hover: none), (pointer: coarse) {
+      display: none;
+    }
+
+    color: var(--darkgray);
+    font-size: 0.85rem;
+  }
+
+  & kbd {
+    padding: 0.05rem 0.4rem;
+    border: 1px solid var(--rule);
+    border-radius: 0.3rem;
+    background: var(--surface);
+    font: 500 0.75rem/1.4 var(--ui);
+  }
+}
 
 .start-here {
   container-type: inline-size;
@@ -1903,16 +1965,10 @@ body[data-slug="index"] {
     font-size: 0.72rem;
   }
 
-  & .start-here-lookup {
-    margin: 0 0 1.1rem;
-    font: 400 0.9rem/1.5 var(--ui);
-    color: var(--darkgray);
-  }
-
   & .start-here-goals {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.5rem 2rem;
+    gap: 1rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -1920,9 +1976,13 @@ body[data-slug="index"] {
 
   & .start-here-goal {
     min-width: 0;
+    display: flex;
+    flex-direction: column;
     margin: 0;
-    padding: 0.9rem 0 0;
-    border-top: 1px solid var(--rule);
+    padding: 1.1rem 1.2rem 1rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--surface);
 
     & h3 {
       margin: 0 0 0.3rem;
@@ -1940,26 +2000,62 @@ body[data-slug="index"] {
       color: var(--darkgray);
     }
 
-    & ol,
     & ul {
-      margin: 0 0 0.6rem;
+      margin: 0 0 0.8rem;
       padding: 0;
       list-style: none;
+      border-top: 1px solid var(--rule);
     }
 
     & li {
       margin: 0;
-      padding: 0.3rem 0;
+      border-bottom: 1px solid var(--rule);
       line-height: 1.4;
       overflow-wrap: anywhere;
     }
 
-    & .start-here-featured a {
-      font-weight: 600;
+    & li > a {
+      display: block;
+      padding: 0.5rem 0 0.1rem;
+      font-weight: 500;
     }
 
-    & .start-here-more a {
-      font-weight: 400;
+    & li > a:only-child {
+      padding-bottom: 0.5rem;
+    }
+
+    & .start-here-reviewed {
+      padding-bottom: 0.5rem;
+    }
+
+    & ul.start-here-browse {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin: auto 0 0;
+      border-top: 0;
+
+      & li {
+        padding: 0;
+        border: 0;
+      }
+
+      & a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2rem;
+        padding: 0.15rem 0.8rem;
+        border: 1px solid var(--rule);
+        border-radius: 999px;
+        font: 500 0.8rem/1.5 var(--ui);
+        text-decoration: none;
+        background-image: none;
+      }
+
+      & a:hover,
+      & a:focus-visible {
+        border-color: var(--secondary);
+      }
     }
   }
 
@@ -1996,8 +2092,13 @@ body[data-slug="index"] {
 }
 
 @media print {
+  .home-bar,
   .start-here .start-here-reviewed {
     display: none;
+  }
+
+  .start-here .start-here-goal {
+    break-inside: avoid;
   }
 }
 
@@ -2010,6 +2111,12 @@ body[data-slug="index"] {
 
 .section-cards {
   margin: 2.25rem 0 0;
+
+  & .section-cards-title {
+    @extend %label;
+    margin: 0 0 0.75rem;
+    font-size: 0.72rem;
+  }
 
   & ul {
     display: grid;

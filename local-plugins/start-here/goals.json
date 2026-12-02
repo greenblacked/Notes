@@ -3,17 +3,30 @@
     "id": "ops",
     "title": "Resolve an operational problem",
     "blurb": "Step-by-step runbooks for incidents and recurring operational work.",
-    "browse": [{ "slug": "runbooks/index", "label": "Runbooks" }],
+    "browse": [
+      {
+        "slug": "runbooks/index",
+        "label": "Runbooks"
+      }
+    ],
     "featured": [
       "runbooks/tls-certificate-renewal",
       "runbooks/admission-webhook-certificate-expiry",
-      "runbooks/postgres-lock-queue-triage"
+      "runbooks/postgres-lock-queue-triage",
+      "runbooks/gke-node-pool-labels-update",
+      "runbooks/gpu-pods-pending-on-gke",
+      "runbooks/llm-serving-latency-regression"
     ],
     "more": [
       "runbooks/kubernetes-pod-troubleshooting",
       "runbooks/network-troubleshooting-dns-mtu-tls-load-balancers",
       "runbooks/leaked-credential-rotation",
-      "runbooks/terraform-state-recovery"
+      "runbooks/terraform-state-recovery",
+      "runbooks/incident-response",
+      "runbooks/gke-node-notready-triage",
+      "runbooks/argocd-sync-failure-and-drift",
+      "runbooks/gitlab-runner-jobs-stuck-pending",
+      "runbooks/cloud-sql-point-in-time-recovery"
     ]
   },
   {
@@ -21,31 +34,82 @@
     "title": "Design or improve a platform",
     "blurb": "Reference architectures, patterns and recorded decisions for platform design.",
     "browse": [
-      { "slug": "architecture/index", "label": "Architecture" },
-      { "slug": "patterns/index", "label": "Patterns" },
-      { "slug": "adr/index", "label": "Decisions (ADRs)" }
+      {
+        "slug": "architecture/index",
+        "label": "Architecture"
+      },
+      {
+        "slug": "patterns/index",
+        "label": "Patterns"
+      },
+      {
+        "slug": "adr/index",
+        "label": "Decisions (ADRs)"
+      }
     ],
     "featured": [
       "patterns/secret-rotation-without-downtime",
       "patterns/artifactory-access-tokens-and-oidc-for-ci",
-      "ai/securing-ai-agents-in-ci-and-cloud"
+      "ai/securing-ai-agents-in-ci-and-cloud",
+      "patterns/opentelemetry-tail-sampling-operations",
+      "patterns/terraform-importing-existing-gcp-resources",
+      "patterns/postgres-autovacuum-health-and-tuning",
+      "patterns/kubernetes-namespace-quotas-and-limitranges"
     ],
-    "more": []
+    "more": [
+      "architecture/gcp-resource-hierarchy-and-landing-zone",
+      "architecture/gke-platform-topology-and-tenancy",
+      "architecture/software-supply-chain-end-to-end",
+      "architecture/secrets-architecture-gcp-and-gke",
+      "architecture/disaster-recovery-tiers-rpo-rto",
+      "patterns/gke-workload-identity",
+      "patterns/progressive-delivery-argo-rollouts",
+      "adr/0001-gitops-with-argocd"
+    ]
   },
   {
     "id": "skills",
     "title": "Develop engineering skills",
     "blurb": "A staged learning path from first job to middle level in DevOps, with milestones and a weekly plan.",
-    "browse": [{ "slug": "learn/index", "label": "Learning path" }],
+    "browse": [
+      {
+        "slug": "learn/index",
+        "label": "Learning path"
+      }
+    ],
     "featured": [],
-    "more": ["learn/lab-setup"]
+    "more": [
+      "learn/lab-setup",
+      "learn/kubernetes-architecture-and-kind",
+      "learn/git-mental-model-and-daily-workflow",
+      "learn/terraform-basics-on-gcp",
+      "learn/troubleshooting-method",
+      "learn/becoming-a-middle-devops-engineer",
+      "learn/first-pipeline-gitlab-ci-and-jenkins",
+      "learn/on-call-incidents-and-postmortems"
+    ]
   },
   {
     "id": "lead",
     "title": "Lead a platform team",
     "blurb": "Guides to running a platform or DevOps team: people, hiring, planning, delivery and on-call health.",
-    "browse": [{ "slug": "management/index", "label": "Management" }],
+    "browse": [
+      {
+        "slug": "management/index",
+        "label": "Management"
+      }
+    ],
     "featured": [],
-    "more": ["management/platform-team-operating-model", "management/first-90-days-as-em"]
+    "more": [
+      "management/platform-team-operating-model",
+      "management/first-90-days-as-em",
+      "management/dora-metrics",
+      "management/hiring-devops-engineers",
+      "management/one-on-ones",
+      "management/on-call-health",
+      "management/platform-roadmap-multi-quarter",
+      "management/rfc-and-design-review-process",
+      "management/tech-debt-management"
+    ]
   }
 ]
