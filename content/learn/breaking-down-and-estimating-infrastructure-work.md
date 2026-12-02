@@ -224,7 +224,7 @@ Run these in Lab A. Exercises 3 and 5 are plain `awk` on your own files, and the
 
 ## Next steps
 
-This is an optional Going deeper lesson of Stage 11. It is the last optional lesson of the path. Previous optional lesson: [[learn/asking-for-help-and-contributing-to-communities|Career 06: Asking for help and contributing to open source]].
+This is an optional Going deeper lesson of Stage 11. Previous optional lesson: [[learn/asking-for-help-and-contributing-to-communities|Career 06: Asking for help and contributing to open source]]. Next optional lesson: [[learn/working-with-product-teams-and-developers|Career 08: Working with product teams: requests, intake and saying no]].
 
 Senior reading: [[management/planning-and-prioritization]] for how estimates feed quarterly planning, [[management/flow-metrics-and-forecasting]] for forecasting from data instead of guesses, and [[management/tech-debt-management]] for estimating and paying down debt. Back to [[learn/index|the learning path]].
 

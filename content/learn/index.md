@@ -15,7 +15,7 @@ This is a structured path for someone who has started a DevOps or platform job, 
 
 It is for people from their first job to middle level: new engineers, developers moving towards operations, and system administrators who want the cloud-native side. It assumes you can use a computer comfortably and have no prior Linux, Kubernetes or cloud knowledge. Where a lesson needs earlier material, it says so in its opening line.
 
-- **Go in order.** Later lessons build on earlier ones. A plan of about 8 to 10 hours a week finishes in about 14 weeks (see the week-by-week map below), or about 25 with the "Going deeper" lessons.
+- **Go in order.** Later lessons build on earlier ones. A plan of about 8 to 10 hours a week finishes in about 14 weeks (see the week-by-week map below), or about 28 with the "Going deeper" lessons.
 - **Or jump in.** Do the self-assessment below. If you score 3 on every row of a stage, skip that stage's lessons and read only the milestone. At 2, do the exercises as a test. Start at the first stage where you score below 3.
 - **Do the exercises.** Reading is not learning. Every lesson has numbered exercises with expected output and an "If you see something else" line for when it goes wrong.
 - **Keep a notes file** with the commands that worked. It becomes your own runbook.
@@ -223,6 +223,11 @@ Each core lesson shows its stage, its number in the path and the previous and ne
 - `junior-middle` [[learn/giving-a-tech-talk-or-demo|Career 05: Giving a technical talk or an internal demo]]
 - `junior` [[learn/asking-for-help-and-contributing-to-communities|Career 06: Asking for help and contributing to open source]]
 - `middle` [[learn/breaking-down-and-estimating-infrastructure-work|Career 07: Breaking down and estimating infrastructure work]]
+- `junior-middle` [[learn/working-with-product-teams-and-developers|Career 08: Working with product teams: requests, intake and saying no]]
+- `junior-middle` [[learn/writing-a-safe-change-plan|Career 09: Writing a safe change plan for a production change]]
+- `middle` [[learn/upgrades-patching-and-end-of-life-hygiene|Career 10: Upgrades, patching and end-of-life hygiene]]
+- `junior-middle` [[learn/learning-from-public-incident-reports|Career 11: Learning from public incident reports]]
+- `junior` [[learn/portfolio-and-homelab-evidence-habit|Career 12: Building a portfolio and a homelab evidence habit]]
 
 ## Self-assessment
 
@@ -287,9 +292,11 @@ After week 14, do P6 (the recovery drill) and repeat the self-assessment. Lesson
 
 **Weeks 24 and 25 (optional, going deeper):** week 24, Career 04 and Career 05; week 25, Career 06 and Career 07. Times are estimates, not measured.
 
+**Weeks 26 to 28 (optional, going deeper):** week 26, Career 08 and Career 09; week 27, Career 10 and Career 11; week 28, Career 12 and the self-assessment again. Times are estimates, not measured.
+
 ## AI practice track
 
-Five additional lessons teach AI use as an engineering skill: understand the mechanism, verify claims, retrieve evidence and measure whether a change helps. This optional track complements the 70 DevOps lessons above; it does not change their stage numbers or the 14-week core schedule. No GPU, model download, paid API or cloud resources are required. Model exercises use an approved chat tool (defined in [[learn/ai/introduction|AI 01]]) and synthetic data; the Python retrieval lab runs offline without dependencies.
+Five additional lessons teach AI use as an engineering skill: understand the mechanism, verify claims, retrieve evidence and measure whether a change helps. This optional track complements the 75 DevOps lessons above; it does not change their stage numbers or the 14-week core schedule. No GPU, model download, paid API or cloud resources are required. Model exercises use an approved chat tool (defined in [[learn/ai/introduction|AI 01]]) and synthetic data; the Python retrieval lab runs offline without dependencies.
 
 | Lesson                                                                                      | When to take it                             | Artifact you keep                                                             |
 | ------------------------------------------------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------- |

@@ -128,7 +128,12 @@
         "writing-runbooks-and-technical-docs",
         "giving-a-tech-talk-or-demo",
         "asking-for-help-and-contributing-to-communities",
-        "breaking-down-and-estimating-infrastructure-work"
+        "breaking-down-and-estimating-infrastructure-work",
+        "working-with-product-teams-and-developers",
+        "writing-a-safe-change-plan",
+        "upgrades-patching-and-end-of-life-hygiene",
+        "learning-from-public-incident-reports",
+        "portfolio-and-homelab-evidence-habit"
       ]
     }
   ]
