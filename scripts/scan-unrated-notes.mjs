@@ -19,7 +19,8 @@ import { basename, join } from "node:path"
 import { pathToFileURL } from "node:url"
 import { parseNote } from "./check-notes.mjs"
 
-const SKIPPED = new Set(["template.md", "tags.md"])
+const SKIPPED = new Set(["tags.md"])
+const SKIPPED_DIRS = new Set(["templates"])
 const RUNNABLE = new Set([
   "bash",
   "sh",
@@ -38,12 +39,8 @@ const SECURITY =
 const TYPE_WEIGHT = {
   runbook: 4,
   pattern: 2,
-  architecture: 2,
-  compliance: 2,
-  ai: 2,
   standard: 1,
   tool: 1,
-  management: 1,
   guide: 1,
   reference: 1,
   note: 1,
@@ -77,8 +74,9 @@ function linkSlug(target) {
 function* walk(dir) {
   for (const name of readdirSync(dir).sort()) {
     const full = join(dir, name)
-    if (statSync(full).isDirectory()) yield* walk(full)
-    else if (name.endsWith(".md") && !SKIPPED.has(basename(name))) yield full
+    if (statSync(full).isDirectory()) {
+      if (!SKIPPED_DIRS.has(name)) yield* walk(full)
+    } else if (name.endsWith(".md") && !SKIPPED.has(basename(name))) yield full
   }
 }
 

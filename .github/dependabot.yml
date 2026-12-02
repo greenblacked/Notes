@@ -25,6 +25,10 @@ updates:
       # major by hand together with Quartz.
       - dependency-name: "preact"
         update-types: ["version-update:semver-major"]
+      # @types/node follows the Node major in .nvmrc and engines (22). A newer major would type APIs
+      # the runtime lacks. Minor and patch updates still come. Move it by hand with the Node bump.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     labels: [dependencies]
 
   # Wrangler for the deploy jobs (tools/ has its own lockfile; see docs/deployment.md). Keep it

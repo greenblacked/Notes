@@ -266,7 +266,7 @@ test("operationally-verified outside experiences must link to its case", () => {
     [],
   )
 
-  // The section index and the template are not cases.
+  // The section index is not a case; `template` stays reserved so a stale link to the old path is not treated as a note.
   assert.ok(has(opProblems(withCheck("See [[experiences/index]].")), /must link to the note/))
   assert.ok(has(opProblems(withCheck("See [[experiences/template]].")), /must link to the note/))
 
@@ -333,11 +333,11 @@ test("a type line in a body code block is ignored", () => {
   assert.match(r.stdout, /No evidence level \(0\)/)
 })
 
-test("template.md and index.md are skipped", () => {
+test("files under templates/ and index.md are skipped", () => {
   const bad = note({ fm: { evidence: "nope" } })
   const dir = tree({
-    "template.md": bad,
-    "adr/template.md": bad,
+    "templates/adr-template.md": bad,
+    "templates/experience-template.md": bad,
     "index.md": bad,
     "x/index.md": bad,
   })

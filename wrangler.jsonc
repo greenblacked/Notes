@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   // One Worker serves everything. Static site is served from ./public (the Quartz build output)
-  // through worker/index.js, which adds security headers, serves /robots.txt and sets cache policy.
+  // through worker/index.js, which adds security headers, serves /robots.txt and keeps /version.txt uncacheable.
   //   - production: `wrangler deploy` from release tags (Cut release) at https://notes.szolotov.com
   //   - stage: a Worker Preview named `stage` (`wrangler preview`, deployed on every merge to
   //     `main`) at https://stage.notes.szolotov.com, public and noindex. See
@@ -30,6 +30,8 @@
     // Quartz emits 404.html; serve it (with a 404 status) for unknown paths.
     "not_found_handling": "404-page",
   },
+  // Workers Logs: the Worker logs one JSON line when the assets binding throws.
+  "observability": { "enabled": true },
   "vars": { "ENVIRONMENT": "production" },
   // Preview settings are not inherited from the top level.
   "previews": {

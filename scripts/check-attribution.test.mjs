@@ -9,6 +9,7 @@ import {
   eventProblems,
   main,
   parseLog,
+  readCommits,
   rangeArgs,
   textProblems,
 } from "./check-attribution.mjs"
@@ -145,6 +146,30 @@ test("main passes a clean range and fails a bad commit in a temp repo", () => {
       0,
     )
     assert.equal(main([], { out: () => {} }), 2)
+  } finally {
+    process.chdir(old)
+  }
+})
+
+test("an unlistable range fails closed instead of checking the head only", () => {
+  const { dir, git } = repo()
+  git("commit", "-q", "--allow-empty", "-m", "feat: first")
+  const head = git("rev-parse", "HEAD")
+  const missing = "1234567890123456789012345678901234567890"
+  const old = process.cwd()
+  process.chdir(dir)
+  try {
+    const lines = []
+    assert.equal(main(["--range", `${missing}..${head}`], { out: (l) => lines.push(l) }), 2)
+    assert.match(lines.join("\n"), /::error::could not list the commits of/)
+    assert.doesNotMatch(lines.join("\n"), /No tooling attribution found/)
+    assert.throws(
+      () => readCommits("x..y", ["--end-of-options", `${missing}..${head}`]),
+      /could not list/,
+    )
+    // Outside a repository git cannot list anything either.
+    process.chdir(mkdtempSync(join(tmpdir(), "norepo-")))
+    assert.equal(main(["--range", `${missing}..${head}`], { out: () => {} }), 2)
   } finally {
     process.chdir(old)
   }

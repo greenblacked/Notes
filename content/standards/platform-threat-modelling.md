@@ -194,7 +194,7 @@ With Workload Identity working, the answer is the Google service account bound t
 
 A control is only durable if the reason for it is recorded. Link each register row to the thing that makes it stick:
 
-- **A decision record** when the control is a choice with alternatives: use [[adr/template]] to write one, for example "Use Workload Identity Federation for all CI cloud access". Put the ADR link in the Control field. Existing records are listed in [[adr/index]].
+- **A decision record** when the control is a choice with alternatives: use the ADR template (`content/templates/adr-template.md`) to write one, for example "Use Workload Identity Federation for all CI cloud access". Put the ADR link in the Control field. Existing records are listed in [[adr/index]].
 - **A policy as code rule** when it can be enforced automatically, such as an admission policy or a Terraform plan check, see [[conftest-policy-gate-for-manifests]] and [[terraform-plan-policy-checks]].
 - **A pattern or runbook note** for how to build and operate it.
 - **An alert or test** under Detection, so the control's failure is noticed.

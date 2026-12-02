@@ -16,6 +16,7 @@ const headers = {
   "x-content-type-options": "nosniff",
   "referrer-policy": "no-referrer",
   "permissions-policy": "camera=()",
+  "cross-origin-opener-policy": "same-origin",
   "x-robots-tag": "noindex, nofollow",
 }
 

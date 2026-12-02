@@ -19,6 +19,7 @@ This is the contract every note follows. It is deliberately short.
 - One note per file, in the folder that says what **kind** of note it is: `adr/`, `architecture/`, `patterns/`, `tools/`, `runbooks/`, `experiences/`, `compliance/`, `ai/`, `management/`, `standards/`, `learn/`.
 - Each folder has an `index.md` that introduces the section and links to its notes.
 - ADRs use `NNNN-short-kebab-title.md` (see [[adr/index|the ADR index]]).
+- Templates for new notes live in `content/templates/` (`adr-template.md`, `experience-template.md`). Quartz ignores that folder, so they are never published. Copy one into the right section folder and do not edit it in place.
 - Images and attachments go next to the note that uses them, in a folder named after the note; avoid binary files when text or Mermaid will do.
 
 ## Required frontmatter
@@ -62,7 +63,7 @@ Home, section index, tags and All notes pages are not notes in this sense: they 
 
 ## Metadata sheet
 
-`type`, `verified` and `decided` are shown in a small spec sheet under the title, next to the modified date and the reading time: `type` as a chip, then `decided`, `verified` and the modified date as full dates. The sheet also shows the evidence level as plain text (Evidence) and the `reviewed` date (Reviewed); `review-due` is not shown, and the index is unchanged. `status` is not displayed. A page with none of `type`, `decided`, `verified`, `evidence` and `reviewed` shows no sheet, and a missing field is simply left out. The All notes page lists every note in an index, grouped by folder, with its type and `verified` date (the modified date when there is none); the home page shows Start here (four reader goals) and the section cards, and links to All notes. Section indexes, the tags pages, the All notes page itself and files named `template.md` are left out of the index.
+`type`, `verified` and `decided` are shown in a small spec sheet under the title, next to the modified date and the reading time: `type` as a chip, then `decided`, `verified` and the modified date as full dates. The sheet also shows the evidence level as plain text (Evidence) and the `reviewed` date (Reviewed); `review-due` is not shown, and the index is unchanged. `status` is not displayed. A page with none of `type`, `decided`, `verified`, `evidence` and `reviewed` shows no sheet, and a missing field is simply left out. The All notes page lists every note in an index, grouped by folder, with its type and `verified` date (the modified date when there is none); the home page shows Start here (four reader goals) and the section cards, and links to All notes. Section indexes, the tags pages, the All notes page itself and the files in `content/templates/` (not published) are left out of the index.
 
 - `verified` is a promise. Set it only to the day you actually compared the note with the system, document or command output it describes, and move it forward only after repeating that check. Leave it out when you have not checked; an old honest date is better than a fresh guess. It is not the same as `modified`, which records the last edit.
 - Write dates unquoted (`2026-10-11`). YAML reads them as dates, and the sheet handles quoted strings as well.
@@ -202,7 +203,7 @@ Use callouts sparingly, for things a skimming reader must not miss:
 
 Add a title after the type (`> [!warning] Records are immutable`). More than two callouts in a screenful is a sign the prose needs work.
 
-Compliance notes carry a `> [!warning] Not legal or audit advice` callout, because auditors, assessors or counsel decide what satisfies a control. AI notes link the owner's AI skills catalogue at [ai.szolotov.com](https://ai.szolotov.com).
+Compliance notes carry a `> [!warning] Not legal or audit advice` callout, because auditors, assessors or counsel decide what satisfies a control. The AI section index links the owner's AI skills catalogue at [ai.szolotov.com](https://ai.szolotov.com); other AI notes do not need the link, because the note credit on every note already carries it.
 
 ## Code and diagrams
 
@@ -230,4 +231,4 @@ Add `verified` only when the commands were actually run, and give the distro and
 
 ## ADR lifecycle
 
-ADRs follow `proposed` -> `accepted` and then end in one of `rejected`, `deprecated` or `superseded`. Accepted ADRs are immutable apart from status and links. To change a decision, write a new ADR that supersedes the old one and set the old one to `superseded` with a link in both directions. The full rules are in [[adr/index]]; start new records from [[adr/template|the ADR template]].
+ADRs follow `proposed` -> `accepted` and then end in one of `rejected`, `deprecated` or `superseded`. Accepted ADRs are immutable apart from status and links. To change a decision, write a new ADR that supersedes the old one and set the old one to `superseded` with a link in both directions. The full rules are in [[adr/index]]; start new records from the ADR template (`content/templates/adr-template.md`).

@@ -5,7 +5,7 @@
   "description": "Wrangler only, for the deploy jobs that hold the Cloudflare token (see docs/deployment.md)",
   "engines": {
     "npm": ">=10.9.2",
-    "node": ">=22"
+    "node": ">=22.22.0"
   },
   "devDependencies": {
     "wrangler": "4.168.0"

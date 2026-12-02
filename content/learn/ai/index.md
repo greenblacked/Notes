@@ -1,0 +1,27 @@
+---
+title: AI practice track
+description: "The optional five-lesson AI practice track: evidence, retrieval and evaluation, ending in a reviewable incident-assistant capstone."
+tags:
+  - learning
+  - ai
+  - meta
+created: 2026-12-02
+modified: 2026-12-02
+draft: false
+---
+
+This folder holds the optional AI practice track of the [[learn/index|learning path]]. It teaches AI use as an engineering skill: understand the mechanism, verify claims, retrieve evidence and measure whether a change helps. The track overview, the prerequisites of each lesson, the self-assessment and the completion milestone are in [[learn/index#AI practice track|the AI practice track section]] of the learning path.
+
+## Lessons
+
+Take them in order. Each lesson has exercises and a `## Pass criteria` section.
+
+1. [[learn/ai/introduction|AI 01: Understand what an assistant can and cannot do]]
+2. [[learn/ai/verified-troubleshooting|AI 02: Troubleshoot with evidence instead of guesses]]
+3. [[learn/ai/retrieval-lab|AI 03: Build a tiny retrieval lab before adding a model]]
+4. [[learn/ai/evaluation-lab|AI 04: Measure answer quality with a small evaluation set]]
+5. [[learn/ai/capstone|AI 05: Deliver a reviewable incident-assistant capstone]]
+
+## After the track
+
+For production designs, policy and operations of AI in delivery, continue with [[ai/index|AI in DevOps]].

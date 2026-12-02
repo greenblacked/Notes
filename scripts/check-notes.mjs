@@ -30,7 +30,9 @@ import YAML from "yaml"
 
 export const EVIDENCE_LEVELS = ["source-reviewed", "lab-tested", "operationally-verified"]
 
-const SKIPPED_FILES = new Set(["index.md", "tags.md", "template.md"])
+const SKIPPED_FILES = new Set(["index.md", "tags.md"])
+// content/templates/ holds copy-me files; Quartz ignores it (ignorePatterns), so they are not notes.
+const SKIPPED_DIRS = new Set(["templates"])
 const MAX_REVIEW_DAYS = 366
 const EXECUTABLE_SECTIONS = [
   "Environment",
@@ -86,7 +88,8 @@ function stripFences(text) {
 /**
  * True when `text` links to a case in content/experiences/. Accepts `[[experiences/<slug>]]` and a
  * bare `[[<slug>]]` when `<slug>` is one of `experienceSlugs`. `index` and `template` never count:
- * they are the section's index and its template, not cases.
+ * `index` is the section index; `template` stays reserved so a stale link to the old
+ * path is not treated as a note.
  */
 export function linksToExperiences(text, experienceSlugs = new Set()) {
   for (const match of stripFences(text).matchAll(WIKILINK)) {
@@ -233,7 +236,7 @@ function baseProblems(fm) {
       problems.push(`\`status\` must be one of ${ADR_STATUSES.join(", ")} (lowercase)`)
     }
     // Every status but `proposed` has a decision date; a proposed ADR may omit `decided`
-    // (content/adr/template.md), but a value that is set must still be a valid day.
+    // (content/templates/adr-template.md), but a value that is set must still be a valid day.
     const optional = fm.status === "proposed" && !Object.hasOwn(fm, "decided")
     if (!optional && !isoDay(fm.decided)) {
       problems.push("`decided` is missing or not a valid ISO date (YYYY-MM-DD)")
@@ -418,8 +421,9 @@ export function formatQueue(queue) {
 function* walk(dir) {
   for (const name of readdirSync(dir).sort()) {
     const full = join(dir, name)
-    if (statSync(full).isDirectory()) yield* walk(full)
-    else if (name.endsWith(".md") && !SKIPPED_FILES.has(basename(name))) yield full
+    if (statSync(full).isDirectory()) {
+      if (!SKIPPED_DIRS.has(name)) yield* walk(full)
+    } else if (name.endsWith(".md") && !SKIPPED_FILES.has(basename(name))) yield full
   }
 }
 

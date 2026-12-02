@@ -78,21 +78,25 @@ export function rangeArgs(range) {
   return ["--end-of-options", `${base}..${head}`]
 }
 
-function readCommits(range, args) {
+// Fails closed: when the range cannot be listed (a base missing from a shallow or rewritten
+// clone), throw instead of checking less than the whole range.
+export function readCommits(range, args) {
   const fmt = "%H%x1f%ae%x1f%ce%x1f%B%x00"
-  const run = (args) =>
-    execFileSync("git", ["log", `--format=${fmt}`, ...args], {
-      encoding: "utf8",
-      maxBuffer: 64 * 1024 * 1024,
-    })
   try {
-    return parseLog(run(args))
-  } catch {
-    // A base that is not in the clone (force-push, shallow history): check the head alone.
-    // The range is already validated, so the head is a safe revision.
-    const head = String(range).split("..")[1]
-    console.log(`::warning::could not list ${range}; checking the head commit only`)
-    return parseLog(run(["-1", "--end-of-options", head]))
+    return parseLog(
+      execFileSync("git", ["log", `--format=${fmt}`, ...args], {
+        encoding: "utf8",
+        maxBuffer: 64 * 1024 * 1024,
+        stdio: ["ignore", "pipe", "pipe"],
+      }),
+    )
+  } catch (e) {
+    const detail = String(e.stderr ?? e.message ?? "")
+      .trim()
+      .split("\n")[0]
+    throw new Error(
+      `could not list the commits of ${range} (is the history fully fetched?): ${detail}`,
+    )
   }
 }
 
@@ -115,7 +119,14 @@ export function main(argv, { out = console.log } = {}) {
     out(`::error::${e.message}`)
     return 2
   }
-  const problems = commitProblems(readCommits(range, args))
+  let commits
+  try {
+    commits = readCommits(range, args)
+  } catch (e) {
+    out(`::error::${e.message}`)
+    return 2
+  }
+  const problems = commitProblems(commits)
   if (event) problems.push(...eventProblems(JSON.parse(readFileSync(event, "utf8"))))
   for (const p of problems) out(`::error::${p}`)
   if (problems.length === 0) out("No tooling attribution found.")

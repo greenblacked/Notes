@@ -126,8 +126,6 @@ test("the teardown comes after every step that holds secrets", () => {
       assert.ok(i < teardown, `${step.name} runs before the teardown`)
     }
   })
-  assert.ok(names.indexOf("Delete the old dev Preview") >= 0)
-  assert.ok(names.indexOf("Delete the old dev Preview") < names.indexOf("Update the stage Preview"))
 })
 
 test("every step after the freshness re-check is gated on a fresh commit", () => {
@@ -142,7 +140,6 @@ test("every step after the freshness re-check is gated on a fresh commit", () =>
   }
   const names = upload.steps.map((s) => s.name)
   for (const n of [
-    "Delete the old dev Preview",
     "Update the stage Preview",
     "Read the Preview URLs",
     "Require the custom domain Preview URL",
@@ -185,13 +182,10 @@ test("only Deploy stage opts into Access", () => {
   assert.ok(!prod.includes("SMOKE_RESULT_FILE"))
 })
 
-test("the dev Preview delete is idempotent and fails closed", () => {
-  const step = upload.steps.find((s) => s.id === "retire")
-  assert.ok(step)
-  assert.ok(step.run.includes("preview delete --name dev --skip-confirmation"))
-  assert.ok(step.run.includes('The Preview "dev" was not found.'))
-  assert.ok(step.run.includes("exit 1"))
-  assert.equal(step["continue-on-error"], undefined)
+test("the one-time dev Preview delete step is gone", () => {
+  assert.ok(!upload.steps.some((s) => s.id === "retire"))
+  assert.ok(!raw.includes("preview delete --name dev"))
+  assert.ok(!raw.includes("Delete the old dev Preview"))
 })
 
 test("the custom domain probe fails only on an indexable 200 and reports its code", () => {

@@ -73,7 +73,7 @@ Most people err in one of two ways: they treat every decision as one-way, and th
 
 ### A short design doc
 
-For a one-way or large decision, write a short design doc. One page is usually enough. The skeleton below is the same shape as an architecture decision record ([[adr/template]]).
+For a one-way or large decision, write a short design doc. One page is usually enough. The skeleton below is the same shape as an architecture decision record (`content/templates/adr-template.md`).
 
 ```markdown
 # <Title: the decision, not the problem>
@@ -585,7 +585,7 @@ Go further in the senior sections, which assume what you now know:
 - [[management/delegation-and-ownership]] for how ownership is shared and handed on.
 - [[management/dora-metrics]] for the delivery metrics and how to use them well.
 - [[management/hiring-devops-engineers]] for the interviewer's side of the table, which will help you prepare.
-- [[adr/template]] and [[adr/index]] to write your first decision record.
+- the ADR template (`content/templates/adr-template.md`) and [[adr/index]] to write your first decision record.
 - [[standards/production-readiness-review]] and [[standards/error-budget-policy]] for the team-level versions of the ownership sheet and the budget.
 - The AI skills catalogue at [ai.szolotov.com](https://ai.szolotov.com) and [[ai/index|the AI section]] for using AI tools in your work responsibly.
 - The whole path is mapped in [[learn/index|the learning path]].
