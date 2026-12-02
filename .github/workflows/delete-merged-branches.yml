@@ -14,7 +14,7 @@ on:
       extra:
         description: "Branches to delete without a merged pull request, space separated (never main or dependabot/*)"
         type: string
-        default: "dev feature/notes-site"
+        default: ""
 
 permissions: {}
 

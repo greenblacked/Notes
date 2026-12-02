@@ -14,10 +14,9 @@ const files = readdirSync(dir)
 const raw = Object.fromEntries(files.map((f) => [f, readFileSync(join(dir, f), "utf8")]))
 const wf = Object.fromEntries(files.map((f) => [f, parse(raw[f])]))
 
-test("the workflow set is exactly ci, cleanup-deployments, cut-release, delete-merged-branches, deploy-production, deploy-stage and text-release", () => {
+test("the workflow set is exactly ci, cut-release, delete-merged-branches, deploy-production, deploy-stage and text-release", () => {
   assert.deepEqual(files, [
     "ci.yml",
-    "cleanup-deployments.yml",
     "cut-release.yml",
     "delete-merged-branches.yml",
     "deploy-production.yml",
@@ -63,7 +62,7 @@ test("no dangerous triggers", () => {
 })
 
 // The environment no longer scopes secrets on a private Free repository; kept so that jobs
-// holding secrets stay the deploy jobs (deployment records, environment URL, cleanup).
+// holding secrets stay the deploy jobs (deployment records, environment URL).
 test("every job that references secrets has an environment", () => {
   for (const f of files) {
     for (const [name, job] of Object.entries(wf[f].jobs)) {
@@ -337,27 +336,6 @@ test("the CI build hands its output to the browser job", () => {
   assert.equal(upload.with["if-no-files-found"], "error")
 })
 
-test("cleanup deployments is dispatch only, owner only, deployments: write only and refuses production", () => {
-  const w = wf["cleanup-deployments.yml"]
-  assert.deepEqual(Object.keys(w.on), ["workflow_dispatch"])
-  assert.deepEqual(w.permissions, {})
-  assert.deepEqual(w.jobs.cleanup.permissions, { deployments: "write" })
-  const text = raw["cleanup-deployments.yml"]
-  const run = w.jobs.cleanup.steps.map((s) => s.run ?? "").join("\n")
-  assert.ok(run.includes("refs/heads/main"))
-  assert.ok(run.includes('"$ACTOR" != "greenblacked"'))
-  assert.ok(run.includes('"$TRIGGERING_ACTOR" != "greenblacked"'))
-  assert.ok(text.includes("github.repository == 'greenblacked/Notes'"))
-  assert.ok(run.includes("set -euo pipefail"))
-  assert.ok(run.includes("^[a-z0-9-]+( [a-z0-9-]+)*$"))
-  assert.ok(run.includes("*production*"))
-  assert.equal(w.on.workflow_dispatch.inputs.environments.default, "dev staging repo-admin")
-  assert.equal(w.on.workflow_dispatch.inputs.include_failed_stage.default, true)
-  assert.ok(!/environment=production/.test(text))
-  assert.equal(w.jobs.cleanup.environment, undefined)
-  assert.ok(w.jobs.cleanup.steps.every((s) => s.uses === undefined))
-})
-
 test("scripts run in the deploy jobs import only Node built-ins", () => {
   const jobs = [
     ["deploy-stage.yml", "upload"],
@@ -412,10 +390,6 @@ test("Deploy stage fails on missing Cloudflare credentials before anything is up
   const names = steps.map((s) => s.name)
   const check = names.indexOf("Require Cloudflare credentials")
   assert.ok(check >= 0, "the credential check step exists")
-  assert.ok(
-    check < names.indexOf("Delete the old dev Preview"),
-    "it runs before the old Preview is deleted",
-  )
   assert.ok(check < names.indexOf("Update the stage Preview"), "it runs before the upload")
   const step = steps[check]
   assert.equal(step.env.CLOUDFLARE_API_TOKEN, "${{ secrets.CLOUDFLARE_API_TOKEN }}")

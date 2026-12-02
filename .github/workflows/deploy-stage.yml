@@ -237,32 +237,6 @@ jobs:
 
       # The token never lives at job level: each step that needs it sets it. Only wrangler and the
       # Node built-ins run next to it.
-      # The old Preview `dev` (dev.notes.szolotov.com) is retired: delete it. Idempotent: a missing
-      # Preview counts as deleted only when Wrangler itself reports it as not found (API code
-      # 10025); any other error fails the run before anything is uploaded. Remove this step once a
-      # run log shows "nothing to delete".
-      - name: Delete the old dev Preview
-        id: retire
-        if: steps.fresh.outputs.current == 'true'
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          wrangler=tools/node_modules/.bin/wrangler
-          if out="$("$wrangler" preview delete --name dev --skip-confirmation 2>&1)"; then
-            echo "$out"
-          else
-            echo "$out"
-            chk="$("$wrangler" preview secret list --name dev 2>&1 || true)"
-            if grep -qF 'The Preview "dev" was not found.' <<<"$chk"; then
-              echo "::notice::The dev Preview does not exist; nothing to delete."
-            else
-              echo "$chk"
-              echo "::error::Deleting the dev Preview failed; see the output above."
-              exit 1
-            fi
-          fi
-
       # `wrangler preview` creates or updates the Preview `stage`; its ENVIRONMENT var comes from
       # `previews.vars` in wrangler.jsonc (not production, so noindex). It does not touch
       # production or the routes.

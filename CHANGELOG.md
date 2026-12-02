@@ -22,6 +22,10 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 - **An operational claim must name its case.** A note that declares `operationally-verified` and is not itself in `content/experiences/` now needs an `### Operational check` that links to the case recording it; `npm run check:notes` fails otherwise. Before this the subsection only had to be non-empty, so a paragraph of confident prose passed. The check is in `scripts/check-notes.mjs` with tests, and the rule is written into the note contract.
 
+### Removed
+
+- The one-time **Cleanup deployments** workflow (`cleanup-deployments.yml`) and the **Delete the old dev Preview** step of Deploy stage; both had finished their job. The `extra` input of Delete merged branches now defaults to empty, so no branch is deleted without a merged pull request unless it is named.
+
 ## [0.16.0] - 2026-11-02
 
 ### Changed

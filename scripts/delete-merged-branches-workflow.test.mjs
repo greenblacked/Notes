@@ -27,7 +27,7 @@ test("it is a manual run with a dry run by default", () => {
   assert.equal(inputs.dry_run.type, "boolean")
   assert.equal(inputs.dry_run.default, true)
   assert.equal(inputs.extra.type, "string")
-  assert.equal(inputs.extra.default, "dev feature/notes-site")
+  assert.equal(inputs.extra.default, "")
 })
 
 test("permissions are minimal and no secrets or environments are used", () => {
