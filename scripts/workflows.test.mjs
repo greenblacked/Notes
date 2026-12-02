@@ -112,6 +112,19 @@ test("cut-release re-checks the head of main right before creating the tag", () 
   assert.ok(!require.run.includes("${{"))
 })
 
+test("cut-release checks the version order with the fail-closed script, before CI", () => {
+  const steps = wf["cut-release.yml"].jobs.cut.steps
+  const order = steps.findIndex((s) => s.name === "Require a version greater than the latest tag")
+  const ci = steps.findIndex((s) => s.name === "Require a successful CI run for this commit")
+  assert.ok(order >= 0 && ci > order)
+  assert.equal(steps[order].run, ".github/scripts/require-newer-version.sh")
+  assert.equal(steps[order].env.TAG, "${{ steps.validate.outputs.tag }}")
+  assert.equal(steps[order]["continue-on-error"], undefined)
+  const script = readFileSync(join(root, ".github", "scripts", "require-newer-version.sh"), "utf8")
+  assert.ok(script.includes("set -Eeuo pipefail"))
+  assert.ok(!/gh api[^\n]*\|\|\s*true/.test(script))
+})
+
 test("cut-release requires a green Deploy stage run after CI and before the notes", () => {
   const cut = wf["cut-release.yml"].jobs.cut
   const steps = cut.steps
