@@ -36,6 +36,12 @@ These notes cover the engineering manager's side of a platform or DevOps team. T
 - [[mentoring-and-coaching-engineers|Mentoring and coaching engineers as an EM or tech lead]]: a mentoring model for platform teams, coaching versus telling, pairing and review as teaching, mentee goals and how to see growth.
 - [[tech-lead-influence-without-authority|Tech lead and staff influence without authority]]: lead a design, build consensus, drive an RFC to a decision and land adoption across teams without a reporting line.
 - [[team-rituals-and-meeting-cadence|Running team rituals: planning, standups, retrospectives and demos]]: agendas, facilitation and action tracking for the team's recurring rituals, and when to change or cut one.
+- [[managing-up-and-your-manager|Managing up: working with your own manager as a lead]]: how a platform lead agrees expectations with their own manager, runs the 1:1, escalates early, asks for feedback and disagrees well.
+- [[layoffs-and-redundancy-communication|Leading a platform team through layoffs and budget cuts]]: what a platform manager owns in layoffs, redundancies and hiring freezes: the conversations, the handover of work, on-call cover and the people who stay.
+- [[retention-stay-interviews-and-regretted-attrition|Retention, stay interviews and regretted attrition]]: spot and act on retention risk in a platform team with stay interviews, honest regretted-attrition reviews and exit follow-up, before a resignation lands.
+- [[pay-reviews-raises-and-counter-offers|Pay reviews, raises and counter-offers for platform engineers]]: how a platform manager prepares pay recommendations, keeps bands consistent across levels, uses market data and handles a counter-offer.
+- [[hiring-first-platform-engineer|Hiring your first platform engineer]]: hire the first platform engineer for a team that has none: generalist or specialist, an interview loop without in-house experts, a contractor bridge and no new bus factor.
+- [[docs-ownership-and-documentation-culture|Documentation ownership and a documentation culture for a platform team]]: give every platform doc and runbook an owner, review it on a cadence, make docs part of done and reward the work without turning it into glue work.
 
 ## Planning and delivery
 
