@@ -13,6 +13,9 @@ const overflow = (page: import("@playwright/test").Page) =>
 test("the home page offers four reader goals, each leading to a note with evidence", async ({
   page,
 }) => {
+  // It visits every featured note in turn; at the site's size (~900 pages) and on WebKit the
+  // walk takes 30+ s in CI, so triple the default timeout.
+  test.slow()
   await page.goto("/")
   const area = page.locator(".start-here")
   await expect(area.getByRole("heading", { level: 2, name: "Start here" })).toBeVisible()
