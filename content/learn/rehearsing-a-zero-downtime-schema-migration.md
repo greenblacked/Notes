@@ -535,12 +535,27 @@ Run these in Lab A, on a machine where Docker works. They are zsh and Bash compa
 10. **Contract as a gate.** Take a dump first, time a restore, deploy "release N+2" which stops writing the old column, and only then drop it.
 
     ```bash
-    timed() { local t0 t1; t0="$(date +%s)"; "$@"; t1="$(date +%s)"; echo "elapsed: $((t1 - t0)) s (whole seconds)"; }
-    timed docker exec mig-lab pg_dump -U postgres -Fc -t orders -f /tmp/orders.dump postgres
-    docker exec mig-lab createdb -U postgres scratch
-    timed docker exec mig-lab pg_restore -U postgres -d scratch /tmp/orders.dump
-    docker exec mig-lab psql -U postgres -d scratch -c "SELECT count(*) AS restored FROM orders"
-    docker exec mig-lab dropdb -U postgres scratch
+    timed() {
+      local t0 t1 rc=0
+      t0="$(date +%s)"
+      "$@" || rc=$?
+      t1="$(date +%s)"
+      echo "elapsed: $((t1 - t0)) s (whole seconds)"
+      return "$rc"
+    }
+
+    rehearse_restore() (
+      set -eu
+      scratch_db="orders_rehearsal_${BASHPID:-$}_$RANDOM"
+      timed docker exec mig-lab pg_dump -U postgres -Fc -t orders -f /tmp/orders.dump postgres || exit 1
+      docker exec mig-lab createdb -U postgres "$scratch_db" || exit 1
+      trap 'docker exec mig-lab dropdb -U postgres "$scratch_db"' EXIT
+      timed docker exec mig-lab pg_restore --exit-on-error -U postgres -d "$scratch_db" /tmp/orders.dump || exit 1
+      rows="$(docker exec mig-lab psql -XAt -v ON_ERROR_STOP=1 -U postgres -d "$scratch_db" -c 'SELECT count(*) FROM orders')" || exit 1
+      [ "$rows" -ge 200000 ] || { echo "restored fewer than the seeded 200000 orders" >&2; exit 1; }
+      echo "restored rows: $rows"
+    )
+    contract_ready=no
 
     cat > "$WORK/write_new.sql" <<'EOF'
     \set cid random(1, 100000)
@@ -551,11 +566,11 @@ Run these in Lab A, on a machine where Docker works. They are zsh and Bash compa
     UPDATE orders SET status_code = :st WHERE id = :oid;
     END;
     EOF
-    if run_ddl "ALTER TABLE orders ALTER COLUMN status DROP NOT NULL"; then
-      start_load write_new.sql
+    if rehearse_restore && run_ddl "ALTER TABLE orders ALTER COLUMN status DROP NOT NULL" && start_load write_new.sql; then
       sleep 15
+      contract_ready=yes
     else
-      echo "DROP NOT NULL did not apply; not starting the new-write load" >&2
+      echo "restore rehearsal or new-write rollout failed; stop here" >&2
     fi
 
     NULLS="$(labsql -q -t -A -c "SELECT count(*) FROM orders WHERE status_code IS NULL" | tail -n 1)"
@@ -566,7 +581,11 @@ Run these in Lab A, on a machine where Docker works. They are zsh and Bash compa
     If the gate line says the backfill is complete and the load shows no failures, take the step and read the load afterwards.
 
     ```bash
-    run_ddl "ALTER TABLE orders DROP COLUMN status"
+    if [ "${contract_ready:-no}" = yes ] && [ "${NULLS:-unknown}" = 0 ]; then
+      run_ddl "ALTER TABLE orders DROP COLUMN status"
+    else
+      echo "contract blocked: repeat the restore rehearsal and backfill check" >&2
+    fi
     docker exec mig-lab tail -n 2 /tmp/pgbench.log
     ```
 
@@ -575,9 +594,7 @@ Run these in Lab A, on a machine where Docker works. They are zsh and Bash compa
     ```text
     elapsed: 2 s (whole seconds)
     elapsed: 3 s (whole seconds)
-     restored
-    ----------
-       235640
+    restored rows: 235640
 
     gate: backfill complete
     progress: 20.0 s, 50.1 tps, lat 1.629 ms stddev 0.812, 0 failed, lag 0.301 ms
