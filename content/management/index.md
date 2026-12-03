@@ -5,7 +5,7 @@ tags:
   - management
   - leadership
 created: 2026-10-16
-modified: 2026-10-21
+modified: 2026-12-03
 draft: false
 ---
 
@@ -32,6 +32,27 @@ These notes cover the engineering manager's side of a platform or DevOps team. T
 - [[platform-team-across-time-zones|Running a platform team across time zones]]: overlap maths that handles daylight saving, async decisions, written handoffs of in-flight changes, fair meeting slots and on-call for distributed teams.
 - [[security-champions-programme|Running a security champions programme with product teams]]: scale security triage through one trained champion per product team, with agreed time, a responsibilities menu, platform support, a charter and honest metrics.
 - [[contractors-and-managed-service-providers|Working with contractors and managed service providers on platform work]]: scope, access, review, knowledge transfer and exit for contractors and MSPs, with time-bound GCP and GitLab access and an expiry report.
+- [[psychological-safety-in-platform-teams|Psychological safety and speaking up in a platform team]]: how a lead builds a team where people raise risks, admit mistakes and challenge decisions, with behaviours, rituals, signals and repair steps.
+- [[mentoring-and-coaching-engineers|Mentoring and coaching engineers as an EM or tech lead]]: a mentoring model for platform teams, coaching versus telling, pairing and review as teaching, mentee goals and how to see growth.
+- [[tech-lead-influence-without-authority|Tech lead and staff influence without authority]]: lead a design, build consensus, drive an RFC to a decision and land adoption across teams without a reporting line.
+- [[team-rituals-and-meeting-cadence|Running team rituals: planning, standups, retrospectives and demos]]: agendas, facilitation and action tracking for the team's recurring rituals, and when to change or cut one.
+- [[managing-up-and-your-manager|Managing up: working with your own manager as a lead]]: how a platform lead agrees expectations with their own manager, runs the 1:1, escalates early, asks for feedback and disagrees well.
+- [[layoffs-and-redundancy-communication|Leading a platform team through layoffs and budget cuts]]: what a platform manager owns in layoffs, redundancies and hiring freezes: the conversations, the handover of work, on-call cover and the people who stay.
+- [[retention-stay-interviews-and-regretted-attrition|Retention, stay interviews and regretted attrition]]: spot and act on retention risk in a platform team with stay interviews, honest regretted-attrition reviews and exit follow-up, before a resignation lands.
+- [[pay-reviews-raises-and-counter-offers|Pay reviews, raises and counter-offers for platform engineers]]: how a platform manager prepares pay recommendations, keeps bands consistent across levels, uses market data and handles a counter-offer.
+- [[hiring-first-platform-engineer|Hiring your first platform engineer]]: hire a team's first platform engineer: generalist or specialist, an interview loop without in-house experts, a contractor bridge and no new bus factor.
+- [[docs-ownership-and-documentation-culture|Documentation ownership and a documentation culture for a platform team]]: give every platform doc and runbook an owner, review it on a cadence, make docs part of done and reward the work without turning it into glue work.
+- [[promotion-calibration-and-sponsorship|Promotion calibration and sponsorship for platform engineers]]: prepare and argue a promotion case in calibration, sponsor engineers for visible work and check the process for bias toward loud or visible work.
+- [[managing-a-difficult-high-performer|Managing a high performer whose behaviour hurts the team]]: separate impact from conduct, set behaviour expectations for a senior engineer, count the cost to the team and know when to escalate.
+- [[team-health-checks|Running team health checks in a platform team]]: a recurring team-owned health check with self-rated dimensions, run in a retrospective, with action on red areas and no manager scorecards.
+- [[leave-coverage-and-return-from-absence|Leave coverage and return from long absence]]: plan cover for parental leave, sabbaticals and long sick leave, hand over services and on-call, and re-onboard on return.
+- [[protecting-your-own-load-as-a-lead|Protecting your own load as an engineering manager or tech lead]]: spot and cut a lead's hidden overload: IC work on the critical path, role switching and being the on-call of last resort.
+- [[tech-lead-succession-and-bench|Coaching a first-time tech lead and building a succession bench]]: onboard a first-time tech lead, hand over the lead's work in stages and plan succession so the team never depends on one lead.
+- [[leading-through-a-reorg-you-disagree-with|Leading your team through a reorg you disagree with]]: make the case once, brief the team honestly, protect people and know when to escalate or step back when a reorg goes ahead against your advice.
+- [[underperforming-contractor-and-msp-exit|Managing an underperforming contractor or managed service provider]]: gather dated evidence, agree a written remediation plan, use your contractual levers and run an exit when a contractor or MSP keeps missing the standard.
+- [[sponsoring-talks-and-external-speaking|Sponsoring talks and external speaking as a leader]]: back engineers who speak outside the company, from choosing which talks to support and writing a call for papers to security review, sign-off, budget and credit.
+- [[accommodations-and-neurodivergent-engineers|Reasonable adjustments and supporting neurodivergent and disabled engineers]]: ask what helps, agree adjustments in writing, keep them private and adapt on-call fairly for an engineer who needs reasonable adjustments.
+- [[managing-managers-and-first-time-em-coaching|Managing managers: coaching first-time engineering managers]]: coach a newly appointed engineering manager through decision rights, 1:1s, first hard conversations and calibration, and know when to step in.
 
 ## Planning and delivery
 
@@ -55,6 +76,10 @@ These notes cover the engineering manager's side of a platform or DevOps team. T
 - [[developer-experience-surveys|Developer experience surveys for platform teams]]: run a repeatable developer experience survey for a platform, with question design, a question bank, anonymity rules, an analysis script and follow-up.
 - [[fleet-wide-change-campaigns|Running fleet-wide change campaigns across many repositories]]: plan, automate, track and enforce a change that must land in every team's repositories, from inventory and bot merge requests to deadlines and exceptions.
 - [[flow-metrics-and-forecasting|Flow metrics and forecasting for platform work]]: use WIP, cycle time, throughput and work item age from GitLab issues, and a Monte Carlo forecast, to answer "when will it be done" with honest ranges.
+- [[tooling-consolidation-after-an-acquisition|Consolidating platform tooling after an acquisition or merger]]: run two tooling estates side by side, then consolidate identity, artifacts, CI and cloud in a safe order with a freeze and a sunset date.
+- [[engineering-strategy-and-narratives|Writing an engineering strategy and a leadership narrative]]: write a short engineering strategy (diagnosis, guiding policy, coherent actions) and turn it into stories for leaders and for the team.
+- [[okrs-without-theatre|OKRs for a platform team without the theatre]]: write measurable platform key results, pick honest baselines, spot gaming, grade at quarter end, cut OKRs when load changes and know when to skip them.
+- [[migration-fatigue-and-the-stalled-long-tail|Leading through migration fatigue and the stalled long tail]]: keep a multi-quarter migration honest when the last consumers are the hardest and the burn-down has flattened, and decide when to finish or stop.
 
 ## Operations
 
@@ -69,3 +94,4 @@ These notes cover the engineering manager's side of a platform or DevOps team. T
 - [[on-call-compensation-and-recovery|On-call compensation, incident fatigue and recovery time]]: design an auditable on-call compensation policy and fatigue rules for long incidents: shift limits, relief handover and recovery time afterwards.
 - [[weekly-operations-review|Weekly operations review for a platform team]]: a one-hour weekly review of error budgets, pages, incidents, toil, capacity, CI health, cost and upcoming changes, with queries and a template.
 - [[critical-vulnerability-response-programme|Coordinating a fleet-wide response to a critical vulnerability]]: run a widely exploited CVE as an incident, with an inventory of running images, triage, mitigation, base-image-first rebuilds and proof by rescan.
+- [[vendor-and-support-escalation|Escalating a live support case with a platform vendor]]: open, run and escalate a vendor support case during an incident, with honest severity, a good case, named contacts and a review afterwards.

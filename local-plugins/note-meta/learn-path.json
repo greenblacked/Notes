@@ -122,7 +122,24 @@
     {
       "title": "Stage 11: Next level",
       "core": ["becoming-a-middle-devops-engineer"],
-      "deeper": []
+      "deeper": [
+        "study-system-retrieval-and-deliberate-practice",
+        "reading-official-docs-release-notes-and-source",
+        "writing-runbooks-and-technical-docs",
+        "giving-a-tech-talk-or-demo",
+        "asking-for-help-and-contributing-to-communities",
+        "breaking-down-and-estimating-infrastructure-work",
+        "working-with-product-teams-and-developers",
+        "writing-a-safe-change-plan",
+        "upgrades-patching-and-end-of-life-hygiene",
+        "learning-from-public-incident-reports",
+        "portfolio-and-homelab-evidence-habit",
+        "certification-study-plans-with-lab-drills",
+        "finding-and-working-with-a-mentor",
+        "first-90-days-in-a-new-devops-job",
+        "feedback-one-on-ones-and-owning-your-growth",
+        "cost-awareness-for-workloads-ci-and-storage"
+      ]
     }
   ]
 }
