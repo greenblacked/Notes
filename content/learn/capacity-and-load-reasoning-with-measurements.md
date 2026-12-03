@@ -14,7 +14,7 @@ draft: false
 > [!info] Level: middle | Time: about 5 h | You need: [[learn/cost-awareness-for-workloads-ci-and-storage|Career 17: Cost awareness for Kubernetes workloads, CI and storage]] and [[learn/linux-performance-triage-with-mpstat-pidstat-sar-and-psi|Linux 06: Performance triage with mpstat, pidstat, sar and pressure stall information]] | Lab: Lab A with Docker and a local k6 or hey binary, then Lab B (context `kind-lab`); no cloud resources
 
 > [!info] What was and was not run
-> The service in the lab is a toy, written for this lesson. Every number and line of output is illustrative and will differ on your machine; none of it was run for this page, so there is no `verified` date. Laptop measurements do not transfer to production hardware: they teach the method and the shape of the curves, not a capacity figure. The k6 and hey flags follow their documentation pages and were not run here, so check your version's `--help`. Everything stays on your laptop, with no cloud resource and no cost.
+> The service in the lab is a toy, written for this lesson. Every number and line of output is illustrative and will differ on your machine. The Python app, the fallback client and the bisect exercise were run once on a Linux host without Docker; the container limits, the kind cluster, `hey` and `k6` were not, so there is no `verified` date. Laptop measurements do not transfer to production hardware: they teach the method and the shape of the curves, not a capacity figure. The k6 and hey flags follow their documentation pages and were not run here, so check your version's `--help`. Everything stays on your laptop, with no cloud resource and no cost.
 
 The question comes up in a launch review, usually from someone who means well: how many replicas do we need? Two answers are common and both are bad. One is a guess delivered with confidence: six feels right, and if it hurts we will scale. The other is a copy: the checkout service runs on ten and takes more traffic than we expect, so ten. The guess cannot be wrong until launch day. The copy imports somebody else's cost per request, dependencies and traffic shape, none of which you checked.
 
@@ -167,12 +167,12 @@ Run exercises 1 to 5 and 7 in Lab A (Docker) and exercise 6 in Lab B (the kind c
 
    ```bash
    WORK="$(mktemp -d)"
-   ITERS=200000
+   ITERS=400000
    cat > "$WORK/app.py" <<'EOF'
    import os
    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-   WORK_ITERS = int(os.environ.get("WORK_ITERS", "200000"))
+   WORK_ITERS = int(os.environ.get("WORK_ITERS", "400000"))
    HOST = os.environ.get("HOST", "0.0.0.0")
    PORT = int(os.environ.get("PORT", "8080"))
    COST = WORK_ITERS
@@ -187,6 +187,8 @@ Run exercises 1 to 5 and 7 in Lab A (Docker) and exercise 6 in Lab B (the kind c
 
    class Handler(BaseHTTPRequestHandler):
        protocol_version = "HTTP/1.1"
+       # Headers and body leave in separate writes; without this, Nagle plus delayed ACK adds about 40 ms per request.
+       disable_nagle_algorithm = True
 
        def _send(self, status: int, body: bytes) -> None:
            self.send_response(status)
@@ -262,12 +264,13 @@ Run exercises 1 to 5 and 7 in Lab A (Docker) and exercise 6 in Lab B (the kind c
                left[0] -= 1
                return True
 
-       def worker() -> None:
+       def worker(index: int) -> None:
            conn = http.client.HTTPConnection(host, port, timeout=30)
            mine: list[float] = []
            bad = 0
            sent = 0
-           begin = time.monotonic()
+           # Stagger the workers so a paced run arrives evenly instead of in bursts of `concurrency`.
+           begin = time.monotonic() + (index / (a.rate * a.concurrency) if a.rate > 0 else 0.0)
            while take():
                if a.rate > 0:
                    pause = begin + sent / a.rate - time.monotonic()
@@ -292,7 +295,7 @@ Run exercises 1 to 5 and 7 in Lab A (Docker) and exercise 6 in Lab B (the kind c
                errors[0] += bad
 
        started = time.monotonic()
-       threads = [threading.Thread(target=worker) for _ in range(a.concurrency)]
+       threads = [threading.Thread(target=worker, args=(i,)) for i in range(a.concurrency)]
        for t in threads:
            t.start()
        for t in threads:
@@ -328,7 +331,7 @@ Run exercises 1 to 5 and 7 in Lab A (Docker) and exercise 6 in Lab B (the kind c
    EOF
    ```
 
-   Expected output (illustrative): `rps=47.2 mean_ms=21.2 p50_ms=21.0 p95_ms=22.5 errors=0`. The mean is close to the CPU cost of one request; call it S. Aim for 15 to 30 ms, and if yours is far off, change `ITERS`, run `docker rm -f cap-lab`, repeat the `docker run` and measure again.
+   Expected output (illustrative): `rps=48.5 mean_ms=20.6 p50_ms=20.4 p95_ms=22.7 errors=0`. The mean is close to the CPU cost of one request; call it S. If it sits about 40 ms above what the arithmetic should cost, suspect a measurement pitfall rather than your CPU: a server that writes headers and body separately on a persistent connection waits for the client's delayed ACK (Nagle's algorithm), which is why the handler sets `disable_nagle_algorithm`. Without it, every mean in my check came out about 40 ms too high, and a doubled-work regression shrank to a 1.2 times change, below the 1.5 times threshold in exercise 7. Aim for 15 to 30 ms, and if yours is far off, change `ITERS`, run `docker rm -f cap-lab`, repeat the `docker run` and measure again.
 
    If you see something else: a mean under about 5 ms means the client's overhead is a large share, so raise `ITERS`. `errors` above zero means the service is down; read `docker logs cap-lab`.
 
@@ -429,16 +432,16 @@ Run exercises 1 to 5 and 7 in Lab A (Docker) and exercise 6 in Lab B (the kind c
 
    ```text
    offered_rps,throughput_rps,p95_ms
-   10,10.0,22.4
-   20,20.0,23.1
-   30,30.0,25.8
-   40,40.0,33.0
-   50,46.9,88.0
-   60,47.8,198.0
-   80,48.1,203.0
+   10,10.0,34.9
+   20,20.0,36.4
+   30,30.0,38.0
+   40,40.0,137.4
+   50,44.3,420.8
+   60,44.8,432.5
+   80,46.2,440.0
    ```
 
-   Throughput follows the offered rate, then flattens near the predicted ceiling while p95 climbs; the bend is your knee. With ten workers and a ceiling near 50, plateau latency is about 10 / 50 = 200 ms: Little's law again.
+   Throughput follows the offered rate, then flattens a little below the predicted ceiling (about 45 against 50 here; thread switching in the server and the client's own cost take the difference) while p95 climbs; the bend is your knee. With ten workers and a ceiling near 45, mean latency on the plateau is about 10 / 45 = 220 ms: Little's law again, with p95 well above it.
 
    If you see something else: throughput that never flattens means the service time is too short, so raise `ITERS` and restart. Empty CSV fields mean your `hey` labels differ from the `awk` patterns; print `$OUT`.
 
@@ -453,7 +456,7 @@ Run exercises 1 to 5 and 7 in Lab A (Docker) and exercise 6 in Lab B (the kind c
    python3 "$WORK/client.py" "$URL" -c 10 -q 8 -z 30
    ```
 
-   Expected output (illustrative): `rps=48.3 mean_ms=205.1 p50_ms=204.0 p95_ms=210.0 errors=0` on two CPUs, close to the one-CPU result.
+   Expected output (illustrative): `rps=46.2 mean_ms=214.1 p50_ms=199.7 p95_ms=440.0 errors=0` on two CPUs, close to the one-CPU result.
 
    If you see something else: clearly higher throughput on two CPUs means the service uses more than one core, which is a finding; record your Python build.
 
@@ -591,7 +594,7 @@ Run exercises 1 to 5 and 7 in Lab A (Docker) and exercise 6 in Lab B (the kind c
    HERE="$(cd "$(dirname "$0")" && pwd)"
    REPO="$HERE/bisect"
    cd "$REPO" || exit 125
-   WORK_ITERS="${WORK_ITERS:-100000}"
+   WORK_ITERS="${WORK_ITERS:-200000}"
    export WORK_ITERS
    HOST=127.0.0.1
    export HOST
@@ -630,14 +633,14 @@ Run exercises 1 to 5 and 7 in Lab A (Docker) and exercise 6 in Lab B (the kind c
    git -C "$WORK/bisect" checkout -q "$GOOD"
    sh "$WORK/bench.sh"
    git -C "$WORK/bisect" checkout -q -
-   GOOD_MS=10.4
+   GOOD_MS=10.8
    THRESHOLD_MS="$(awk -v g="$GOOD_MS" 'BEGIN { printf "%.1f", g * 1.5 }')"
    export THRESHOLD_MS
    sh "$WORK/bench.sh"
    echo "exit code at the bad commit: $?"
    ```
 
-   Replace `GOOD_MS=10.4` with the median your first run printed; it is the only value that must change. Then bisect:
+   Replace `GOOD_MS=10.8` with the median your first run printed; it is the only value that must change. Then bisect:
 
    ```bash
    git -C "$WORK/bisect" bisect start "$BAD" "$GOOD"
@@ -645,7 +648,7 @@ Run exercises 1 to 5 and 7 in Lab A (Docker) and exercise 6 in Lab B (the kind c
    git -C "$WORK/bisect" bisect reset
    ```
 
-   Expected output (illustrative): the calibration prints `median of 5 trial means: 10.4 ms (threshold unset)`, the bad-commit run about double that and `exit code at the bad commit: 1`, and the bisect ends with `<hash> is the first bad commit` for `Validate the basket before pricing` after three or four steps, as [[learn/troubleshooting-method|the troubleshooting lesson]] explains.
+   Expected output (illustrative): the calibration prints `median of 5 trial means: 10.8 ms (threshold unset)`, the bad-commit run about double that (20.5 ms) and `exit code at the bad commit: 1`, and the bisect ends with `<hash> is the first bad commit` for `Validate the basket before pricing` after three or four steps, as [[learn/troubleshooting-method|the troubleshooting lesson]] explains.
 
    Noise explains the shape of the script. It repeats five times and takes the median, which one slow trial cannot move. The threshold carries a margin, because one at the good figure would flag ordinary noise. The machine must be quiet, because a neighbour busy for the whole run is what a median cannot remove. A mislabelled commit sends a bisect to the wrong answer silently, so check the named commit and its parent with the bench.
 
