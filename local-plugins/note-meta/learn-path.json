@@ -138,7 +138,13 @@
         "finding-and-working-with-a-mentor",
         "first-90-days-in-a-new-devops-job",
         "feedback-one-on-ones-and-owning-your-growth",
-        "cost-awareness-for-workloads-ci-and-storage"
+        "cost-awareness-for-workloads-ci-and-storage",
+        "case-file-debugging-a-production-style-failure",
+        "designing-for-failure-a-system-design-drill",
+        "capacity-and-load-reasoning-with-measurements",
+        "rehearsing-a-zero-downtime-schema-migration",
+        "threat-modelling-a-platform-change-in-a-lab",
+        "reading-and-writing-an-rfc-for-a-risky-change"
       ]
     }
   ]

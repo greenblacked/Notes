@@ -15,7 +15,7 @@ This is a structured path for someone who has started a DevOps or platform job, 
 
 It is for people from their first job to middle level: new engineers, developers moving towards operations, and system administrators who want the cloud-native side. It assumes you can use a computer comfortably and have no prior Linux, Kubernetes or cloud knowledge. Where a lesson needs earlier material, it says so in its opening line.
 
-- **Go in order.** Later lessons build on earlier ones. A plan of about 8 to 10 hours a week finishes in about 14 weeks (see the week-by-week map below), or about 31 with the "Going deeper" lessons.
+- **Go in order.** Later lessons build on earlier ones. A plan of about 8 to 10 hours a week finishes in about 14 weeks (see the week-by-week map below), or about 34 with the "Going deeper" lessons.
 - **Or jump in.** Do the self-assessment below. If you score 3 on every row of a stage, skip that stage's lessons and read only the milestone. At 2, do the exercises as a test. Start at the first stage where you score below 3.
 - **Do the exercises.** Reading is not learning. Every lesson has numbered exercises with expected output and an "If you see something else" line for when it goes wrong.
 - **Keep a notes file** with the commands that worked. It becomes your own runbook.
@@ -233,6 +233,12 @@ Each core lesson shows its stage, its number in the path and the previous and ne
 - `junior` [[learn/first-90-days-in-a-new-devops-job|Career 15: Your first 90 days in a new DevOps job]]
 - `junior-middle` [[learn/feedback-one-on-ones-and-owning-your-growth|Career 16: Getting feedback, using your 1:1s and owning your growth]]
 - `junior-middle` [[learn/cost-awareness-for-workloads-ci-and-storage|Career 17: Cost awareness for Kubernetes workloads, CI and storage]]
+- `middle` [[learn/case-file-debugging-a-production-style-failure|Career 18: Debugging a production-style failure as a case file]]
+- `middle` [[learn/designing-for-failure-a-system-design-drill|Career 19: Designing for failure with a system design drill]]
+- `middle` [[learn/capacity-and-load-reasoning-with-measurements|Career 20: Capacity and load reasoning with measurements]]
+- `middle` [[learn/rehearsing-a-zero-downtime-schema-migration|Career 21: Rehearsing a zero-downtime schema migration]]
+- `middle` [[learn/threat-modelling-a-platform-change-in-a-lab|Career 22: Threat modelling a platform change in a lab]]
+- `middle` [[learn/reading-and-writing-an-rfc-for-a-risky-change|Career 23: Reading and writing an RFC for a risky change]]
 
 ## Self-assessment
 
@@ -301,9 +307,11 @@ After week 14, do P6 (the recovery drill) and repeat the self-assessment. Lesson
 
 **Weeks 29 to 31 (optional, going deeper):** week 29, Career 13 and Career 14; week 30, Career 15 and Career 16; week 31, Career 17 and the self-assessment again. Times are estimates, not measured.
 
+**Weeks 32 to 34 (optional, going deeper):** week 32, Career 18 and Career 19; week 33, Career 20 and Career 21; week 34, Career 22, Career 23 and the self-assessment again. Times are estimates, not measured.
+
 ## AI practice track
 
-Five additional lessons teach AI use as an engineering skill: understand the mechanism, verify claims, retrieve evidence and measure whether a change helps. This optional track complements the 80 DevOps lessons above; it does not change their stage numbers or the 14-week core schedule. No GPU, model download, paid API or cloud resources are required. Model exercises use an approved chat tool (defined in [[learn/ai/introduction|AI 01]]) and synthetic data; the Python retrieval lab runs offline without dependencies.
+Five additional lessons teach AI use as an engineering skill: understand the mechanism, verify claims, retrieve evidence and measure whether a change helps. This optional track complements the 86 DevOps lessons above; it does not change their stage numbers or the 14-week core schedule. No GPU, model download, paid API or cloud resources are required. Model exercises use an approved chat tool (defined in [[learn/ai/introduction|AI 01]]) and synthetic data; the Python retrieval lab runs offline without dependencies.
 
 | Lesson                                                                                      | When to take it                             | Artifact you keep                                                             |
 | ------------------------------------------------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------- |

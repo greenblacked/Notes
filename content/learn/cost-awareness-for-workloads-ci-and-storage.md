@@ -325,7 +325,7 @@ Run these in Lab B (the kind cluster `lab`, context `kind-lab`) and, for exercis
 
 ## Next steps
 
-This is an optional Going deeper lesson of Stage 11. It is the last optional lesson of the path. Previous optional lesson: [[learn/feedback-one-on-ones-and-owning-your-growth|Career 16: Getting feedback, using your 1:1s and owning your growth]].
+This is an optional Going deeper lesson of Stage 11. Previous optional lesson: [[learn/feedback-one-on-ones-and-owning-your-growth|Career 16: Getting feedback, using your 1:1s and owning your growth]]. Next optional lesson: [[learn/case-file-debugging-a-production-style-failure|Career 18: Debugging a production-style failure as a case file]].
 
 Senior reading: [[management/engineering-budget-planning]] for how a budget is set and defended, [[architecture/finops-cost-allocation-and-guardrails]] for allocation and guardrails, [[patterns/kubernetes-resource-requests-and-limits]] and [[patterns/kubernetes-autoscaling]] for sizing and scaling from data, [[patterns/artifactory-remote-repo-caching-for-ci]] for cutting repeated downloads in CI. Back to [[learn/index|the learning path]].
 

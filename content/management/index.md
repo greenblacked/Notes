@@ -18,6 +18,9 @@ These notes cover the engineering manager's side of a platform or DevOps team. T
 - [[platform-team-operating-model|Platform team operating model]]: how to run a DevOps platform team as a product team, with Team Topologies interaction modes, golden paths, intake, a shield rotation and adoption metrics.
 - [[team-charter|Writing a team charter]]: a one-page operating contract for a team, with mission, ownership, decision rights, working agreements, intake and on-call commitments, a full template and a platform team example.
 - [[technology-radar-for-platform-tooling|A technology radar for platform tooling]]: keep platform tool choices visible and governed with a radar stored as code, rings tied to support obligations, a validator in CI and soft enforcement of hold.
+- [[technical-due-diligence-on-an-inherited-platform|Technical due diligence on a platform, team or vendor you inherit]]: inventory what you take over, rank its risks, read the contracts and access, and write a findings memo in the first 30 days before changing anything.
+- [[inheriting-a-failing-or-low-trust-team|Inheriting a failing or low-trust team]]: read the team's history, stop what hurts in week one, rebuild credibility with small kept promises and decide between repair and replacement.
+- [[becoming-manager-of-former-peers|Becoming the manager of your former peers]]: name the role change, reset boundaries, give feedback to old colleagues and hand over your own hands-on work with a date.
 
 ## People
 
@@ -53,6 +56,9 @@ These notes cover the engineering manager's side of a platform or DevOps team. T
 - [[sponsoring-talks-and-external-speaking|Sponsoring talks and external speaking as a leader]]: back engineers who speak outside the company, from choosing which talks to support and writing a call for papers to security review, sign-off, budget and credit.
 - [[accommodations-and-neurodivergent-engineers|Reasonable adjustments and supporting neurodivergent and disabled engineers]]: ask what helps, agree adjustments in writing, keep them private and adapt on-call fairly for an engineer who needs reasonable adjustments.
 - [[managing-managers-and-first-time-em-coaching|Managing managers: coaching first-time engineering managers]]: coach a newly appointed engineering manager through decision rights, 1:1s, first hard conversations and calibration, and know when to step in.
+- [[dismissing-an-underperformer-and-the-weeks-after|Dismissing an underperformer well, and the weeks after]]: decide and prepare a performance dismissal with HR, hold the conversation, hand over the work and on-call, and keep the team steady afterwards.
+- [[merging-two-platform-team-cultures|Merging two platform teams' cultures]]: map two teams' habits, tooling and on-call norms, decide what changes and who decides, and build working agreements and rituals for one team.
+- [[cross-org-politics-and-sponsorship-for-staff-engineers|Cross-org politics and sponsorship for staff engineers]]: get a platform decision accepted outside your reporting line by mapping stakeholders, reading the politics honestly, finding a sponsor and escalating well.
 
 ## Planning and delivery
 
@@ -80,6 +86,10 @@ These notes cover the engineering manager's side of a platform or DevOps team. T
 - [[engineering-strategy-and-narratives|Writing an engineering strategy and a leadership narrative]]: write a short engineering strategy (diagnosis, guiding policy, coherent actions) and turn it into stories for leaders and for the team.
 - [[okrs-without-theatre|OKRs for a platform team without the theatre]]: write measurable platform key results, pick honest baselines, spot gaming, grade at quarter end, cut OKRs when load changes and know when to skip them.
 - [[migration-fatigue-and-the-stalled-long-tail|Leading through migration fatigue and the stalled long tail]]: keep a multi-quarter migration honest when the last consumers are the hardest and the burn-down has flattened, and decide when to finish or stop.
+- [[decision-journal-and-post-decision-reviews|A decision journal and post-decision reviews for platform leads]]: record a decision's reasoning, assumptions and review date, then review the outcome later without hindsight bias or blame.
+- [[reliability-trade-offs-explained-to-executives|Explaining reliability trade-offs to executives]]: put reliability work in business terms, pre-agree an error budget policy with leaders and handle a refused date or a blown budget.
+- [[platform-adoption-when-teams-resist|Platform adoption when product teams resist]]: diagnose why teams avoid a golden path or mandated tool, choose between help, incentives and sunset dates, and know when to stop.
+- [[sunsetting-a-platform-you-built|Sunsetting a platform you built yourself]]: decide to retire your own service, admit the mistake openly, look after the people who built it and lead the retirement.
 
 ## Operations
 
@@ -95,3 +105,5 @@ These notes cover the engineering manager's side of a platform or DevOps team. T
 - [[weekly-operations-review|Weekly operations review for a platform team]]: a one-hour weekly review of error budgets, pages, incidents, toil, capacity, CI health, cost and upcoming changes, with queries and a template.
 - [[critical-vulnerability-response-programme|Coordinating a fleet-wide response to a critical vulnerability]]: run a widely exploited CVE as an incident, with an inventory of running images, triage, mitigation, base-image-first rebuilds and proof by rescan.
 - [[vendor-and-support-escalation|Escalating a live support case with a platform vendor]]: open, run and escalate a vendor support case during an incident, with honest severity, a good case, named contacts and a review afterwards.
+- [[leading-through-an-outage-aftermath-and-blame-from-above|Leading a team through an outage's aftermath and blame from above]]: protect a tired team after a major outage, hold the blameless line with leaders and sequence the follow-up work.
+- [[turning-a-noisy-on-call-rotation-around|Turning a noisy on-call rotation around]]: sequence the alert cuts, get other teams to fix their noise and report progress for a rotation that pages too often.
