@@ -10,13 +10,13 @@ tags:
   - terraform
   - gcp
 created: 2026-10-17
-modified: 2026-12-02
+modified: 2026-12-03
 draft: false
 ---
 
 > [!info] Level: middle | Time: about 8 h, then weeks of practice | You need: [[learn/on-call-incidents-and-postmortems|Incidents 02: On-call, incidents and postmortems]] and most of the earlier lessons | Lab: Lab B (the kind cluster `lab`) and Lab A, from [[learn/lab-setup|Start 01: Set up your lab]]; the Terraform exercise needs Terraform or OpenTofu installed
 
-This is the last core lesson of the path; eleven optional Going deeper lessons follow it. It does not teach one more tool. It describes what changes when you go from a junior engineer who completes tasks to a middle engineer who owns outcomes, and it gives you practical drills for the two moments where that shows: certifications and interviews.
+This is the last core lesson of the path; sixteen optional Going deeper lessons follow it. It does not teach one more tool. It describes what changes when you go from a junior engineer who completes tasks to a middle engineer who owns outcomes, and it gives you practical drills for the two moments where that shows: certifications and interviews.
 
 The roadmap and the week-by-week plan live in [[learn/index|the learning path index]], so they are not repeated here.
 
@@ -202,6 +202,8 @@ A suggested order for a DevOps engineer on this stack is: **Terraform Associate 
 4. Take a practice exam under time, review every miss and rebuild the lab for it.
 5. Book the real exam only when your practice scores are steady.
 
+For a per-exam plan with lab drills and a practice-score log, see [[learn/certification-study-plans-with-lab-drills|Career 13: Certification study plans with lab drills]].
+
 ## Interviews
 
 ### What is scored
@@ -344,15 +346,15 @@ An AI assistant can be a good study partner: ask it to quiz you, to explain a mi
    Expected: one page with the title and all six section headings, a Decision section of no more than three sentences and a rollback that someone else could follow.
    If you see something else: if the Context section describes the solution, move that to Decision; context states the problem and the forces.
 
-4. **Kubernetes speed drills on the kind cluster.** Time yourself with the docs open. This exercise was **not run** for this page; the outputs are what you should expect, not captured output.
+4. **Kubernetes speed drills on the kind cluster.** Time yourself with the docs open. Every command pins `--context kind-lab`, so a drill cannot touch another cluster even if your current context is different. This exercise was **not run** for this page; the outputs are what you should expect, not captured output.
 
    ```bash
-   kubectl create deployment drill --image=nginxinc/nginx-unprivileged:1.27-alpine --replicas=3
-   kubectl rollout status deployment/drill
-   kubectl get deployment drill
-   kubectl scale deployment/drill --replicas=5
-   kubectl rollout status deployment/drill
-   kubectl get deployment drill
+   kubectl --context kind-lab create deployment drill --image=nginxinc/nginx-unprivileged:1.27-alpine --replicas=3
+   kubectl --context kind-lab rollout status deployment/drill
+   kubectl --context kind-lab get deployment drill
+   kubectl --context kind-lab scale deployment/drill --replicas=5
+   kubectl --context kind-lab rollout status deployment/drill
+   kubectl --context kind-lab get deployment drill
    ```
 
    Expected (illustrative):
@@ -367,11 +369,11 @@ An AI assistant can be a good study partner: ask it to quiz you, to explain a mi
    Then break it and fix it within 5 minutes using only `kubectl`:
 
    ```bash
-   kubectl set image deployment/drill nginx-unprivileged=nginxinc/nginx-unprivileged:no-such-tag
-   kubectl get pods -l app=drill
+   kubectl --context kind-lab set image deployment/drill nginx-unprivileged=nginxinc/nginx-unprivileged:no-such-tag
+   kubectl --context kind-lab get pods -l app=drill
    ```
 
-   The container is named after the image (`nginx-unprivileged`) when created with `kubectl create deployment`. Expect a Pod in `ErrImagePull` or `ImagePullBackOff`. Diagnose with `kubectl describe pod` and `kubectl rollout undo deployment/drill`, then confirm with `kubectl rollout status deployment/drill`. Finish with `kubectl delete deployment drill`.
+   The container is named after the image (`nginx-unprivileged`) when created with `kubectl create deployment`. Expect a Pod in `ErrImagePull` or `ImagePullBackOff`. Diagnose with `kubectl describe pod` and `kubectl rollout undo deployment/drill`, then confirm with `kubectl rollout status deployment/drill`. Finish with `kubectl delete deployment drill`. Add `--context kind-lab` to every one of these commands, as in the block above, so none of them can reach another cluster.
 
    If you see something else: if `kubectl set image` says `unable to find container`, list the container name with `kubectl get deployment drill -o jsonpath='{.spec.template.spec.containers[*].name}'`. Your goal in this drill is the time, not the result: write down how long each step took and which one you hesitated over.
 
@@ -471,11 +473,11 @@ An AI assistant can be a good study partner: ask it to quiz you, to explain a mi
    ```
 
    ```bash
-   kubectl apply -f selector-drill.yaml
-   kubectl rollout status deployment/sel-drill
-   kubectl get endpoints sel-drill
-   kubectl get svc sel-drill -o jsonpath='{.spec.selector}'; echo
-   kubectl get pods --show-labels
+   kubectl --context kind-lab apply -f selector-drill.yaml
+   kubectl --context kind-lab rollout status deployment/sel-drill
+   kubectl --context kind-lab get endpoints sel-drill
+   kubectl --context kind-lab get svc sel-drill -o jsonpath='{.spec.selector}'; echo
+   kubectl --context kind-lab get pods --show-labels
    ```
 
    Expected (illustrative; this exercise was **not run** for this page):
@@ -491,9 +493,9 @@ An AI assistant can be a good study partner: ask it to quiz you, to explain a mi
    Note that the Service still has a cluster IP and resolves in DNS; the problem shows up as a refused or timed-out connection, not as a name error. Fix it and watch the endpoint appear:
 
    ```bash
-   kubectl patch service sel-drill -p '{"spec":{"selector":{"app":"sel-drill"}}}'
-   kubectl get endpoints sel-drill
-   kubectl delete -f selector-drill.yaml
+   kubectl --context kind-lab patch service sel-drill -p '{"spec":{"selector":{"app":"sel-drill"}}}'
+   kubectl --context kind-lab get endpoints sel-drill
+   kubectl --context kind-lab delete -f selector-drill.yaml
    ```
 
    ```text
@@ -538,8 +540,8 @@ An AI assistant can be a good study partner: ask it to quiz you, to explain a mi
 10. **Clean up.**
 
     ```bash
-    kubectl delete deployment drill --ignore-not-found
-    kubectl delete -f selector-drill.yaml --ignore-not-found
+    kubectl --context kind-lab delete deployment drill --ignore-not-found
+    kubectl --context kind-lab delete -f selector-drill.yaml --ignore-not-found
     ```
 
     Expected: any leftover objects are deleted, or `kubectl` prints nothing.
@@ -579,7 +581,7 @@ An AI assistant can be a good study partner: ask it to quiz you, to explain a mi
 
 You have reached the end of the core path. Previous lesson: [[learn/on-call-incidents-and-postmortems|Incidents 02: On-call, incidents and postmortems]].
 
-Going deeper (optional): [[learn/study-system-retrieval-and-deliberate-practice|Career 02: A study system that sticks]], [[learn/reading-official-docs-release-notes-and-source|Career 03: Reading official docs, release notes and source]], [[learn/writing-runbooks-and-technical-docs|Career 04: Writing runbooks and technical docs a stranger can follow]], [[learn/giving-a-tech-talk-or-demo|Career 05: Giving a technical talk or an internal demo]], [[learn/asking-for-help-and-contributing-to-communities|Career 06: Asking for help and contributing to open source]], [[learn/breaking-down-and-estimating-infrastructure-work|Career 07: Breaking down and estimating infrastructure work]], [[learn/working-with-product-teams-and-developers|Career 08: Working with product teams: requests, intake and saying no]], [[learn/writing-a-safe-change-plan|Career 09: Writing a safe change plan for a production change]], [[learn/upgrades-patching-and-end-of-life-hygiene|Career 10: Upgrades, patching and end-of-life hygiene]], [[learn/learning-from-public-incident-reports|Career 11: Learning from public incident reports]] and [[learn/portfolio-and-homelab-evidence-habit|Career 12: Building a portfolio and a homelab evidence habit]].
+Going deeper (optional): [[learn/study-system-retrieval-and-deliberate-practice|Career 02: A study system that sticks]], [[learn/reading-official-docs-release-notes-and-source|Career 03: Reading official docs, release notes and source]], [[learn/writing-runbooks-and-technical-docs|Career 04: Writing runbooks and technical docs a stranger can follow]], [[learn/giving-a-tech-talk-or-demo|Career 05: Giving a technical talk or an internal demo]], [[learn/asking-for-help-and-contributing-to-communities|Career 06: Asking for help and contributing to open source]], [[learn/breaking-down-and-estimating-infrastructure-work|Career 07: Breaking down and estimating infrastructure work]], [[learn/working-with-product-teams-and-developers|Career 08: Working with product teams: requests, intake and saying no]], [[learn/writing-a-safe-change-plan|Career 09: Writing a safe change plan for a production change]], [[learn/upgrades-patching-and-end-of-life-hygiene|Career 10: Upgrades, patching and end-of-life hygiene]], [[learn/learning-from-public-incident-reports|Career 11: Learning from public incident reports]], [[learn/portfolio-and-homelab-evidence-habit|Career 12: Building a portfolio and a homelab evidence habit]], [[learn/certification-study-plans-with-lab-drills|Career 13: Certification study plans with lab drills]], [[learn/finding-and-working-with-a-mentor|Career 14: Finding and working with a mentor]], [[learn/first-90-days-in-a-new-devops-job|Career 15: Your first 90 days in a new DevOps job]], [[learn/feedback-one-on-ones-and-owning-your-growth|Career 16: Getting feedback, using your 1:1s and owning your growth]] and [[learn/cost-awareness-for-workloads-ci-and-storage|Career 17: Cost awareness for Kubernetes workloads, CI and storage]].
 
 Go further in the senior sections, which assume what you now know:
 

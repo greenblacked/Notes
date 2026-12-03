@@ -5,7 +5,7 @@ tags:
   - management
   - leadership
 created: 2026-10-16
-modified: 2026-12-02
+modified: 2026-12-03
 draft: false
 ---
 
@@ -48,6 +48,11 @@ These notes cover the engineering manager's side of a platform or DevOps team. T
 - [[leave-coverage-and-return-from-absence|Leave coverage and return from long absence]]: plan cover for parental leave, sabbaticals and long sick leave, hand over services and on-call, and re-onboard on return.
 - [[protecting-your-own-load-as-a-lead|Protecting your own load as an engineering manager or tech lead]]: spot and cut a lead's hidden overload: IC work on the critical path, role switching and being the on-call of last resort.
 - [[tech-lead-succession-and-bench|Coaching a first-time tech lead and building a succession bench]]: onboard a first-time tech lead, hand over the lead's work in stages and plan succession so the team never depends on one lead.
+- [[leading-through-a-reorg-you-disagree-with|Leading your team through a reorg you disagree with]]: make the case once, brief the team honestly, protect people and know when to escalate or step back when a reorg goes ahead against your advice.
+- [[underperforming-contractor-and-msp-exit|Managing an underperforming contractor or managed service provider]]: gather dated evidence, agree a written remediation plan, use your contractual levers and run an exit when a contractor or MSP keeps missing the standard.
+- [[sponsoring-talks-and-external-speaking|Sponsoring talks and external speaking as a leader]]: back engineers who speak outside the company, from choosing which talks to support and writing a call for papers to security review, sign-off, budget and credit.
+- [[accommodations-and-neurodivergent-engineers|Reasonable adjustments and supporting neurodivergent and disabled engineers]]: ask what helps, agree adjustments in writing, keep them private and adapt on-call fairly for an engineer who needs reasonable adjustments.
+- [[managing-managers-and-first-time-em-coaching|Managing managers: coaching first-time engineering managers]]: coach a newly appointed engineering manager through decision rights, 1:1s, first hard conversations and calibration, and know when to step in.
 
 ## Planning and delivery
 
@@ -72,6 +77,9 @@ These notes cover the engineering manager's side of a platform or DevOps team. T
 - [[fleet-wide-change-campaigns|Running fleet-wide change campaigns across many repositories]]: plan, automate, track and enforce a change that must land in every team's repositories, from inventory and bot merge requests to deadlines and exceptions.
 - [[flow-metrics-and-forecasting|Flow metrics and forecasting for platform work]]: use WIP, cycle time, throughput and work item age from GitLab issues, and a Monte Carlo forecast, to answer "when will it be done" with honest ranges.
 - [[tooling-consolidation-after-an-acquisition|Consolidating platform tooling after an acquisition or merger]]: run two tooling estates side by side, then consolidate identity, artifacts, CI and cloud in a safe order with a freeze and a sunset date.
+- [[engineering-strategy-and-narratives|Writing an engineering strategy and a leadership narrative]]: write a short engineering strategy (diagnosis, guiding policy, coherent actions) and turn it into stories for leaders and for the team.
+- [[okrs-without-theatre|OKRs for a platform team without the theatre]]: write measurable platform key results, pick honest baselines, spot gaming, grade at quarter end, cut OKRs when load changes and know when to skip them.
+- [[migration-fatigue-and-the-stalled-long-tail|Leading through migration fatigue and the stalled long tail]]: keep a multi-quarter migration honest when the last consumers are the hardest and the burn-down has flattened, and decide when to finish or stop.
 
 ## Operations
 

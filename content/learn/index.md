@@ -5,7 +5,7 @@ tags:
   - learning
   - meta
 created: 2026-10-17
-modified: 2026-12-02
+modified: 2026-12-03
 draft: false
 ---
 
@@ -15,7 +15,7 @@ This is a structured path for someone who has started a DevOps or platform job, 
 
 It is for people from their first job to middle level: new engineers, developers moving towards operations, and system administrators who want the cloud-native side. It assumes you can use a computer comfortably and have no prior Linux, Kubernetes or cloud knowledge. Where a lesson needs earlier material, it says so in its opening line.
 
-- **Go in order.** Later lessons build on earlier ones. A plan of about 8 to 10 hours a week finishes in about 14 weeks (see the week-by-week map below), or about 28 with the "Going deeper" lessons.
+- **Go in order.** Later lessons build on earlier ones. A plan of about 8 to 10 hours a week finishes in about 14 weeks (see the week-by-week map below), or about 31 with the "Going deeper" lessons.
 - **Or jump in.** Do the self-assessment below. If you score 3 on every row of a stage, skip that stage's lessons and read only the milestone. At 2, do the exercises as a test. Start at the first stage where you score below 3.
 - **Do the exercises.** Reading is not learning. Every lesson has numbered exercises with expected output and an "If you see something else" line for when it goes wrong.
 - **Keep a notes file** with the commands that worked. It becomes your own runbook.
@@ -228,6 +228,11 @@ Each core lesson shows its stage, its number in the path and the previous and ne
 - `middle` [[learn/upgrades-patching-and-end-of-life-hygiene|Career 10: Upgrades, patching and end-of-life hygiene]]
 - `junior-middle` [[learn/learning-from-public-incident-reports|Career 11: Learning from public incident reports]]
 - `junior` [[learn/portfolio-and-homelab-evidence-habit|Career 12: Building a portfolio and a homelab evidence habit]]
+- `junior-middle` [[learn/certification-study-plans-with-lab-drills|Career 13: Certification study plans with lab drills]]
+- `junior` [[learn/finding-and-working-with-a-mentor|Career 14: Finding and working with a mentor]]
+- `junior` [[learn/first-90-days-in-a-new-devops-job|Career 15: Your first 90 days in a new DevOps job]]
+- `junior-middle` [[learn/feedback-one-on-ones-and-owning-your-growth|Career 16: Getting feedback, using your 1:1s and owning your growth]]
+- `junior-middle` [[learn/cost-awareness-for-workloads-ci-and-storage|Career 17: Cost awareness for Kubernetes workloads, CI and storage]]
 
 ## Self-assessment
 
@@ -292,11 +297,13 @@ After week 14, do P6 (the recovery drill) and repeat the self-assessment. Lesson
 
 **Weeks 24 and 25 (optional, going deeper):** week 24, Career 04 and Career 05; week 25, Career 06 and Career 07. Times are estimates, not measured.
 
-**Weeks 26 to 28 (optional, going deeper):** week 26, Career 08 and Career 09; week 27, Career 10 and Career 11; week 28, Career 12 and the self-assessment again. Times are estimates, not measured.
+**Weeks 26 to 28 (optional, going deeper):** week 26, Career 08 and Career 09; week 27, Career 10 and Career 11; week 28, Career 12. Times are estimates, not measured.
+
+**Weeks 29 to 31 (optional, going deeper):** week 29, Career 13 and Career 14; week 30, Career 15 and Career 16; week 31, Career 17 and the self-assessment again. Times are estimates, not measured.
 
 ## AI practice track
 
-Five additional lessons teach AI use as an engineering skill: understand the mechanism, verify claims, retrieve evidence and measure whether a change helps. This optional track complements the 75 DevOps lessons above; it does not change their stage numbers or the 14-week core schedule. No GPU, model download, paid API or cloud resources are required. Model exercises use an approved chat tool (defined in [[learn/ai/introduction|AI 01]]) and synthetic data; the Python retrieval lab runs offline without dependencies.
+Five additional lessons teach AI use as an engineering skill: understand the mechanism, verify claims, retrieve evidence and measure whether a change helps. This optional track complements the 80 DevOps lessons above; it does not change their stage numbers or the 14-week core schedule. No GPU, model download, paid API or cloud resources are required. Model exercises use an approved chat tool (defined in [[learn/ai/introduction|AI 01]]) and synthetic data; the Python retrieval lab runs offline without dependencies.
 
 | Lesson                                                                                      | When to take it                             | Artifact you keep                                                             |
 | ------------------------------------------------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------- |
