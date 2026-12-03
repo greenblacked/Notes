@@ -646,7 +646,7 @@ The run scored in the low teens out of 22. The commander's own comment was that 
 
 ## Next steps
 
-This is an optional Going deeper lesson of Stage 11. It is the last optional lesson of the path. Previous optional lesson: [[learn/learning-an-unfamiliar-platform-or-codebase-fast|Career 26: Learning an unfamiliar platform or codebase fast]].
+This is an optional Going deeper lesson of Stage 11. Previous optional lesson: [[learn/learning-an-unfamiliar-platform-or-codebase-fast|Career 26: Learning an unfamiliar platform or codebase fast]]. Next optional lesson: [[learn/writing-a-postmortem-people-actually-read|Career 28: Writing a postmortem people actually read]].
 
 Run it again in a month with a different scenario, a different fault shape from [[learn/learning-from-public-incident-reports|Career 11]], and a facilitator. Senior reading: [[runbooks/incident-response]] for the full procedure, [[standards/blameless-postmortems]] for what the log feeds, [[management/incident-review-programme]] for running reviews across teams, [[management/on-call-health]] for the fatigue behind the hand-off rule, and [[management/incident-commander-and-manager-roles-in-a-security-incident]] for how the people side changes when the incident is a security one. Back to [[learn/index|the learning path]].
 

@@ -148,7 +148,11 @@
         "interview-preparation-for-devops-roles",
         "evaluating-and-negotiating-a-devops-job-offer",
         "learning-an-unfamiliar-platform-or-codebase-fast",
-        "running-an-incident-as-commander-a-tabletop-drill"
+        "running-an-incident-as-commander-a-tabletop-drill",
+        "writing-a-postmortem-people-actually-read",
+        "reading-a-terraform-plan-like-a-reviewer",
+        "git-history-archaeology-for-operators",
+        "building-a-personal-ops-toolkit-of-scripts-and-aliases"
       ]
     }
   ]

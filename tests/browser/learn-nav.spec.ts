@@ -49,7 +49,7 @@ test("a going-deeper lesson follows the optional chain", async ({ page }) => {
   await page.goto("/learn/rbac-roles-bindings-and-least-privilege")
   const n = nav(page)
   await expect(n).toContainText("Going deeper")
-  await expect(n).toContainText("Optional lesson 4 of 47")
+  await expect(n).toContainText("Optional lesson 4 of 51")
   await expect(n.locator("a[rel=prev]")).toHaveAttribute(
     "href",
     /\/learn\/image-build-speed-cache-mounts-and-measurement$/,
@@ -60,7 +60,7 @@ test("a going-deeper lesson follows the optional chain", async ({ page }) => {
   )
 })
 
-test("the optional chain ends at Career 27", async ({ page }) => {
+test("the optional chain ends at Career 31", async ({ page }) => {
   await page.goto("/learn/breaking-down-and-estimating-infrastructure-work")
   await expect(nav(page).locator("a[rel=next]")).toHaveAttribute(
     "href",
@@ -76,13 +76,13 @@ test("the optional chain ends at Career 27", async ({ page }) => {
     "href",
     /\/learn\/case-file-debugging-a-production-style-failure$/,
   )
-  await page.goto("/learn/running-an-incident-as-commander-a-tabletop-drill")
+  await page.goto("/learn/building-a-personal-ops-toolkit-of-scripts-and-aliases")
   const n = nav(page)
-  await expect(n).toContainText("Optional lesson 47 of 47")
+  await expect(n).toContainText("Optional lesson 51 of 51")
   await expect(n.locator("a[rel=next]")).toHaveCount(0)
   await expect(n.locator("a[rel=prev]")).toHaveAttribute(
     "href",
-    /\/learn\/learning-an-unfamiliar-platform-or-codebase-fast$/,
+    /\/learn\/git-history-archaeology-for-operators$/,
   )
 })
 
