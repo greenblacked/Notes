@@ -27,6 +27,7 @@ Use these field exercises to connect a production decision to evidence you can r
 - [[ai/llm-retry-timeout-and-circuit-breaker-policy|Reconcile a lost acknowledgement]]. Practice with [[learn/ai/replay-safe-retries|AI 09]].
 - [[ai/rate-limits-backpressure-and-queue-design|Reject work that cannot finish before the caller leaves]]. Practice with [[learn/ai/deadlines-admission|AI 10]].
 - [[ai/token-usage-metering-and-chargeback|Close an invoice period with an explicit residual]]. Practice with [[learn/ai/cost-reconciliation|AI 11]].
+- [[ai/shadow-and-canary-evaluation-for-models|A release decision that survives a change in traffic mix]]. Practice with [[learn/ai/paired-canary-cohorts|AI 12]].
 
 ## Adopting AI in a team
 

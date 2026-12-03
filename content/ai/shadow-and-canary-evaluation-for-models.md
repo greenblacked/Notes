@@ -7,7 +7,7 @@ tags:
   - reliability
   - observability
 created: 2026-10-26
-modified: 2026-11-24
+modified: 2026-12-03
 draft: false
 ---
 
@@ -50,7 +50,19 @@ Mitigate with strict side-effect isolation, privacy review, eligible-traffic acc
 - Are local stop criteria defined before exposure?
 - Are limitations of shadow and canary evidence clearly separated?
 
+## A release decision that survives a change in traffic mix
+
+Consider two cohorts. For routine questions the baseline passes 90 of 100 and the candidate passes 92 of the same 100. For high-impact changes the baseline passes 9 of 10 and the candidate passes 7 of the same 10. Both totals are 99 of 110. The aggregate hides a 20 percentage point drop in the high-impact cohort. Inspect the cases that changed outcome in each direction, not just the totals.
+
+Pair on stable case ID, evidence revision and scoring rubric. Reject missing or duplicate pairs rather than quietly changing the sample. For a live traffic split with different requests, use a matched baseline and describe the comparison as unpaired. Shadow only operations that cannot repeat real side effects. Keep latency, cost, safety failures and quality as separate decision signals.
+
+Choose the minimum sample and rollback limits before exposure. In this example the high-impact slice is small: retain it as failure evidence, inspect all discordant pairs behind the net loss of two passes and expand that slice before promotion. Keep the prior model, prompt and retrieval configuration together so rollback restores the tested combination.
+
+Run the offline exercise in [[learn/ai/paired-canary-cohorts|AI 12: Decide canary releases by paired cohort]].
+
 ## Sources
+
+- [Canary analysis with a matched baseline](https://cloud.google.com/blog/products/devops-sre/canary-analysis-lessons-learned-and-best-practices-from-google-and-waze).
 
 - [NIST AI RMF Playbook (AI RMF 1.0 (January 2023); page notes it is being updated, accessed 2026-10-26)](https://airc.nist.gov/airmf-resources/playbook/): ongoing measurement, monitoring and governance; the linked page states AI RMF 1.0 is being updated (accessed 2026-10-26).
 - [Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile (NIST AI 600-1; July 2024)](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf): lifecycle monitoring and risk management for deployed GenAI.

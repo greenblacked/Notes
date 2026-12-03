@@ -10,7 +10,7 @@ modified: 2026-12-03
 draft: false
 ---
 
-[[learn/index#AI practice track|Track overview]] · [[learn/ai/deadlines-admission|Previous: AI 10]]
+[[learn/index#AI practice track|Track overview]] · [[learn/ai/deadlines-admission|Previous: AI 10]] · [[learn/ai/paired-canary-cohorts|Next: AI 12]]
 
 > [!info] Level: middle | Time: about 1 h | You need: [[learn/ai/evaluation-lab|AI 04]] | Lab: Python 3, standard library only
 
@@ -97,7 +97,7 @@ Run the fixture and both extensions, account for each part of the delta, and def
 
 ## Next steps
 
-See [[ai/per-request-cost-estimation|per-request cost estimation]] and [[ai/token-usage-metering-and-chargeback|usage metering]]. Continue to the next platform lab when available.
+See [[ai/per-request-cost-estimation|per-request cost estimation]] and [[ai/token-usage-metering-and-chargeback|usage metering]]. Continue to [[learn/ai/paired-canary-cohorts|AI 12: Paired canary decisions by cohort]].
 
 ## Sources
 
