@@ -23,6 +23,7 @@ Use these field exercises to connect a production decision to evidence you can r
 
 - [[ai/knowledge-freshness-and-invalidation|Evidence available at decision time]]. Practice with [[learn/ai/retrieval-freshness|AI 06]].
 - [[ai/metadata-filtering-and-acl-aware-retrieval|A warm-cache revocation rehearsal]]. Practice with [[learn/ai/retrieval-revocation|AI 07]].
+- [[ai/model-calibration-and-abstention|Review the human workload before moving a threshold]]. Practice with [[learn/ai/abstention-coverage|AI 08]].
 
 ## Adopting AI in a team
 

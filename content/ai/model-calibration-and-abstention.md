@@ -7,7 +7,7 @@ tags:
   - reliability
   - audit
 created: 2026-10-26
-modified: 2026-11-24
+modified: 2026-12-03
 draft: false
 ---
 
@@ -50,7 +50,19 @@ Avoid overfitting thresholds to a small validation set, interpreting token likel
 - Are high-impact actions controlled independently of confidence?
 - Is the threshold a documented local decision with an owner?
 
+## Review the human workload before moving a threshold
+
+Suppose 100 requests yield 60 answers, six wrong answers and 40 referrals. Answer coverage is 60%, error among answered requests is 10%, and errors per incoming request are 6%. Raising a threshold can improve the second figure simply by handing hard work to on-call. At 80 incoming requests an hour, a 40% referral rate implies 32 referrals an hour before duplicates or existing demand.
+
+For each threshold publish the numerator and denominator for each of the three rates. Split by task and consequence: a missing runbook citation and an incorrect remediation need different handling. Keep a separate count for questions for which abstention was the expected result. Zero answers in a cohort leaves its conditional error undefined.
+
+Before changing the threshold, replay the same labelled cases, estimate referral demand by hour, and identify who actually receives it. If a harmful answer passes or the review queue breaches its budget, restore the previous policy revision and route affected cases to a named reviewer. Sample referrals as well as accepted answers when checking the change.
+
+Run the offline exercise in [[learn/ai/abstention-coverage|AI 08: Measure abstention and coverage]].
+
 ## Sources
+
+- [Grounding and skipped answers in Agent Search](https://docs.cloud.google.com/generative-ai-app-builder/docs/answer).
 
 - [NIST AI RMF Playbook (AI RMF 1.0 (January 2023); page notes it is being updated, accessed 2026-10-26)](https://airc.nist.gov/airmf-resources/playbook/): uncertainty, measurement and risk management; the linked page states AI RMF 1.0 is being updated (accessed 2026-10-26).
 - [Gen AI evaluation service overview (Google Cloud documentation accessed 2026-10-26)](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/evaluation-overview): evaluation metrics and assessment design.

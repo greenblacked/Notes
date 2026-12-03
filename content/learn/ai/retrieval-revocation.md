@@ -10,7 +10,7 @@ modified: 2026-12-03
 draft: false
 ---
 
-[[learn/index#AI practice track|Track overview]] · [[learn/ai/retrieval-freshness|Previous: AI 06]]
+[[learn/index#AI practice track|Track overview]] · [[learn/ai/retrieval-freshness|Previous: AI 06]] · [[learn/ai/abstention-coverage|Next: AI 08]]
 
 > [!info] Level: middle | Time: about 1 h | You need: [[learn/ai/retrieval-lab|AI 03]] | Lab: Python 3, standard library only
 
@@ -86,7 +86,7 @@ Run the fixture and extension, explain the stale-policy failure, and describe ho
 
 ## Next steps
 
-See [[ai/metadata-filtering-and-acl-aware-retrieval|ACL-aware retrieval]]. Continue to the next platform lab when available.
+See [[ai/metadata-filtering-and-acl-aware-retrieval|ACL-aware retrieval]]. Continue to [[learn/ai/abstention-coverage|AI 08: Abstention and coverage]].
 
 ## Sources
 
