@@ -496,7 +496,7 @@ Run these in Lab A. Exercises 2 and 4 need Linux (`flock` from util-linux, `syst
 
 ## Next steps
 
-This is an optional Going deeper lesson of Stage 11. Previous optional lesson: [[learn/a-backup-and-restore-drill-in-a-lab|Career 42: A backup and restore drill in a lab]]. This is the last optional lesson of the path.
+This is an optional Going deeper lesson of Stage 11. Previous optional lesson: [[learn/a-backup-and-restore-drill-in-a-lab|Career 42: A backup and restore drill in a lab]]. Next optional lesson: [[learn/reading-and-debugging-a-ci-pipeline-casebook|Career 44: A casebook of five CI pipeline failures diagnosed from YAML and logs]].
 
 Senior reading: [[learn/linux-services-packages-and-scheduled-jobs|Linux 05]] for the rules this note deliberately does not repeat, [[standards/scheduled-jobs-standard]] for host jobs, locks, time zones and monitoring at policy level, [[patterns/kubernetes-jobs-and-cronjobs]] and [[learn/kubernetes-jobs-and-cronjobs-basics]] for the Kubernetes equivalents, [[architecture/batch-and-scheduled-workloads-gcp]] for idempotency and freshness, [[learn/troubleshooting-method]] and [[learn/case-file-debugging-a-production-style-failure|Career 18: Debugging a production-style failure as a case file]] for the method behind the cases, and [[learn/promql-for-alert-rules-and-recording-rules|Observability 04]] for a dead man's switch alert. Back to [[learn/index|the learning path]].
 

@@ -164,7 +164,13 @@
         "a-dns-and-tls-casebook-with-dig-curl-and-openssl",
         "automating-a-boring-task-safely",
         "a-backup-and-restore-drill-in-a-lab",
-        "cron-and-systemd-timers-failure-casebook"
+        "cron-and-systemd-timers-failure-casebook",
+        "reading-and-debugging-a-ci-pipeline-casebook",
+        "making-an-slo-report-from-raw-request-logs",
+        "reading-packet-captures-with-tcpdump-in-a-lab",
+        "sql-for-operators-with-sqlite",
+        "regular-expressions-for-operators-without-footguns",
+        "trunk-based-development-and-branching-strategies-in-a-lab"
       ]
     }
   ]
