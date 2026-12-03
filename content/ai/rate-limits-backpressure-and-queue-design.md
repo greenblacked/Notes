@@ -8,7 +8,7 @@ tags:
   - kubernetes
   - cost
 created: 2026-10-26
-modified: 2026-11-24
+modified: 2026-12-03
 draft: false
 ---
 
@@ -57,7 +57,19 @@ Provider-specific throttling can return headers, status codes, or retry guidance
 
 The tradeoff is between rejecting work early and allowing a queue to absorb short variability. A bounded queue can smooth transient bursts; an unbounded queue transfers overload into user-visible latency, memory pressure, and delayed recovery. Set limits to match the service objective, not to hide inadequate capacity.
 
+## Reject work that cannot finish before the caller leaves
+
+At ingress a caller has 1,000 ms left. Reserve 120 ms for response handling. With a 500 ms queue estimate and 450 ms service estimate, the usable budget is 880 ms and the forecast is 950 ms. Reject or defer before spending inference capacity. Repeat the calculation at dequeue using actual elapsed time. A request that fitted on arrival can expire while another request occupies a worker.
+
+Use a monotonic clock for elapsed time within a process. Across services pass a bounded remaining timeout or use the transport's deadline mechanism. Do not send one host's monotonic timestamp to another. Include queueing, retrieval, inference, retry backoff and response delivery in the same caller budget. State the estimation percentile and watch actual overruns by request class.
+
+During overload, inspect admission rejects, expiry in queue, cancellations acknowledged and workers continuing after disconnect. If a server cannot stop active work, account for it until completion. Reducing a frontend timeout may otherwise lower visible latency while the backend continues consuming capacity.
+
+Run the offline exercise in [[learn/ai/deadlines-admission|AI 10: Bound deadlines and queue admission]].
+
 ## Sources
+
+- [Cloud Run request timeout behavior](https://docs.cloud.google.com/run/docs/configuring/request-timeout).
 
 - [Quotas for Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/quotas.html): Amazon Bedrock quotas; service quotas are provider- and region-specific.
 - [Horizontal Pod Autoscaling | Kubernetes](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/): Kubernetes scaling inputs; HPA alone does not implement queue backpressure.

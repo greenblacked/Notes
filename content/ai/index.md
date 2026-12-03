@@ -25,6 +25,7 @@ Use these field exercises to connect a production decision to evidence you can r
 - [[ai/metadata-filtering-and-acl-aware-retrieval|A warm-cache revocation rehearsal]]. Practice with [[learn/ai/retrieval-revocation|AI 07]].
 - [[ai/model-calibration-and-abstention|Review the human workload before moving a threshold]]. Practice with [[learn/ai/abstention-coverage|AI 08]].
 - [[ai/llm-retry-timeout-and-circuit-breaker-policy|Reconcile a lost acknowledgement]]. Practice with [[learn/ai/replay-safe-retries|AI 09]].
+- [[ai/rate-limits-backpressure-and-queue-design|Reject work that cannot finish before the caller leaves]]. Practice with [[learn/ai/deadlines-admission|AI 10]].
 
 ## Adopting AI in a team
 

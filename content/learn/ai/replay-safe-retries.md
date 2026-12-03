@@ -10,7 +10,7 @@ modified: 2026-12-03
 draft: false
 ---
 
-[[learn/index#AI practice track|Track overview]] · [[learn/ai/abstention-coverage|Previous: AI 08]]
+[[learn/index#AI practice track|Track overview]] · [[learn/ai/abstention-coverage|Previous: AI 08]] · [[learn/ai/deadlines-admission|Next: AI 10]]
 
 > [!info] Level: middle | Time: about 1 h | You need: [[learn/ai/introduction|AI 01]] | Lab: Python 3, standard library only
 
@@ -92,7 +92,7 @@ Run the fixture and duplicate experiment, explain the ambiguous timeout and payl
 
 ## Next steps
 
-See [[ai/llm-retry-timeout-and-circuit-breaker-policy|retry and timeout policy]] and [[ai/tool-calling-contracts-and-schemas|tool contracts]]. Continue to the next platform lab when available.
+See [[ai/llm-retry-timeout-and-circuit-breaker-policy|retry and timeout policy]] and [[ai/tool-calling-contracts-and-schemas|tool contracts]]. Continue to [[learn/ai/deadlines-admission|AI 10: Deadlines and queue admission]].
 
 ## Sources
 
