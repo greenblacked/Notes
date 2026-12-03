@@ -10,7 +10,7 @@ modified: 2026-12-03
 draft: false
 ---
 
-[[learn/index#AI practice track|Track overview]] · [[learn/ai/retrieval-revocation|Previous: AI 07]]
+[[learn/index#AI practice track|Track overview]] · [[learn/ai/retrieval-revocation|Previous: AI 07]] · [[learn/ai/replay-safe-retries|Next: AI 09]]
 
 > [!info] Level: middle | Time: about 1 h | You need: [[learn/ai/evaluation-lab|AI 04]] | Lab: Python 3, standard library only
 
@@ -76,7 +76,7 @@ Run the fixture and extension, report both metrics and counts for each threshold
 
 ## Next steps
 
-See [[ai/model-calibration-and-abstention|model calibration and abstention]] and continue to the next platform lab when available.
+See [[ai/model-calibration-and-abstention|model calibration and abstention]] and continue to [[learn/ai/replay-safe-retries|AI 09: Replay-safe tool retries]].
 
 ## Sources
 

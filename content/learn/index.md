@@ -370,6 +370,7 @@ The five foundation lessons, including the capstone, take an estimated 13 to 16 
 - [[learn/ai/retrieval-freshness|AI 06: Retrieve evidence as of a given time]] (after AI 03). Keep: evidence timeline and freshness decision.
 - [[learn/ai/retrieval-revocation|AI 07: Enforce access revocation in retrieval]] (after AI 03). Keep: revocation timeline and denied context trace.
 - [[learn/ai/abstention-coverage|AI 08: Measure abstention and coverage]] (after AI 04). Keep: coverage, error and referral counts.
+- [[learn/ai/replay-safe-retries|AI 09: Make tool retries replay-safe]] (after AI 01). Keep: replay trace and effect count.
 
 For advanced production designs after the labs, continue with [[ai/index|AI in DevOps]]. The owner's skills catalogue is at <https://ai.szolotov.com>.
 

@@ -29,6 +29,7 @@ After the foundation, choose a lab by the decision you need to make. Each uses s
 - [[learn/ai/retrieval-freshness|AI 06: Retrieve evidence as of a given time]]
 - [[learn/ai/retrieval-revocation|AI 07: Enforce access revocation in retrieval]]
 - [[learn/ai/abstention-coverage|AI 08: Measure abstention and coverage]]
+- [[learn/ai/replay-safe-retries|AI 09: Make tool retries replay-safe]]
 
 ## After the track
 
