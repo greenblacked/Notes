@@ -147,7 +147,6 @@ Run these in Lab A. They are zsh and Bash compatible when pasted into a terminal
 
    now() { python3 -c 'import time; print(f"{time.time():.3f}")'; }
    sha() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$@"; else shasum -a 256 "$@"; fi; }
-   stamp() { echo "$1=$(now)" >> "${WORK:?run exercise 1 first}/times.env"; }
 
    for t in python3 tar; do
      if command -v "$t" >/dev/null 2>&1; then echo "found $t"; else echo "MISSING: $t" >&2; fi
@@ -481,20 +480,31 @@ Run these in Lab A. They are zsh and Bash compatible when pasted into a terminal
    }
 
    sleep 6
-   stamp loss
+   now > "${WORK:?run exercise 1 first}/loss.time"
    touch "${WORK:?run exercise 1 first}/stop"
    sleep 2
    cat "$WORK/writer.out"
    lose_live "$WORK/live"
    ls -A "$WORK/live" | wc -l
 
-   stamp decide
-   if bash "${WORK:?run exercise 1 first}/bin/restore.sh" "${WORK:?run exercise 1 first}/backups/loans-1.tgz" "${WORK:?run exercise 1 first}/vault/manifest.sha256" "${WORK:?run exercise 1 first}/vault/logical.txt" "${WORK:?run exercise 1 first}/scratch/r1" "${WORK:?run exercise 1 first}/live" "$H" > "${WORK:?run exercise 1 first}/restore.out" 2>&1; then
-     stamp verified
-   else
-     echo "restore refused or failed; read the output below" >&2
-   fi
-   cat "$WORK/restore.out"
+   ```
+
+   Run this block for each restore attempt. On a retry, keep the original loss time and use the new attempt directory printed below.
+
+   ```bash
+   restore_attempt() {
+     ATTEMPT="$(mktemp -d "${WORK:?run exercise 1 first}/scratch/attempt.XXXXXX")" || return 1
+     echo "restore attempt: $ATTEMPT"
+     cp "$WORK/loss.time" "$ATTEMPT/loss" && now > "$ATTEMPT/decide" || return 1
+     if bash "$WORK/bin/restore.sh" "$WORK/backups/loans-1.tgz" "$WORK/vault/manifest.sha256" "$WORK/vault/logical.txt" "$ATTEMPT/data" "$WORK/live" "$H" > "$ATTEMPT/restore.out" 2>&1; then
+       now > "$ATTEMPT/verified" || return 1
+     else
+       cat "$ATTEMPT/restore.out" >&2
+       return 1
+     fi
+     cat "$ATTEMPT/restore.out"
+   }
+   restore_attempt
    ```
 
    Expected output (illustrative):
@@ -507,27 +517,35 @@ Run these in Lab A. They are zsh and Bash compatible when pasted into a terminal
    extract:         0.054 s
    data checks:     0.202 s
    total restore:   0.281 s
-   restored: /tmp/restore-drill.k3Xq9d/scratch/r1/loans.db
+   restored: /tmp/restore-drill.k3Xq9d/scratch/attempt.k9J2az/data/loans.db
    ```
 
-   The restore time is tiny because the data is small and the disk is the same one, and the lesson in that is that the number is for the lab and not for anything else. The three lines before the total show where the time went, which is the shape to look at: in this lab the data checks cost more than the extraction. If you see something else: a `REFUSED` line names the guard that stopped the restore; the common one is `target is not empty` when you repeat the exercise, so use `scratch/r2`. `refusing: ... is not the lab live directory` means your shell is not the one from exercise 1 and `WORK` is empty; start again from exercise 1. A `logical digest differs` refusal on a clean run would be a real finding, so keep the files and look before you delete anything.
+   The restore time is tiny because the data is small and the disk is the same one, and the lesson in that is that the number is for the lab and not for anything else. The three lines before the total show where the time went, which is the shape to look at: in this lab the data checks cost more than the extraction. If you see something else: a `REFUSED` line names the guard that stopped the restore; the common one is `target is not empty` when you repeat the exercise, so rerun the restore attempt block to allocate a fresh target. `refusing: ... is not the lab live directory` means your shell is not the one from exercise 1 and `WORK` is empty; start again from exercise 1. A `logical digest differs` refusal on a clean run would be a real finding, so keep the files and look before you delete anything.
 
 7. **Compute the RPO and the RTO and write the report.** The RPO comes from the data: the newest timestamp inside the restored database, compared with the moment of loss. The RTO is from the timestamps you recorded.
 
    ```bash
-   . "$WORK/times.env"
-   NEW="$(python3 "$H" newest "$WORK/scratch/r1/loans.db")"
-   RID="${NEW% *}"; RTS="${NEW#* }"
-   LAST="$(tail -n 1 "$WORK/acked.log")"; LID="${LAST% *}"
+   report_attempt() (
+     set -eu
+     [ -n "${ATTEMPT:-}" ] && [ -s "$ATTEMPT/verified" ] || { echo "restore has not passed verification" >&2; exit 1; }
+     loss="$(cat "$ATTEMPT/loss")"
+     decide="$(cat "$ATTEMPT/decide")"
+     verified="$(cat "$ATTEMPT/verified")"
+     NEW="$(python3 "$H" newest "$ATTEMPT/data/loans.db")"
+     RID="${NEW% *}"; RTS="${NEW#* }"
+     LAST="$(tail -n 1 "$WORK/acked.log")"; LID="${LAST% *}"
 
-   awk -v loss="$loss" -v dec="$decide" -v ver="$verified" -v rts="$RTS" -v rid="$RID" -v lid="$LID" 'BEGIN {
-     print "Restore drill report: LAB numbers, not production targets"
-     printf "newest row in the restored data:       id %d\n", rid
-     printf "last write acknowledged before loss:   id %d\n", lid
-     printf "RPO (newest restored row to loss):     %.1f s, %d acknowledged rows lost\n", loss - rts, lid - rid
-     printf "RTO (decision to verified):            %.1f s\n", ver - dec
-     printf "RTO (loss to verified):                %.1f s\n", ver - loss
-   }' | tee "${WORK:?run exercise 1 first}/report.txt"
+     awk -v loss="$loss" -v dec="$decide" -v ver="$verified" -v rts="$RTS" -v rid="$RID" -v lid="$LID" 'BEGIN {
+       print "Restore drill report: LAB numbers, not production targets"
+       printf "newest row in the restored data:       id %d\n", rid
+       printf "last write acknowledged before loss:   id %d\n", lid
+       printf "RPO (newest restored row to loss):     %.1f s, %d acknowledged rows lost\n", loss - rts, lid - rid
+       printf "RTO (decision to verified):            %.1f s\n", ver - dec
+       printf "RTO (loss to verified):                %.1f s\n", ver - loss
+     }' > "$ATTEMPT/report.txt"
+     cat "$ATTEMPT/report.txt"
+   )
+   report_attempt
    ```
 
    Expected output (illustrative):
@@ -541,7 +559,7 @@ Run these in Lab A. They are zsh and Bash compatible when pasted into a terminal
    RTO (loss to verified):                3.1 s
    ```
 
-   Read the three numbers as a conversation. The RPO here is short only because you ran the loss soon after the backup; in the story it was the whole gap between two cron runs. The RTO from the decision is what the restore cost, and the RTO from the loss includes the seconds you spent between deleting and typing the restore, which is the shape detection takes in real life. If you see something else: a missing `times.env` variable (`loss`, `decide` or `verified`) means a step failed earlier, so look at `cat "$WORK/times.env"`. A negative RPO means you took the backup after the loss, so redo exercises 4 to 6 in order.
+   Read the three numbers as a conversation. The RPO here is short only because you ran the loss soon after the backup; in the story it was the whole gap between two cron runs. The RTO from the decision is what the restore cost, and the RTO from the loss includes the seconds you spent between deleting and typing the restore, which is the shape detection takes in real life. If you see something else: a missing verification timestamp means the attempt failed. Read `cat "$ATTEMPT/restore.out"`. A negative RPO means you took the backup after the loss, so redo exercises 4 to 6 in order.
 
 8. **Try to break the guards.** Every one of these must refuse, and the script must say why. The last three build archives that pass the checksum step and are still wrong: a different archive presented with another archive's manifest, a hostile member name, and a symlink named `loans.db`. A matching manifest does not make an archive safe.
 
@@ -558,7 +576,7 @@ Run these in Lab A. They are zsh and Bash compatible when pasted into a terminal
 
    refuses "target is the live dir" "$A" "$M" "$L" "$WORK/live" "$WORK/live" "$H"
    refuses "target inside live" "$A" "$M" "$L" "$WORK/live/sub" "$WORK/live" "$H"
-   refuses "target not empty" "$A" "$M" "$L" "$WORK/scratch/r1" "$WORK/live" "$H"
+   refuses "target not empty" "$A" "$M" "$L" "$ATTEMPT/data" "$WORK/live" "$H"
    refuses "tampered archive" "$WORK/tampered/loans-1.tgz" "$M" "$L" "$WORK/scratch/r2" "$WORK/live" "$H"
 
    mkdir -p "${WORK:?run exercise 1 first}/hostile"
@@ -591,7 +609,7 @@ Run these in Lab A. They are zsh and Bash compatible when pasted into a terminal
    ```text
    ok (target is the live dir): REFUSED: target /tmp/restore-drill.k3Xq9d/live is the live path /tmp/restore-drill.k3Xq9d/live or inside it
    ok (target inside live): REFUSED: target /tmp/restore-drill.k3Xq9d/live/sub is the live path /tmp/restore-drill.k3Xq9d/live or inside it
-   ok (target not empty): REFUSED: target is not empty: /tmp/restore-drill.k3Xq9d/scratch/r1
+   ok (target not empty): REFUSED: target is not empty: /tmp/restore-drill.k3Xq9d/scratch/attempt.k9J2az/data
    ok (tampered archive): REFUSED: checksum mismatch for /tmp/restore-drill.k3Xq9d/tampered/loans-1.tgz; not extracting
    ok (hostile member, good checksum): REFUSED: archive has an unsafe member: ../escape.txt
    nothing was written outside the target
@@ -636,9 +654,9 @@ Run these in Lab A. They are zsh and Bash compatible when pasted into a terminal
 
     ```bash
     KEEP="$HOME/restore-drill-record-$(date +%Y%m%d-%H%M%S)"
-    mkdir -p "$KEEP" && cp "${WORK:?run exercise 1 first}/report.txt" "${WORK:?run exercise 1 first}/drill-record.md" "$KEEP/" && echo "kept in $KEEP"
+    mkdir -p "$KEEP" && cp "${ATTEMPT:?run the restore first}/report.txt" "${WORK:?run exercise 1 first}/drill-record.md" "$KEEP/" && echo "kept in $KEEP"
     touch "${WORK:?run exercise 1 first}/stop"; sleep 2
-    unset -f now sha stamp lose_live refuses
+    unset -f now sha restore_attempt report_attempt lose_live refuses
     case "${WORK:-}" in
       */restore-drill.*) [ -d "$WORK" ] && rm -rf "$WORK" && echo "removed $WORK" ;;
       *) echo "WORK is not a restore-drill temp path; not removing anything" >&2 ;;
