@@ -144,7 +144,11 @@
         "capacity-and-load-reasoning-with-measurements",
         "rehearsing-a-zero-downtime-schema-migration",
         "threat-modelling-a-platform-change-in-a-lab",
-        "reading-and-writing-an-rfc-for-a-risky-change"
+        "reading-and-writing-an-rfc-for-a-risky-change",
+        "interview-preparation-for-devops-roles",
+        "evaluating-and-negotiating-a-devops-job-offer",
+        "learning-an-unfamiliar-platform-or-codebase-fast",
+        "running-an-incident-as-commander-a-tabletop-drill"
       ]
     }
   ]

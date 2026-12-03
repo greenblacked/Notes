@@ -556,7 +556,7 @@ Exercise 1 is on paper; the rest run in Lab B. Every `kubectl` command pins `--c
 
 ## Next steps
 
-This is an optional Going deeper lesson of Stage 11. It is the last optional lesson of the path. Previous optional lesson: [[learn/threat-modelling-a-platform-change-in-a-lab|Career 22: Threat modelling a platform change in a lab]].
+This is an optional Going deeper lesson of Stage 11. Previous optional lesson: [[learn/threat-modelling-a-platform-change-in-a-lab|Career 22: Threat modelling a platform change in a lab]]. Next optional lesson: [[learn/interview-preparation-for-devops-roles|Career 24: Preparing for DevOps and SRE interviews with labs]].
 
 Senior reading: [[management/rfc-and-design-review-process]] for the lead's side, including the lifecycle, timeboxes and how a deadlocked review is closed, [[adr/index]] for where the outcome is recorded, [[standards/helm-chart-standard]] for the rules on deprecating values and testing upgrades, [[runbooks/helm-release-rollback]] for the rollback itself and [[management/tech-lead-influence-without-authority]] for getting a proposal heard when you do not own the decision. Back to [[learn/index|the learning path]].
 
