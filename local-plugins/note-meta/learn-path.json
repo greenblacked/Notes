@@ -158,7 +158,13 @@
         "building-a-searchable-personal-knowledge-base",
         "tracing-a-request-through-a-kubernetes-cluster-in-a-lab",
         "strace-and-lsof-for-operators",
-        "running-a-game-day-in-a-lab"
+        "running-a-game-day-in-a-lab",
+        "writing-an-on-call-handover-note-and-shift-routine",
+        "metrics-that-lie-averages-percentiles-and-cardinality",
+        "a-dns-and-tls-casebook-with-dig-curl-and-openssl",
+        "automating-a-boring-task-safely",
+        "a-backup-and-restore-drill-in-a-lab",
+        "cron-and-systemd-timers-failure-casebook"
       ]
     }
   ]

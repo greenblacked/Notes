@@ -677,7 +677,7 @@ Run these in Lab B. The shell snippets work in zsh and Bash. Files are written u
 
 ## Next steps
 
-This is an optional Going deeper lesson of Stage 11. Previous optional lesson: [[learn/strace-and-lsof-for-operators|Career 36: Diagnosing a misbehaving process with strace, lsof and /proc]]. There is no later optional lesson yet.
+This is an optional Going deeper lesson of Stage 11. Previous optional lesson: [[learn/strace-and-lsof-for-operators|Career 36: Diagnosing a misbehaving process with strace, lsof and /proc]]. Next optional lesson: [[learn/writing-an-on-call-handover-note-and-shift-routine|Career 38: Writing an on-call handover note and a start and end of shift routine]].
 
 Senior reading: [[runbooks/game-day-chaos-gke]] for planning an experiment on a real cluster and staging first, [[patterns/pod-disruption-budgets-for-stateless-services]] for budgets that protect without blocking upgrades, [[patterns/timeouts-retries-load-shedding]] for the client side of the gap this lesson found, [[patterns/slo-burn-rate-alerting]] for deciding whether the error budget has room, [[standards/production-readiness-review]] for where a confirmed claim gets recorded, [[learn/running-an-incident-as-commander-a-tabletop-drill]] and [[learn/writing-a-postmortem-people-actually-read]] for the human side of a run that goes badly. Back to [[learn/index|the learning path]].
 

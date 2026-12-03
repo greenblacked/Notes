@@ -15,7 +15,7 @@ This is a structured path for someone who has started a DevOps or platform job, 
 
 It is for people from their first job to middle level: new engineers, developers moving towards operations, and system administrators who want the cloud-native side. It assumes you can use a computer comfortably and have no prior Linux, Kubernetes or cloud knowledge. Where a lesson needs earlier material, it says so in its opening line.
 
-- **Go in order.** Later lessons build on earlier ones. A plan of about 8 to 10 hours a week finishes in about 14 weeks (see the week-by-week map below), or about 43 with the "Going deeper" lessons.
+- **Go in order.** Later lessons build on earlier ones. A plan of about 8 to 10 hours a week finishes in about 14 weeks (see the week-by-week map below), or about 46 with the "Going deeper" lessons.
 - **Or jump in.** Do the self-assessment below. If you score 3 on every row of a stage, skip that stage's lessons and read only the milestone. At 2, do the exercises as a test. Start at the first stage where you score below 3.
 - **Do the exercises.** Reading is not learning. Every lesson has numbered exercises with expected output and an "If you see something else" line for when it goes wrong.
 - **Keep a notes file** with the commands that worked. It becomes your own runbook.
@@ -253,6 +253,12 @@ Each core lesson shows its stage, its number in the path and the previous and ne
 - `middle` [[learn/tracing-a-request-through-a-kubernetes-cluster-in-a-lab|Career 35: Tracing one request through a Kubernetes cluster in a lab]]
 - `middle` [[learn/strace-and-lsof-for-operators|Career 36: Diagnosing a misbehaving process with strace, lsof and /proc]]
 - `middle` [[learn/running-a-game-day-in-a-lab|Career 37: Designing and running a small game day in a kind lab]]
+- `middle` [[learn/writing-an-on-call-handover-note-and-shift-routine|Career 38: Writing an on-call handover note and a start and end of shift routine]]
+- `middle` [[learn/metrics-that-lie-averages-percentiles-and-cardinality|Career 39: How averages, windows, percentiles and missing data mislead dashboards]]
+- `middle` [[learn/a-dns-and-tls-casebook-with-dig-curl-and-openssl|Career 40: A casebook of five DNS and TLS failures in a local lab]]
+- `middle` [[learn/automating-a-boring-task-safely|Career 41: Deciding whether to automate a repetitive task, and doing it safely]]
+- `middle` [[learn/a-backup-and-restore-drill-in-a-lab|Career 42: A backup and restore drill in a lab]]
+- `middle` [[learn/cron-and-systemd-timers-failure-casebook|Career 43: A casebook of cron and systemd timer failures]]
 
 ## Self-assessment
 
@@ -329,9 +335,11 @@ After week 14, do P6 (the recovery drill) and repeat the self-assessment. Lesson
 
 **Weeks 41 to 43 (optional, going deeper):** week 41, Career 32 and Career 33; week 42, Career 34 and Career 35; week 43, Career 36, Career 37 and the self-assessment again. Times are estimates, not measured.
 
+**Weeks 44 to 46 (optional, going deeper):** week 44, Career 38 and Career 39; week 45, Career 40 and Career 41; week 46, Career 42, Career 43 and the self-assessment again. Times are estimates, not measured.
+
 ## AI practice track
 
-Five additional lessons teach AI use as an engineering skill: understand the mechanism, verify claims, retrieve evidence and measure whether a change helps. This optional track complements the 100 DevOps lessons above; it does not change their stage numbers or the 14-week core schedule. No GPU, model download, paid API or cloud resources are required. Model exercises use an approved chat tool (defined in [[learn/ai/introduction|AI 01]]) and synthetic data; the Python retrieval lab runs offline without dependencies.
+Five additional lessons teach AI use as an engineering skill: understand the mechanism, verify claims, retrieve evidence and measure whether a change helps. This optional track complements the 106 DevOps lessons above; it does not change their stage numbers or the 14-week core schedule. No GPU, model download, paid API or cloud resources are required. Model exercises use an approved chat tool (defined in [[learn/ai/introduction|AI 01]]) and synthetic data; the Python retrieval lab runs offline without dependencies.
 
 | Lesson                                                                                      | When to take it                             | Artifact you keep                                                             |
 | ------------------------------------------------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------- |
