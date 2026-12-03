@@ -22,6 +22,7 @@ Then read these four, in order: [[effective-prompting-for-operations-work|prompt
 Use these field exercises to connect a production decision to evidence you can reproduce locally.
 
 - [[ai/knowledge-freshness-and-invalidation|Evidence available at decision time]]. Practice with [[learn/ai/retrieval-freshness|AI 06]].
+- [[ai/metadata-filtering-and-acl-aware-retrieval|A warm-cache revocation rehearsal]]. Practice with [[learn/ai/retrieval-revocation|AI 07]].
 
 ## Adopting AI in a team
 

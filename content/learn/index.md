@@ -368,6 +368,7 @@ Allow roughly 13 to 16 additional hours, including review, spread over two to fo
 The five foundation lessons, including the capstone, take an estimated 13 to 16 hours. These additional labs can be taken individually with Python 3, including without an approved chat tool. For each one, keep the failed case, the corrected outcome and the operator decision it supports.
 
 - [[learn/ai/retrieval-freshness|AI 06: Retrieve evidence as of a given time]] (after AI 03). Keep: evidence timeline and freshness decision.
+- [[learn/ai/retrieval-revocation|AI 07: Enforce access revocation in retrieval]] (after AI 03). Keep: revocation timeline and denied context trace.
 
 For advanced production designs after the labs, continue with [[ai/index|AI in DevOps]]. The owner's skills catalogue is at <https://ai.szolotov.com>.
 

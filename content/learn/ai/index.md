@@ -27,6 +27,7 @@ Take them in order. Each lesson has exercises and a `## Pass criteria` section.
 After the foundation, choose a lab by the decision you need to make. Each uses synthetic data and Python’s standard library.
 
 - [[learn/ai/retrieval-freshness|AI 06: Retrieve evidence as of a given time]]
+- [[learn/ai/retrieval-revocation|AI 07: Enforce access revocation in retrieval]]
 
 ## After the track
 

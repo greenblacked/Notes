@@ -10,7 +10,7 @@ modified: 2026-12-03
 draft: false
 ---
 
-[[learn/index#AI practice track|Track overview]] · [[learn/ai/capstone|Previous: AI 05]]
+[[learn/index#AI practice track|Track overview]] · [[learn/ai/capstone|Previous: AI 05]] · [[learn/ai/retrieval-revocation|Next: AI 07]]
 
 > [!info] Level: middle | Time: about 1 h | You need: [[learn/ai/retrieval-lab|AI 03]] | Lab: Python 3, standard library only
 
@@ -87,7 +87,7 @@ Run the fixture, make both exercise changes, and record the source ID, effective
 
 ## Next steps
 
-See [[ai/knowledge-freshness-and-invalidation|knowledge freshness and invalidation]]. Continue to the next platform lab when available and compare time validity with authorization at the moment of access.
+See [[ai/knowledge-freshness-and-invalidation|knowledge freshness and invalidation]]. Continue to [[learn/ai/retrieval-revocation|AI 07: Access revocation in retrieval]] and compare time validity with authorization at the moment of access.
 
 ## Sources
 
