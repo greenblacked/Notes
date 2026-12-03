@@ -170,7 +170,13 @@
         "reading-packet-captures-with-tcpdump-in-a-lab",
         "sql-for-operators-with-sqlite",
         "regular-expressions-for-operators-without-footguns",
-        "trunk-based-development-and-branching-strategies-in-a-lab"
+        "trunk-based-development-and-branching-strategies-in-a-lab",
+        "docker-networking-casebook-in-a-lab",
+        "profiling-a-slow-python-script-in-a-lab",
+        "yaml-pitfalls-and-validation-for-operators",
+        "time-zones-and-timestamps-for-operators",
+        "writing-a-small-python-cli-for-ops-with-tests",
+        "making-a-first-open-source-contribution-in-a-local-fork"
       ]
     }
   ]

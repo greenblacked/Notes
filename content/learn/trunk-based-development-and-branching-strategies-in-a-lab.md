@@ -692,7 +692,7 @@ Run these in Lab A. They are zsh and Bash compatible; the scripts are plain Bash
 
 ## Next steps
 
-This is an optional Going deeper lesson of Stage 11. Previous optional lesson: [[learn/regular-expressions-for-operators-without-footguns|Career 48: Regular expressions for operators without the footguns]]. This is the last optional lesson of the path.
+This is an optional Going deeper lesson of Stage 11. Previous optional lesson: [[learn/regular-expressions-for-operators-without-footguns|Career 48: Regular expressions for operators without the footguns]]. Next optional lesson: [[learn/docker-networking-casebook-in-a-lab|Career 50: A casebook of five container networking failures in a local lab]].
 
 Senior reading: [[standards/branching-and-merge-standard]] for the house model and the hotfix path this lab exercises, [[patterns/feature-flag-lifecycle-and-kill-switches]] for owners, expiries and kill switches, [[patterns/release-versioning-and-changelog-automation]] for how tags and changelogs are produced, [[patterns/gitlab-merge-trains-and-merged-results]] for keeping main green when many branches merge, [[learn/git-history-archaeology-for-operators|Career 30]] for the generated-repository pattern this lab reuses, and [[compliance/separation-of-duties-in-deployments]] for who may cut and approve a release. Back to [[learn/index|the learning path]].
 

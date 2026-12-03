@@ -15,7 +15,7 @@ This is a structured path for someone who has started a DevOps or platform job, 
 
 It is for people from their first job to middle level: new engineers, developers moving towards operations, and system administrators who want the cloud-native side. It assumes you can use a computer comfortably and have no prior Linux, Kubernetes or cloud knowledge. Where a lesson needs earlier material, it says so in its opening line.
 
-- **Go in order.** Later lessons build on earlier ones. A plan of about 8 to 10 hours a week finishes in about 14 weeks (see the week-by-week map below), or about 49 with the "Going deeper" lessons.
+- **Go in order.** Later lessons build on earlier ones. A plan of about 8 to 10 hours a week finishes in about 14 weeks (see the week-by-week map below), or about 52 with the "Going deeper" lessons.
 - **Or jump in.** Do the self-assessment below. If you score 3 on every row of a stage, skip that stage's lessons and read only the milestone. At 2, do the exercises as a test. Start at the first stage where you score below 3.
 - **Do the exercises.** Reading is not learning. Every lesson has numbered exercises with expected output and an "If you see something else" line for when it goes wrong.
 - **Keep a notes file** with the commands that worked. It becomes your own runbook.
@@ -265,6 +265,12 @@ Each core lesson shows its stage, its number in the path and the previous and ne
 - `middle` [[learn/sql-for-operators-with-sqlite|Career 47: SQL for operators with SQLite: inventory, incidents and drift]]
 - `junior-middle` [[learn/regular-expressions-for-operators-without-footguns|Career 48: Regular expressions for operators without the footguns]]
 - `middle` [[learn/trunk-based-development-and-branching-strategies-in-a-lab|Career 49: Trunk, GitHub flow and release branches in a git lab]]
+- `middle` [[learn/docker-networking-casebook-in-a-lab|Career 50: A casebook of five container networking failures in a local lab]]
+- `middle` [[learn/profiling-a-slow-python-script-in-a-lab|Career 51: Profiling a slow Python script in a lab: cProfile, sampling and a text flame graph]]
+- `middle` [[learn/yaml-pitfalls-and-validation-for-operators|Career 52: YAML traps for operators, and the layers that catch them]]
+- `junior-middle` [[learn/time-zones-and-timestamps-for-operators|Career 53: Timestamps for operators: UTC, epoch, ISO 8601 and clock skew in a lab]]
+- `middle` [[learn/writing-a-small-python-cli-for-ops-with-tests|Career 54: A small Python ops CLI as a tested contract, shipped as one file]]
+- `junior-middle` [[learn/making-a-first-open-source-contribution-in-a-local-fork|Career 55: Making a first open-source contribution as an operator, rehearsed in a local fork]]
 
 ## Self-assessment
 
@@ -345,9 +351,11 @@ After week 14, do P6 (the recovery drill) and repeat the self-assessment. Lesson
 
 **Weeks 47 to 49 (optional, going deeper):** week 47, Career 44 and Career 45; week 48, Career 46 and Career 47; week 49, Career 48, Career 49 and the self-assessment again. Times are estimates, not measured.
 
+**Weeks 50 to 52 (optional, going deeper):** week 50, Career 50 and Career 51; week 51, Career 52 and Career 53; week 52, Career 54, Career 55 and the self-assessment again. Times are estimates, not measured.
+
 ## AI practice track
 
-Five additional lessons teach AI use as an engineering skill: understand the mechanism, verify claims, retrieve evidence and measure whether a change helps. This optional track complements the 112 DevOps lessons above; it does not change their stage numbers or the 14-week core schedule. No GPU, model download, paid API or cloud resources are required. Model exercises use an approved chat tool (defined in [[learn/ai/introduction|AI 01]]) and synthetic data; the Python retrieval lab runs offline without dependencies.
+Five additional lessons teach AI use as an engineering skill: understand the mechanism, verify claims, retrieve evidence and measure whether a change helps. This optional track complements the 118 DevOps lessons above; it does not change their stage numbers or the 14-week core schedule. No GPU, model download, paid API or cloud resources are required. Model exercises use an approved chat tool (defined in [[learn/ai/introduction|AI 01]]) and synthetic data; the Python retrieval lab runs offline without dependencies.
 
 | Lesson                                                                                      | When to take it                             | Artifact you keep                                                             |
 | ------------------------------------------------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------- |
