@@ -8,7 +8,7 @@ tags:
   - career
   - team-process
 created: 2026-12-02
-modified: 2026-12-02
+modified: 2026-12-03
 draft: false
 ---
 
@@ -22,39 +22,27 @@ Most resignations are not a surprise to the person leaving. They are a surprise 
 
 ## Why platform engineers leave
 
-The reasons are usually a short list, and they are rarely about one thing. These are the ones that come up most often in platform and operations teams:
+The reasons are usually a short list, and rarely about one thing alone. In platform and operations teams the same few come up most often.
 
-- **Stalled growth.** No visible next step, no stretch work, or a promotion path that nobody can explain. See [[career-ladder-devops]].
-- **On-call load.** Frequent pages, poor sleep, no recovery time and no recognition for it. See [[on-call-health]].
-- **Toil.** Repetitive manual work that crowds out engineering. A team without a [[standards/toil-budget]] often drifts into this without noticing.
-- **Pay below band or below the market.** Often found out by the engineer, not the manager, and rarely raised until the engineer has an offer.
-- **A poor relationship with the manager.** Little trust, little feedback, decisions made without explanation.
-- **Unclear direction.** Priorities that change every few weeks, or a platform strategy that nobody can state.
-- **Reorgs.** Changes of reporting line, scope or team that were announced late or explained badly. See [[team-reorg-runbook]].
+Growth stalls: there is no visible next step, no stretch work, or a promotion path that nobody can explain. See [[career-ladder-devops]]. On-call load wears people down through frequent pages, poor sleep, no recovery time and no recognition; see [[on-call-health]]. Toil does it more slowly, as repetitive manual work crowds out engineering, and a team without a [[standards/toil-budget]] often drifts into it without noticing.
+
+Pay below band or below the market is usually found out by the engineer, not the manager, and rarely raised until the engineer has an offer. A poor relationship with the manager, with little trust, little feedback and decisions made without explanation, drives people out as reliably. So does unclear direction: priorities that change every few weeks, or a platform strategy that nobody can state. Reorgs add to it when changes of reporting line, scope or team are announced late or explained badly. See [[team-reorg-runbook]].
 
 None of these can be fixed once the resignation is in. Most of them can be seen earlier.
 
 ## Regretted and non-regretted attrition
 
-Not every departure is a problem to solve. Separating them keeps the review honest.
+Not every departure is a problem to solve, and separating them keeps the review honest. A regretted leaver is someone the team would have wanted to keep: performing well, holding useful knowledge, or counted on to grow. A non-regretted one is someone the team would not have tried to keep, or an expected move such as a planned internal transfer, a fixed-term end or a retirement.
 
-- **Regretted attrition.** A leaver the team would have wanted to keep: someone performing well, holding useful knowledge, or someone the team was counting on to grow.
-- **Non-regretted attrition.** A leaver the team would not have tried to keep, or an expected move such as a planned internal transfer, a fixed-term end or a retirement.
+The manager proposes the classification and agrees it with their own manager and HR. It is a judgement, so a second view stops it from being used to excuse a bad outcome ("they were never going to stay"). Keep it confidential: it is a management record, not shown to the team, not shared proactively with the leaver and never used as a label on a person's reputation.
 
-**Who classifies.** The manager proposes the classification and agrees it with their own manager and HR. It is a judgement, so a second view stops it from being used to excuse a bad outcome ("they were never going to stay").
-
-**Keep it confidential.** The classification is a management record. It is not shown to the team, not shared proactively with the leaver and never used as a label on a person's reputation.
-
-**Why the split matters.** The causes of regretted attrition are the ones worth learning from. A team that counts every departure the same way learns nothing from a planned transfer and hides the departures that hurt. The same split is useful elsewhere: attrition appears as an assumption in [[engineering-budget-planning]] and as a risk in [[quarterly-engineering-review]], and both are more useful when regretted leavers are counted apart.
+The split matters because the causes of regretted attrition are the ones worth learning from. A team that counts every departure the same way learns nothing from a planned transfer and hides the departures that hurt. The same split is useful elsewhere: attrition appears as an assumption in [[engineering-budget-planning]] and as a risk in [[quarterly-engineering-review]], and both are more useful when regretted leavers are counted apart.
 
 ## Stay interviews
 
 A stay interview is a conversation about why someone stays and what would make them leave, held while they are happy. It is the cheapest early-warning tool a manager has, because it asks before there is a problem.
 
-- **Keep it separate from performance reviews.** The point is to listen. If the conversation turns into feedback on performance, people stop being candid.
-- **Keep it separate from routine [[one-on-ones]].** A 1:1 covers the week. A stay interview is a longer, planned conversation with its own time slot.
-- **Cadence.** Once or twice a year per person is enough. More often and it feels like a ritual, less often and the answers go stale.
-- **Say why you are asking.** Tell the person in advance that it is a listening conversation, not a warning and not a review.
+Keep it separate from performance reviews. The point is to listen, and if the conversation turns into feedback on performance, people stop being candid. Keep it separate from routine [[one-on-ones]] as well: a 1:1 covers the week, while a stay interview is a longer, planned conversation with its own time slot. Once or twice a year per person is enough. More often and it feels like a ritual; less often and the answers go stale. Tell the person in advance why you are asking, and that it is a listening conversation, not a warning and not a review.
 
 A set of questions that works as a starting point:
 
@@ -71,23 +59,13 @@ A set of questions that works as a starting point:
 
 You do not need to ask every question. Pick what fits, ask them openly and follow the answer rather than the list.
 
-**Follow-up rule.** Every stay interview ends with at least one action that the manager owns, with a date. The action can be small: a conversation with another team, a look at the on-call rota, a question to HR about the band. An engineer who sees nothing happen after being asked what would make them leave will conclude that asking was for show.
+Every stay interview ends with at least one action that the manager owns, with a date. The action can be small: a conversation with another team, a look at the on-call rota, a question to HR about the band. An engineer who sees nothing happen after being asked what would make them leave will conclude that asking was for show.
 
 ## Retention risk signals
 
-Signals come from things you already see in the normal course of work:
+The signals come from things you already see in the normal course of work. Someone goes quieter in meetings, makes fewer suggestions, or stops their usual contributions. They turn down stretch work, a mentoring role or a conference talk they would once have taken. They carry a high on-call load over several rotations, a pattern rather than one bad week; use the data in [[on-call-health]]. The same blocker keeps coming up in 1:1s, whether an approval, a flaky pipeline or a dependency on another team. Or you know the engineer sits below the pay band for their level.
 
-- **Disengagement.** Quieter in meetings, fewer suggestions, stopping their usual contributions.
-- **Declined growth opportunities.** Turning down stretch work, a mentoring role or a conference talk they would once have taken.
-- **Sustained high on-call load.** A pattern across several rotations, not one bad week. Use the data in [[on-call-health]].
-- **Repeated frustration with the same blocker.** An approval, a flaky pipeline or a dependency on another team that keeps coming up in 1:1s.
-- **Pay below band.** Where you know the engineer sits below the band for their level.
-
-Handle these signals carefully:
-
-- **Do not speculate about personal life, health or family.** A change in someone's behaviour is a reason to ask how things are going, not to guess why.
-- **Do not monitor covertly.** No watching of messaging activity, working hours or job-site visits. Use what the engineer tells you and the workload data the team already shares.
-- **Keep written notes minimal and factual.** Record what was said and what you agreed to do, not your theory about the person. Store notes as HR policy requires and no wider than that. Write them as if the person may one day read them: in many jurisdictions (GDPR and UK GDPR, for example) people have a right to request records held about them.
+Handle these carefully. Do not speculate about personal life, health or family: a change in someone's behaviour is a reason to ask how things are going, not to guess why. Do not monitor covertly, with no watching of messaging activity, working hours or job-site visits; use what the engineer tells you and the workload data the team already shares. Keep written notes minimal and factual, recording what was said and what you agreed to do rather than your theory about the person. Store them as HR policy requires and no wider than that, and write them as if the person may one day read them: in many jurisdictions (GDPR and UK GDPR, for example) people have a right to request records held about them.
 
 ## Acting on risk
 
@@ -107,7 +85,7 @@ Where the cause is pay, the manager does not have authority alone. The honest an
 
 ## When someone resigns
 
-The first hour sets the tone for the rest of the notice period.
+On a Tuesday afternoon a manager of seven hears that her strongest on-call engineer has an offer elsewhere and is leaving (an invented case). What she does in the next hour sets the tone for the rest of the notice period.
 
 1. **Thank them.** Plainly and without a pitch. They have just told you something that was probably uncomfortable.
 2. **Listen.** Ask what led to the decision and what they will be doing next. Do not argue with the reasons or ask them to justify the choice.
@@ -120,32 +98,26 @@ The first hour sets the tone for the rest of the notice period.
 
 An exit interview is the last chance to learn why someone left, and it is only worth running if something happens afterwards.
 
-- **Who runs it.** Often HR. Sometimes a skip-level manager, so the leaver can speak freely about their direct manager.
-- **Make it voluntary and say how the answers are used.** People speak more candidly when they know what happens to their words.
-- **Aggregate and anonymise.** Themes are shared with management, not quotes attributed to a person, and not in a form where a small team can identify who said what.
-- **Turn a theme into an action.** A theme such as repeated comments on on-call load becomes a named action with an owner and a date, and it is tracked in the [[quarterly-engineering-review]] until it is closed or consciously dropped.
-- **Come back to it.** Look at the themes at the next review, not only when the next person leaves.
+It is often run by HR, sometimes by a skip-level manager, so the leaver can speak freely about their direct manager. Make it voluntary and say how the answers are used, because people speak more candidly when they know what happens to their words. Aggregate and anonymise: themes go to management, not quotes attributed to a person, and not in a form where a small team can identify who said what.
+
+Then turn a theme into an action. Repeated comments on on-call load become a named action with an owner and a date, tracked in the [[quarterly-engineering-review]] until it is closed or consciously dropped. Come back to the themes at the next review, not only when the next person leaves.
 
 ## Measuring retention honestly
 
-Measure to learn, not to score managers.
+Measure to learn, not to score managers. Look at team-level trends over several quarters rather than a single figure, and count regretted leavers and review their causes; the causes matter more than the count.
 
-- **Team-level trends only.** Look at the direction over several quarters, not at a single figure.
-- **Count regretted leavers and review their causes.** The causes matter more than the count.
-- **No individual targets.** A manager who is judged on their leavers will hide resignations, delay announcing them or pressure people to stay. All three make the problem worse.
-- **Small teams are too small for percentages.** On a team of a handful of people, one departure swings any ratio. Read the individual stories and the themes instead.
-- **Pair with other signals.** [[developer-experience-surveys]] and on-call health data give a wider picture than attrition alone, and they arrive before anyone resigns.
+Set no individual targets. A manager who is judged on their leavers will hide resignations, delay announcing them or pressure people to stay, and all three make the problem worse. Be wary of percentages on small teams too: on a team of a handful of people, one departure swings any ratio, so read the individual stories and the themes instead. Pair attrition with other signals. [[developer-experience-surveys]] and on-call health data give a wider picture than attrition alone, and they arrive before anyone resigns.
 
 ## Common mistakes
 
-- **Stay interviews with no follow-up.** Asking what would make someone leave and then doing nothing is worse than not asking.
-- **First hearing about the problem at resignation.** If the first time you learn the engineer was unhappy is the resignation, the earlier conversations were not working.
-- **The counter-offer as the only tool.** It treats a symptom, often too late, and it can signal to the rest of the team that leaving is how you get a raise.
-- **Blaming the leaver.** Treating a departure as disloyalty prevents the review that would show what to change.
-- **Keeping a speculative "flight risk" list.** A list built on guesses is unfair to the people on it and biases decisions about growth and pay. Act on what people say, not on what you suspect.
-- **Treating all attrition as the same.** Counting a planned transfer and a surprise resignation together hides the signal.
-- **Ignoring on-call and toil because "that is the job".** These are the causes a manager can most often change.
-- **Sharing the regretted label with the team.** It is a confidential management record, not a verdict on a person.
+- Stay interviews with no follow-up. Asking what would make someone leave and then doing nothing is worse than not asking.
+- First hearing about the problem at resignation. If the first time you learn the engineer was unhappy is the resignation, the earlier conversations were not working.
+- The counter-offer as the only tool. It treats a symptom, often too late, and it can signal to the rest of the team that leaving is how you get a raise.
+- Blaming the leaver. Treating a departure as disloyalty prevents the review that would show what to change.
+- Keeping a speculative "flight risk" list. A list built on guesses is unfair to the people on it and biases decisions about growth and pay. Act on what people say, not on what you suspect.
+- Treating all attrition as the same. Counting a planned transfer and a surprise resignation together hides the signal.
+- Ignoring on-call and toil because "that is the job". These are the causes a manager can most often change.
+- Sharing the regretted label with the team. It is a confidential management record, not a verdict on a person.
 
 ## Sources
 

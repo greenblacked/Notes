@@ -9,7 +9,7 @@ tags:
   - on-call
   - kubernetes
 created: 2026-12-02
-modified: 2026-12-02
+modified: 2026-12-03
 draft: false
 ---
 
@@ -33,26 +33,22 @@ This lesson teaches you to write for the stranger: one action per step, the exac
 
 ## The reader is a stranger
 
-Write for a specific person: an engineer paged at 03:00, on a laptop, with a terminal and the runbook open side by side. They know the tools in general (`kubectl`, `git`) but not this service, not its naming and not the history behind it. They have little patience for background.
+03:00, and the pager has gone off. In this invented scene the engineer has a laptop on the sofa, terminal on one half of the screen, runbook on the other. She knows `kubectl` and `git` well enough, but she has never seen this service, does not know why the Deployment is called what it is, and has no patience for the history of the project. The first step she reads says "restart the worker in the usual place". She stops. Which worker, and where is the usual place?
 
-That gives you three rules:
-
-- **Put the action first.** Background goes in a short purpose line or a link, not in front of step 1.
-- **Do not assume context.** Name the cluster, the namespace and the Deployment in the command itself, not "the usual place".
-- **Say what done looks like.** A step without an expected result leaves the reader unsure whether to continue.
+Write for that person. Put the action first, and keep background to a short purpose line or a link rather than a page in front of step 1. Do not rely on context she cannot have: name the cluster, the namespace and the Deployment in the command itself. And say what done looks like, because a step with no expected result leaves the reader unsure whether to carry on.
 
 ## The structure of a runbook
 
 Use the same sections every time, so a responder who has read one runbook can find things in the next. The order follows the order of use.
 
-1. **Purpose and the alert it belongs to.** One or two sentences, and the exact alert name.
-2. **Preconditions and access.** What the reader needs before starting: which cluster context, which role, which tools. Say how to get access, never include the credentials themselves.
-3. **Confirm the problem.** Commands that show whether the alert is real and how bad it is. Many alerts are brief or already recovered.
-4. **Steps.** The fix, one action at a time, each with a command and its expected output.
-5. **Verify the fix.** How to prove the problem has gone, with a command and a result, not "looks fine".
-6. **Rollback.** How to undo what the steps did if they made things worse.
-7. **Escalate.** Who to call next and when to stop trying: a time limit or a symptom, and the on-call rota to use.
-8. **Owner and last tested date.** Who maintains the page and when someone last followed it end to end.
+1. Purpose and the alert it belongs to: one or two sentences, and the exact alert name.
+2. Preconditions and access: what the reader needs before starting, such as which cluster context, which role and which tools. Say how to get access, never include the credentials themselves.
+3. Confirm the problem: commands that show whether the alert is real and how bad it is. Many alerts are brief or already recovered, and it is kind to let the reader find that out in two minutes rather than twenty.
+4. Steps: the fix, one action at a time, each with a command and its expected output.
+5. Verify the fix: how to prove the problem has gone, with a command and a result, not "looks fine".
+6. Rollback: how to undo what the steps did if they made things worse.
+7. Escalate: who to call next and when to stop trying, as a time limit or a symptom, and the on-call rota to use.
+8. Owner and last tested date: who maintains the page and when someone last followed it end to end.
 
 [[standards/alert-and-runbook-standard]] is the team standard behind this list; read it before you write a runbook for a real service.
 
@@ -82,7 +78,7 @@ A step a stranger can follow:
    If it times out, go to step 4.
 ````
 
-The second version names the command, gives a time limit so the reader is not left waiting, states the healthy result and points to the next step. The output in a runbook should be real output from your system, pasted when you tested it. In this lesson the shown output is illustrative, because it differs per machine.
+The second version names the command, gives a time limit so the reader is not left waiting, states the healthy result and points to the next step. In a real runbook the output should be real output from your system, pasted when you tested it. In this lesson the shown output is illustrative, because it differs per machine.
 
 ## The runbook lives next to the alert
 
@@ -108,23 +104,15 @@ The metric above comes from kube-state-metrics, which this lab does not install,
 
 The author cannot test a runbook, because the author fills in the gaps without noticing. The test is a dry run: someone else follows only the page, in a safe environment, while you watch and say nothing. Every place they stop, guess or ask a question is a defect in the runbook, not in the person. Fix the page, then run it again.
 
-If nobody is free, you can do a weaker version: leave it for a day or two, then follow it closed-book, without opening any other note. You will still know too much, so treat a clean pass with some suspicion.
+If nobody is free, a weaker version is to leave the page for a day or two and then follow it closed-book, without opening any other note. You will still know too much, so treat a clean pass with some suspicion.
 
 ## Keeping it current
 
-A wrong runbook is worse than none, because it is trusted. Three habits keep it right:
-
-- **Update it in the change that breaks it.** If a pull request renames a Deployment or moves a namespace, the same pull request edits the runbook.
-- **Update it after every incident that used it.** The [[learn/on-call-incidents-and-postmortems|postmortem]] should ask what the runbook got wrong, and the answer becomes an action item.
-- **Record the date and the person who last tested it.** An old date is an honest signal; a missing date is a guess.
+A wrong runbook is worse than none, because it is trusted. Three habits keep it right. Update it in the change that breaks it: if a pull request renames a Deployment or moves a namespace, the same pull request edits the runbook. Update it after every incident that used it, by asking in the [[learn/on-call-incidents-and-postmortems|postmortem]] what the runbook got wrong and turning the answer into an action item. And record the date and the person who last tested it. An old date is an honest signal; a missing date is a guess.
 
 ## No secrets, no internal hostnames
 
-Documents get copied into tickets, chat and wikis, and they outlive the people who wrote them. In a runbook:
-
-- Name where a credential is kept and how to get access, never the credential itself.
-- Use example domains and the documentation address ranges 192.0.2.0/24, 198.51.100.0/24 and 203.0.113.0/24 in anything that might be shared outside the team.
-- Keep internal hostnames, customer names and account identifiers out of public or widely shared pages. Check your organisation's rules for what counts as internal.
+Documents get copied into tickets, chat and wikis, and they outlive the people who wrote them. In a runbook, name where a credential is kept and how to get access, never the credential itself. Use example domains and the documentation address ranges 192.0.2.0/24, 198.51.100.0/24 and 203.0.113.0/24 in anything that might be shared outside the team. Keep internal hostnames, customer names and account identifiers out of public or widely shared pages, and check your organisation's rules for what counts as internal.
 
 Exercise 6 turns this into a check you can run.
 
@@ -195,7 +183,7 @@ Run these in Lab A, except exercise 3, which uses Lab B (the kind cluster `lab`)
    ```
 
    Expected: `kind-lab`, then `deployment.apps/web created`, then `deployment "web" successfully rolled out`.
-   If you see something else: a different context means you are on another cluster; run `kubectl config use-context kind-lab` first and do not continue until it prints `kind-lab`. If the Pod stays in `ImagePullBackOff`, the tag was not found or the cluster cannot pull; pick another existing tag.
+   If you see something else: a different context means you are on another cluster; check `kubectl config get-contexts` and keep going only if `kind-lab` is listed. Every command here pins `--context kind-lab`, so you do not need to switch your current context. If the Pod stays in `ImagePullBackOff`, the tag was not found or the cluster cannot pull; pick another existing tag.
 
    Now break it with a tag that does not exist. The `'*='` form sets the image on every container, so you do not need the container's name.
 
@@ -278,13 +266,13 @@ Run these in Lab A, except exercise 3, which uses Lab B (the kind cluster `lab`)
 
 ## Common mistakes
 
-- **Writing for yourself.** Why it bites: you skip what feels obvious, and the obvious part is what the stranger lacks. Fix: run the stranger test and treat every question as a bug.
-- **Steps with no expected output.** Why it bites: the reader cannot tell a success from a silent failure. Fix: paste real output after each command.
-- **Several actions in one step.** Why it bites: a failure in the middle leaves the reader unsure where they are. Fix: one action, one result.
-- **A runbook not linked from the alert.** Why it bites: the responder searches a wiki at 03:00. Fix: set `runbook_url` in the alert.
-- **No rollback or escalation section.** Why it bites: the reader keeps trying when they should stop and call someone. Fix: write both, with a time limit for the escalation.
-- **Real secrets or hostnames in the page.** Why it bites: documents get copied and indexed. Fix: describe where credentials live and use example domains.
-- **No date or owner.** Why it bites: nobody knows whether to trust it. Fix: record who last tested it and when.
+- Writing for yourself. You skip what feels obvious, and the obvious part is what the stranger lacks. Run the stranger test and treat every question as a bug.
+- Steps with no expected output. The reader cannot tell a success from a silent failure, so paste real output after each command.
+- Several actions in one step. A failure in the middle leaves the reader unsure where they are. One action, one result.
+- A runbook not linked from the alert. The responder ends up searching a wiki at 03:00, so set `runbook_url` in the alert.
+- No rollback or escalation section. The reader keeps trying when they should stop and call someone. Write both, with a time limit for the escalation.
+- Real secrets or hostnames in the page. Documents get copied and indexed, so describe where credentials live and use example domains.
+- No date or owner. Nobody knows whether to trust the page, so record who last tested it and when.
 
 ## Check your understanding
 

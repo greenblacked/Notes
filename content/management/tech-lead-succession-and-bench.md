@@ -7,35 +7,30 @@ tags:
   - leadership
   - career
 created: 2026-12-02
-modified: 2026-12-02
+modified: 2026-12-03
 draft: false
 ---
 
-A platform team that depends on one tech lead has the same problem as a system with one node: it works until that person is ill, promoted, burnt out or gone. The fix is not a heroic handover at the end. It is a habit of growing the next lead while the current one is still in post, in stages, with a clear view of who could step in and what they still need. This note covers coaching an engineer into a first tech lead role, handing the work over in steps, and keeping a small bench of people who could cover each leadership role.
+A platform team that depends on one tech lead has the same problem as a system with one node: it works until that person is ill, promoted, burnt out or gone. The fix is not a heroic handover at the end. It is a habit of growing the next lead while the current one is still in post, in stages, with an honest view of who could step in and what they still need. This note covers coaching an engineer into a first tech lead role, handing the work over in steps, and keeping a small bench of people who could cover each leadership role.
 
 > [!info] Scope and what is not verified
 > This is a practice guide. The plans, durations and the bench example are invented starting points, not research results, and the sources were not re-checked. Individual coaching basics stay in [[mentoring-and-coaching-engineers]], influence without formal authority in [[tech-lead-influence-without-authority]], and system knowledge risk in [[bus-factor-and-knowledge-transfer]]. This note applies the same idea to leaders. Promotion, pay and role titles are decisions for your manager and HR.
 
 ## What changes for a first-time tech lead
 
-The best engineer on the team is often the first candidate and often struggles most. The job changes from doing to multiplying: the lead's output is now the team's output, not their own commits.
+Take a made-up case. The strongest engineer has just been named lead and does what has always worked: she picks up the nastiest ticket, reviews every pull request before lunch, and answers each question in the channel within a minute. By Friday she is exhausted, the team has learnt nothing, and everyone is a little more dependent on her than before. The scene is invented, and the engineer in it is usually the best person you had.
 
-Habits a new lead usually has to stop, because they do not scale:
+The job has changed from doing to multiplying. The lead's output is now the team's output, not their own commits, and four old habits stop scaling. Taking every hard ticket keeps the lead busy and the team unskilled, so give the difficult work to someone who will grow from it and offer to pair. Reviewing everything makes the lead a bottleneck and a single point of failure; teach others to review and agree which changes really need the lead. Answering every question first feels helpful but stops people building judgement, so ask what they have tried and let someone else reply before you do. And taking over a stuck task is faster today and slower every week after.
 
-- **Taking every hard ticket.** It keeps the lead busy and the team unskilled. Hand the hard work to someone who will grow from it, and offer to pair.
-- **Reviewing everything.** A lead who is the only reviewer is a bottleneck and a single point of failure. Teach others to review, and agree which changes really need the lead.
-- **Answering every question first.** Quick answers feel helpful but stop others from building judgement. Ask what the person has tried, and let others answer in the channel before you do.
-- **Fixing instead of explaining.** Taking over a stuck task is faster today and slower every week after.
-
-Say this to the new lead early and plainly. Without it, a good engineer measures themselves by the old yardstick, works longer hours and quietly burns out.
+Say all this to the new lead early and plainly. Without it, a good engineer keeps measuring themselves by the old yardstick, works longer hours and quietly burns out.
 
 ## Choosing a candidate
 
-- **Interest, not only skill.** Ask whether the person wants the role. A strong coder who dislikes meetings, planning and difficult conversations will not be happy as a lead, and a quiet engineer who cares about the team may do well.
-- **Look for the behaviours, not the title.** Who already explains decisions, unblocks others, writes the design notes and calms an incident? Those are lead behaviours.
-- **Use a trial with bounded scope.** Offer a named, time-boxed piece of lead work, such as leading one project or one quarter's planning, with an agreed review at the end. A trial lets both sides back out without damage.
-- **Use the ladder.** Check the expectations in [[career-ladder-devops]] so the candidate and you share the same picture of the level and what is expected.
-- **Be fair about access.** If only the people who are already visible get trials, the bench stays narrow. Offer the opportunity openly.
+The best coder is the obvious pick and not always the right one, so start by asking whether the person wants the role at all. A strong engineer who dislikes meetings, planning and difficult conversations will not be happy as a lead, while a quieter colleague who cares about the team may do very well.
+
+Look at behaviour rather than title. Who already explains decisions, unblocks others, writes the design notes and calms an incident? Those are lead behaviours, and people often show them long before anyone gives them the job.
+
+A trial with bounded scope is the safest way to find out. Offer a named, time-boxed piece of lead work, such as leading one project or one quarter's planning, with an agreed review at the end, so either side can back out without damage. Check the expectations in [[career-ladder-devops]] so the candidate and you share the same picture of the level. And be fair about access: if only the people who are already visible get trials, the bench stays narrow, so offer the opportunity openly.
 
 ## The first 90 days of the role
 
@@ -53,23 +48,17 @@ At day 90, hold a review with the new lead and your manager: what worked, what i
 
 Do not hand over "the lead role" as one lump. List what the lead actually does and move each item through delegation levels, from "do it and I will check" to "decide and tell me afterwards". The levels and the habit of naming them are in [[delegation-and-ownership]].
 
-Items that usually move in this order:
-
-1. **Rituals.** Planning, retrospectives and the weekly review are low risk and visible. See [[team-rituals-and-meeting-cadence]].
-2. **Design review and RFC ownership.** The new lead runs the queue, chairs the reviews and writes the summaries. See [[rfc-and-design-review-process]].
-3. **Stakeholder updates.** Start by co-writing and then send under their own name. See [[stakeholder-communication]].
-4. **Incident command.** Hand this over last, after the person has seen several incidents as a deputy and has read the process in [[runbooks/incident-response]]. Make sure a more experienced person is the backup for the first few.
+Most teams find the items move in a fairly steady order. Rituals go first, because planning, retrospectives and the weekly review are low risk and visible; see [[team-rituals-and-meeting-cadence]]. Design review and RFC ownership come next: the new lead runs the queue, chairs the reviews and writes the summaries, as described in [[rfc-and-design-review-process]]. Stakeholder updates follow, starting with co-writing and then sending under their own name; see [[stakeholder-communication]]. Incident command goes last, after the person has seen several incidents as a deputy and has read the process in [[runbooks/incident-response]], and a more experienced person should be the backup for the first few.
 
 For each item, say out loud which level it is at today and when it is expected to move. A new lead who does not know whether they may decide or must ask will do neither well.
 
 ## Feedback loops
 
-A first-time lead needs more feedback than they will ask for.
+A first-time lead needs more feedback than they will ask for, and most of it should be small and frequent. A weekly 1:1 focused on the role works well: keep the agenda on the lead work, what was hard, what decisions were made and what they would do differently. See [[one-on-ones]].
 
-- **A weekly 1:1 focused on the role.** Keep the agenda on the lead work: what was hard, what decisions were made, what they would do differently. See [[one-on-ones]].
-- **Short written reflections.** After a design review, an incident or a planning cycle, ask for three or four lines on what went well and what to change. Writing makes the learning stick and gives you something concrete to discuss.
-- **Skip-level input.** Ask the team, in a way that is safe for them, how the lead's changes are landing. Share the themes, not who said what. See [[psychological-safety-in-platform-teams]].
-- **Feedback close to the event.** Say it the same week, specifically, and name the behaviour. Praise in public where the person is happy for that, and give the critical points in private.
+After a design review, an incident or a planning cycle, ask for three or four lines on what went well and what to change. Writing makes the learning stick and gives you something concrete to discuss. Ask the team too, in a way that is safe for them, how the lead's changes are landing, and share the themes rather than who said what; see [[psychological-safety-in-platform-teams]].
+
+Give your own feedback the same week, specifically, and name the behaviour. Praise in public where the person is happy for that, and keep the critical points private.
 
 ## Succession planning
 
@@ -89,44 +78,35 @@ A small bench table is enough. Keep it in a private management note:
 | On-call lead       | Lena              | Daniel       | Rota planning, alert hygiene  |
 ```
 
-How to use it:
+Review it with your manager, agree it, adjust it and see where the gaps cross teams; [[managing-up-and-your-manager]] covers that conversation. Then tie every gap to an action, because a gap with no action is only an observation. A stretch assignment, a pairing or a course will do.
 
-- **Review it with your manager.** Agree it, adjust it and see where the gaps cross teams. See [[managing-up-and-your-manager]].
-- **Link gaps to actions.** A gap with no action is only an observation. Give each one a stretch assignment, a pairing or a course.
-- **Do not promise roles.** The bench is about readiness, not entitlement. Say so to the people on it, so that being listed does not become an expectation of a title or a raise.
-- **Be honest about promotion.** Readiness for a role and a promotion decision are separate. Use [[promotion-calibration-and-sponsorship]] for the second.
-- **Treat the list as sensitive.** Do not share names beside "gap" columns with the wider team.
+Be careful what the list is taken to mean. The bench is about readiness, not entitlement, so tell the people on it that being listed is not a promise of a title or a raise. Readiness for a role and a promotion decision are separate things, and [[promotion-calibration-and-sponsorship]] is the place for the second. Treat the list as sensitive, and do not show names beside a "gap" column to the wider team.
 
 ## Keeping the bench healthy
 
-A bench that is never used goes stale. Keep it warm.
+A bench that is never used goes stale, so keep it warm. Rotate incident commander and meeting facilitator among the people on it, with a deputy on the first rotation. Treat a lead's holiday as a free trial for the deputy; see [[leave-coverage-and-return-from-absence]]. Protect the lead's own load too, since an overloaded lead cannot coach anybody; see [[protecting-your-own-load-as-a-lead]].
 
-- **Rotate roles.** Rotate incident commander and meeting facilitator among the people on the bench, with a deputy on the first rotation.
-- **Plan for absences.** A lead's holiday is a free trial for the deputy. See [[leave-coverage-and-return-from-absence]].
-- **Protect the lead's load.** A lead who is overloaded cannot coach anybody. See [[protecting-your-own-load-as-a-lead]].
-- **Revisit the bench regularly.** Update it each quarter, and again after a departure, a reorg or a new hire such as in [[hiring-first-platform-engineer]].
-- **Document, do not rely on memory.** Keep the lead's decisions, open risks and contacts in a handover note that the next person can read.
+Revisit the bench each quarter, and again after a departure, a reorg or a new hire such as in [[hiring-first-platform-engineer]]. And write things down: the lead's decisions, open risks and contacts belong in a handover note the next person can read, not in anyone's memory.
 
 ## When it does not work out
 
-Sometimes the person finds they do not want the role, or the role does not suit them. That is a normal outcome, not a failure.
+Sometimes the person finds they do not want the role, or the role does not suit them. That is a normal outcome, not a failure. Agree the return to individual contributor in advance as a legitimate option, with no loss of status or standing, and praise the attempt. Otherwise the team learns that trying leadership is risky.
 
-- **Make the return to individual contributor easy.** Agree it in advance as a legitimate option, with no loss of status or standing in the team. Praise the attempt.
-- **Talk about the reasons.** Was it the work, the load, the support or the fit? The answers improve the next attempt.
-- **Staff and EM tracks are different.** Leading technically is not the same as managing people. The tracks and their expectations are in [[career-ladder-devops]]. A person who dislikes people management may thrive as a staff engineer, and the reverse is also true.
-- **Do not wait.** If it is clearly not working after the review, say so kindly and early. Leaving a struggling lead in place hurts the lead and the team.
+Talk about the reasons afterwards. Was it the work, the load, the support or the fit? The answers improve the next attempt. Remember that staff and EM tracks are different: leading technically is not the same as managing people, and the expectations are in [[career-ladder-devops]]. A person who dislikes people management may thrive as a staff engineer, and the reverse is also true.
+
+Do not wait if it is clearly not working after the review. Say so kindly and early, because leaving a struggling lead in place hurts the lead and the team.
 
 ## Common mistakes
 
-- **Promoting the best coder by default.** Skill at the old job does not show skill at the new one.
-- **A sudden handover.** "You are the lead from Monday" gives no chance to learn from the person leaving.
-- **Staying involved in everything.** An outgoing lead who still decides everything stops the new one from growing.
-- **No named delegation level.** The new lead does not know what they may decide.
-- **Skipping feedback.** Silence is read as either approval or disapproval, and is usually wrong either way.
-- **A single successor.** One name on the bench is still a single point of failure.
-- **Promising the role.** Listing someone as a successor and then choosing differently damages trust.
-- **Stigma on return to individual contributor.** It teaches the team that trying leadership is risky.
-- **Never using the bench.** Skills fade without practice.
+- Promoting the best coder by default. Skill at the old job does not show skill at the new one.
+- A sudden handover. "You are the lead from Monday" gives no chance to learn from the person leaving; stage it instead.
+- Staying involved in everything. An outgoing lead who still decides everything stops the new one growing, so step back on a stated date.
+- No named delegation level. The new lead does not know what they may decide, so say it aloud for each item.
+- Skipping feedback. Silence is read as approval or disapproval, and is usually wrong either way.
+- A single successor. One name on the bench is still a single point of failure, so list at least two for each role.
+- Promising the role. Listing someone as a successor and then choosing differently damages trust, so say plainly that the list is not a promise.
+- Stigma on return to individual contributor. Make it an easy, respected option.
+- Never using the bench. Skills fade without practice, so rotate the roles.
 
 ## Sources
 

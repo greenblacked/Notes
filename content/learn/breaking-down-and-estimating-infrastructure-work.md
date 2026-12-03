@@ -8,13 +8,13 @@ tags:
   - delivery
   - terraform
 created: 2026-12-02
-modified: 2026-12-02
+modified: 2026-12-03
 draft: false
 ---
 
 > [!info] Level: middle | Time: about 3 h | You need: [[learn/becoming-a-middle-devops-engineer|Career 01: Becoming a middle DevOps engineer: ownership, certifications and interviews]] and [[learn/terraform-basics-on-gcp|Delivery 04: Terraform basics with a first GCP project]] | Lab: Lab A (a Linux shell) from [[learn/lab-setup|Start 01: Set up your lab]]; no cluster is needed
 
-"How long will it take?" is the question that follows every task, and a single number is almost always wrong. Infrastructure work has more unknowns than most: an unfamiliar API, a permission nobody has, a pipeline runner that behaves differently from your laptop. The answer is not to refuse to estimate. It is to break the task into pieces, estimate each piece as a range, say what you assumed, and report the range with what would move it.
+"How long will it take?" is the question that follows every task, and a single number is almost always wrong. Infrastructure work has more unknowns than most: an unfamiliar API, a permission nobody has, a pipeline runner that behaves differently from your laptop. The answer is not to refuse to estimate. Break the task into pieces, estimate each piece as a range, say what you assumed, and report the range together with what would move it.
 
 This lesson uses one worked example, adding a GitLab CI pipeline for a Terraform module, and a small awk exercise on a tab-separated file so you can see the arithmetic. The numbers in the exercises are sample numbers for practice, not typical durations for any real task.
 
@@ -29,7 +29,7 @@ This lesson uses one worked example, adding a GitLab CI pipeline for a Terraform
 
 ## Start from the outcome
 
-An estimate of vague work is a guess about a guess. Write the outcome first, in one sentence a stakeholder would recognise, then the done criteria that prove it.
+An estimate of vague work is a guess about a guess, so write the outcome first, in one sentence a stakeholder would recognise, and then the done criteria that prove it.
 
 For the worked example, the outcome is "every merge request that touches the lab Terraform module is checked for formatting, validity and a plan before it can merge". The done criteria might be:
 
@@ -39,11 +39,11 @@ For the worked example, the outcome is "every merge request that touches the lab
 - The pipeline is documented in the module's README.
 - The change is merged, and a rollback is known: revert the merge request.
 
-If the stakeholder wants more, say a cost estimate on every plan, that is a different task with a different estimate. Done criteria are how you say no politely.
+Done criteria are also how you say no politely. If the stakeholder later wants a cost estimate on every plan, that is a different task with its own estimate, and the list is what you point at.
 
 ## Split into reviewable, reversible steps
 
-A step is the right size when it fits one merge request that a reviewer can read in one sitting and that you could revert alone. Big-bang changes are hard to review, hard to estimate and hard to roll back. For the worked example, a sensible split is:
+A step is the right size when it fits one merge request that a reviewer can read in one sitting and that you could revert alone. Big-bang changes are hard to review, hard to estimate and hard to roll back, and they tend to fail late. For the worked example, a sensible split is:
 
 1. Read the module and agree the job layout.
 2. Add a job that runs `terraform fmt -check`.
@@ -52,23 +52,19 @@ A step is the right size when it fits one merge request that a reviewer can read
 5. Document the pipeline in the README.
 6. Review, fix comments and merge.
 
-The commands behind the jobs are the three in Sources: `terraform fmt -check` fails when files are not formatted, `terraform validate` checks the configuration without contacting remote services, and `terraform plan` shows what would change. The plan job needs credentials and access to the state, which is an assumption and a risk, not a detail.
+The commands behind the jobs are the three in Sources: `terraform fmt -check` fails when files are not formatted, `terraform validate` checks the configuration without contacting remote services, and `terraform plan` shows what would change. The plan job needs credentials and access to the state. Treat that as an assumption and a risk, not a detail, because it is where these estimates usually go wrong.
 
 ## Unknowns become spikes
 
-Some steps hide an unknown: "can the runner reach the state bucket", "does the provider need a service account we do not have". Estimating an unknown produces a wide range or a lie. Instead, turn it into a **spike**: a small, timeboxed piece of work whose only output is knowledge.
+Say a lead opens her queue on Monday and finds the request above (a made-up scene, but a familiar one). Steps two, three and five look easy; she could put a firm range on each over coffee. Step four is different: she does not know whether the runner can authenticate to the state bucket, or whether a service account has to be requested from another team. If she folds that into one big number, it will be either absurdly wide or quietly optimistic.
 
-A spike has a question, a time limit and an answer you write down. "Spike: can a runner authenticate to run `terraform plan`? Timebox: two hours. Output: yes or no, and what it needs." After it, the step it was hiding can be estimated with a normal range. If the timebox expires with no answer, that is also an answer, and the stakeholder needs to hear it.
+So she turns the unknown into a spike: a small, timeboxed piece of work whose only output is knowledge. "Can a runner authenticate to run `terraform plan`? Timebox: two hours. Output: yes or no, and what it needs." Once the spike is done, the step it was hiding can be estimated with a normal range. If the timebox runs out with no answer, that is an answer too, and the stakeholder needs to hear it before the estimate goes anywhere.
 
 ## Estimate in ranges
 
-For each step give three numbers, in hours:
+For each step give three numbers, in hours: low if things go well, likely for what you expect, and high if the usual snags appear. High is not the worst case you can imagine, just a plausible bad day.
 
-- **Low**: if things go well.
-- **Likely**: what you expect.
-- **High**: if the usual snags appear. Not the worst case imaginable, but a plausible bad day.
-
-Then write the **assumptions** (what you take as true) and the **risks** (what could go wrong). Each assumption and risk comes with what would change the estimate. An estimate without assumptions cannot be corrected when the world differs.
+Then write down the assumptions (what you take as true) and the risks (what could go wrong), and next to each say what it would do to the estimate. An estimate without assumptions cannot be corrected when the world turns out different, and the world usually does.
 
 ### The three-point (PERT) estimate
 
@@ -78,17 +74,17 @@ The three-point weighted estimate gives a single planning number from the range:
 estimate = (low + 4 x likely + high) / 6
 ```
 
-It weights the likely case four times and pulls the result towards the high end when the high is far away. It is a planning aid, not a promise: it hides the width of the range, so always report the range too. Steve McConnell's _Software Estimation_ (see Sources) is a good book-length treatment of why estimates are ranges and how to improve them.
+It weights the likely case four times and pulls the result towards the high end when the high is far away. Treat it as a planning aid, not a promise. It hides the width of the range, so always report the range too. Steve McConnell's _Software Estimation_ (see Sources) is a good book-length treatment of why estimates are ranges and how to improve them.
 
 ## Re-estimate and compare
 
-After each step, write down the actual time next to the estimate. Two things follow. If the actual is far from the likely number, check which assumption was wrong, and re-estimate the steps that share it. And over several tasks, the ratio of actual to likely shows whether you tend to run over, which tells you how to adjust the next one. Do not use it to judge people: estimates are about learning, and a team that is punished for a missed estimate will pad every number.
+After each step, write down the actual time next to the estimate. Two things follow. If the actual is far from the likely number, find the assumption that was wrong and re-estimate the steps that share it. Over several tasks, the ratio of actual to likely shows whether you tend to run over, which tells you how to adjust the next one. Do not use any of this to judge people. Estimates are for learning, and a team that is punished for a missed estimate will pad every number it gives you.
 
 ## Communicate a range and what moves it
 
-Give stakeholders a range and the two or three things that would move it, not one number. For example: "About 7 to 26 hours of work, with a planning figure of about 14, over roughly two weeks of calendar time. It moves up if the runner cannot reach the state bucket, and down if the module is already formatted." Calendar time differs from hours of work because of reviews, meetings and other work; say which you mean. For the wording and templates, see [[management/stakeholder-communication]] and [[learn/becoming-a-middle-devops-engineer#Stakeholder updates and saying no with numbers|Career 01: Stakeholder updates and saying no with numbers]].
+Give stakeholders a range and the two or three things that would move it, not one number. For example: "About 7 to 26 hours of work, with a planning figure of about 14, over roughly two weeks of calendar time. It moves up if the runner cannot reach the state bucket, and down if the module is already formatted." Calendar time differs from hours of work because of reviews, meetings and other work, so say which you mean. For the wording and templates, see [[management/stakeholder-communication]] and [[learn/becoming-a-middle-devops-engineer#Stakeholder updates and saying no with numbers|Career 01: Stakeholder updates and saying no with numbers]].
 
-If the task needs a design, do not repeat the template here; use the short design doc in [[learn/becoming-a-middle-devops-engineer#A short design doc|Career 01: A short design doc]] and estimate from it.
+If the task needs a design, do not repeat the template here. Use the short design doc in [[learn/becoming-a-middle-devops-engineer#A short design doc|Career 01: A short design doc]] and estimate from it.
 
 ## Hands-on exercises
 
@@ -196,13 +192,19 @@ Run these in Lab A. Exercises 3 and 5 are plain `awk` on your own files, and the
 
 ## Common mistakes
 
-- **One number, no range.** Why it bites: it becomes a promise. Fix: always give low, likely and high, and what would move them.
-- **Estimating an unknown.** Why it bites: the number is a guess, and a wrong one. Fix: timebox a spike first.
-- **Steps too big to review.** Why it bites: reviews are slow and the rollback is a rewrite. Fix: one merge request per step.
-- **No assumptions written down.** Why it bites: nobody knows why the estimate was wrong. Fix: list assumptions and what each would change.
-- **Treating the PERT number as a commitment.** Why it bites: it hides the width of the range. Fix: report the range alongside it.
-- **Never comparing with actuals.** Why it bites: you repeat the same bias. Fix: record the actual after each step.
-- **Mixing hours of work with calendar time.** Why it bites: stakeholders hear "14 hours" as "tomorrow". Fix: say which you mean.
+Giving one number and no range turns your guess into a promise. Give low, likely and high, and say what would move them.
+
+Estimating an unknown produces a guess, and usually a wrong one. Timebox a spike first, then estimate what it uncovered.
+
+Steps that are too big make reviews slow and turn the rollback into a rewrite. Aim for one merge request per step.
+
+Leaving assumptions unwritten means nobody can say later why the estimate was wrong. List each assumption and what it would change.
+
+Treating the PERT number as a commitment hides the width of the range. Report the range alongside it.
+
+Never comparing with actuals means you repeat the same bias on every task. Record the actual after each step.
+
+Mixing hours of work with calendar time leads stakeholders to hear "14 hours" as "tomorrow". Say which one you mean.
 
 ## Check your understanding
 

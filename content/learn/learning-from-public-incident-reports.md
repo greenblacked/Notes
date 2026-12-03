@@ -9,15 +9,15 @@ tags:
   - reliability
   - kubernetes
 created: 2026-12-02
-modified: 2026-12-02
+modified: 2026-12-03
 draft: false
 ---
 
 > [!info] Level: junior-middle | Time: about 2.5 h | You need: [[learn/on-call-incidents-and-postmortems|Incidents 02: Your first on-call shift, incidents and blameless postmortems]] | Lab: Lab A shell and Lab B (kind cluster `lab`, context `kind-lab`) from [[learn/lab-setup|Start 01: Set up your lab]]
 
-Every outage you have not lived through is a free lesson, if someone published it. Cloud providers, vendors and engineering teams write public incident reports, and reading them well is one of the cheapest ways to widen your sense of how systems fail. Most people skim them for the drama. The skill is to read them like a reviewer: find the trigger, find the factors that let it spread, and ask whether your own system has the same shape.
+Every outage you have not lived through is a free lesson, if someone published it. Cloud providers, vendors and engineering teams write public incident reports, and reading them well is one of the cheapest ways to widen your sense of how systems fail. Most people skim them for the drama. The skill is to read like a reviewer: find the trigger, find the factors that let it spread, and ask whether your own system has the same shape.
 
-This lesson teaches a reading method and a template, practises it on a short invented report about a fictional service, and then turns one failure pattern into a drill on your lab cluster. It deliberately does not retell any real company's incident. You choose a public report yourself, read the original, and note what you find in your own words. Details of real incidents are easy to misremember, and a lesson built on a half-remembered story teaches the wrong thing.
+This lesson gives you a reading method and a template, practises them on a short invented report about a fictional service, and then turns one failure pattern into a drill on your lab cluster. It deliberately does not retell any real company's incident. You choose a public report yourself, read the original and note what you find in your own words. Details of real incidents are easy to misremember, and a lesson built on a half-remembered story teaches the wrong thing.
 
 ## What you will learn
 
@@ -29,36 +29,21 @@ This lesson teaches a reading method and a template, practises it on a short inv
 
 ## Where public reports live
 
-You will find them in a few places:
-
-- **Cloud provider status history pages.** These list past incidents with a summary, often with a longer report for large ones. Google Cloud Service Health is one example (see Sources).
-- **Vendor post-incident reviews.** Software-as-a-service vendors publish these for their customers after a serious outage.
-- **Engineering blogs.** Teams sometimes write a longer, more candid account of an outage and what they learned.
-- **Curated collections.** Some people keep lists of links to public postmortems, sorted by theme. Dan Luu's collection on GitHub is one (see Sources).
+They turn up in a few places. Cloud provider status history pages list past incidents with a summary, and often a longer report for the big ones; Google Cloud Service Health is one example (see Sources). Software-as-a-service vendors publish post-incident reviews for their customers after a serious outage. Engineering blogs sometimes carry a longer, more candid account of what broke and what the team learned. And some people keep curated lists of links to public postmortems, sorted by theme; Dan Luu's collection on GitHub is one (see Sources).
 
 ### Their limits
 
-A public report is not the internal postmortem. Keep these limits in mind:
+A public report is not the internal postmortem, and it helps to remember why. It is written for customers, so it explains impact and offers reassurance as much as cause. It is partial: internal discussion, graphs and the full timeline are usually left out. It may have been through lawyers, which can soften or remove detail, and it is the organisation's own account, so the contributing factors that are embarrassing are the ones most likely to be missing. Reports are also sometimes corrected or extended later, so note the date you read it.
 
-- It is written for customers, so it explains impact and reassurance as much as cause.
-- It is partial. Internal discussion, graphs and the full timeline are usually left out.
-- It may have been reviewed by lawyers, which can soften or omit detail.
-- It is the organisation's account. Contributing factors that are embarrassing are the ones most likely to be missing.
-- Things are sometimes corrected or extended later. Note the date you read it.
-
-So treat a report as evidence for "this kind of failure can happen", not as the complete truth about what happened.
+Treat a report as evidence that this kind of failure can happen, not as the complete truth about what did happen.
 
 ## A reading method
 
-Read the report once for the story, then a second time with a pen and these questions. The structure matches the one in [[standards/blameless-postmortems]]: contributing factors, not one root cause and not a person to blame.
+Read the report once for the story, then a second time with a pen. The structure here matches [[standards/blameless-postmortems]]: contributing factors, not one root cause and not a person to blame.
 
-1. **Timeline.** What happened, in order, with times if given? Note which times are start of impact, detection, mitigation and recovery.
-2. **Trigger.** What event started it? A change, a load spike, an expired certificate, a hardware fault. The trigger is the last thing that happened, not the whole explanation.
-3. **Contributing factors.** What conditions let the trigger do damage? Missing validation, a shared dependency, no staged rollout, a missing alert, an untested recovery path. There is almost always more than one.
-4. **Detection.** How did they find out: monitoring, customers, an engineer noticing? How long after the impact started?
-5. **Mitigation.** What stopped the damage, and was it quick to do? Rolling back, failing over, disabling a feature.
-6. **What made it worse.** Anything that lengthened or widened the incident: tools that depended on the broken system, unclear ownership, a slow rollback.
-7. **What changed afterwards.** The follow-up actions the report promises. Note them as claims, because the report cannot show they were completed.
+On the second pass, start with the timeline: what happened, in order, with times if given, marking the start of impact, detection, mitigation and recovery. Then find the trigger, the event that started it, whether a change, a load spike, an expired certificate or a hardware fault. The trigger is the last thing that happened, not the whole explanation. The explanation lives in the contributing factors, the conditions that let the trigger do damage: missing validation, a shared dependency, no staged rollout, a missing alert, an untested recovery path. There is almost always more than one.
+
+Then ask how they found out (monitoring, customers, an engineer noticing) and how long after the impact began. Ask what stopped the damage and whether it was quick to do: a rollback, a failover, a disabled feature. Look for whatever made things worse, anything that lengthened or widened the incident, such as tools that depended on the broken system, unclear ownership or a slow rollback. Finally, read what the report says changed afterwards. Note those follow-ups as claims, because a report cannot show they were completed.
 
 ### Facts versus your interpretation
 
@@ -66,24 +51,18 @@ Write what the report says in one column and what you infer in another. "The cha
 
 ## Mapping to your own stack
 
-The value is in the mapping. For each contributing factor, ask three things and keep the answers in a table:
+The value is in the mapping. In a made-up team of six reading a report together, someone says "we do not use that", and the meeting moves on. Ten minutes later somebody notices that their own Deployments take configuration from ConfigMaps in just the same way. The discussion only found that out because the question had been put in writing. So for each contributing factor, ask three things and keep the answers in a table:
 
 | Factor                                             | Do we have the same dependency?                    | How would we detect it?                          | What would we do?                            |
 | -------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------ | -------------------------------------------- |
 | A config value rolled out everywhere at once       | Yes, our Deployments take config from ConfigMaps   | Pod status and events, a failing readiness probe | Roll back the Deployment, then fix the value |
 | A health check passed while the service was broken | Maybe, our probe only checks that the port is open | A synthetic request that checks real behaviour   | Make the probe test something meaningful     |
 
-"No" and "I do not know" are useful answers. "I do not know" is a finding: write it down and, if it matters, use [[learn/troubleshooting-method]] to work out how you would find out. For the incident side of the work, [[learn/on-call-incidents-and-postmortems|Incidents 02]] covers what to do when it is your system.
+"No" and "I do not know" are both useful answers. "I do not know" is a finding in its own right: write it down and, if it matters, use [[learn/troubleshooting-method]] to work out how you would find out. For the incident side of the work, [[learn/on-call-incidents-and-postmortems|Incidents 02]] covers what to do when it is your system.
 
 ## From a factor to a drill or a checklist item
 
-A factor you only read about fades. Convert it into something you can repeat or check:
-
-- **A lab drill.** Reproduce the failure shape in your lab, on a small scale, and practise recovering. This lesson does one.
-- **A checklist item.** A line in a change checklist or review template, such as "does this change roll out in stages, and what stops it halfway?"
-- **An alert or test idea.** A signal that would have caught it, or a test that would have failed first.
-
-Keep these small. One drill and one checklist item from a report is a good outcome.
+A factor you only read about fades within a week, so turn it into something you can repeat or check. That might be a lab drill, where you reproduce the failure shape on a small scale and practise recovering; this lesson does one. It might be a checklist item, a line in a change checklist or review template such as "does this change roll out in stages, and what stops it halfway?" Or it might be an alert or test idea: a signal that would have caught it, or a test that would have failed first. Keep these small. One drill and one checklist item from a report is a good outcome.
 
 ## A copy-paste extraction template
 
@@ -322,13 +301,9 @@ Work in `~/career-lab/incidents`. Exercises 1 to 3 and 5 are plain files in Lab 
 
 ## Common mistakes
 
-- **Treating a public report as the full story.** Why it bites: it is partial and written for customers. Fix: record what it says, mark gaps as "report does not say", and avoid claims about what the organisation did not publish.
-- **Looking for one root cause.** Why it bites: it hides the factors you can actually fix. Fix: separate the trigger from the contributing factors.
-- **Blaming a person.** Why it bites: it stops the learning, and the person is rarely the only gap. Fix: ask which safeguard was missing.
-- **Mixing fact and interpretation.** Why it bites: you teach yourself a story the source never told. Fix: keep two columns.
-- **Learning from a summary of a summary.** Why it bites: errors and embellishments pile up. Fix: read the original and note the date.
-- **Stopping at "interesting".** Why it bites: nothing changes. Fix: always produce one drill, checklist item or alert idea.
-- **Running drills outside the lab.** Why it bites: a drill on a real cluster is an incident. Fix: warn on the context, pin it in every command and use only the namespace the lesson creates.
+The most common mistake is treating a public report as the full story. It is partial and written for customers, so record what it says, mark gaps as "report does not say", and make no claims about what the organisation did not publish. A related habit is hunting for one root cause, which hides the factors you can actually fix; separate the trigger from the contributing factors. Blaming a person stops the learning, and the person is rarely the only gap, so ask which safeguard was missing.
+
+Mixing fact and interpretation teaches you a story the source never told, so keep two columns. Learning from a summary of a summary piles up errors and embellishments; read the original and note the date. Stopping at "interesting" changes nothing, so always produce one drill, checklist item or alert idea. And running drills outside the lab turns a drill into an incident: warn on the context, pin it in every command and use only the namespace the lesson creates.
 
 ## Check your understanding
 

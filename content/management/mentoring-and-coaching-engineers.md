@@ -8,7 +8,7 @@ tags:
   - career
   - team-process
 created: 2026-12-02
-modified: 2026-12-02
+modified: 2026-12-03
 draft: false
 ---
 
@@ -32,18 +32,9 @@ A manager can coach, and a good one does. But the reporting line changes what pe
 
 ## Setting up a mentoring relationship
 
-**Choosing pairs.**
+Start with choosing pairs. The mentor should not be the mentee's manager. Pick someone one or two steps ahead who has a skill the mentee wants (Kubernetes internals, Terraform design, incident command), not simply the most senior person available. Check the fit in both directions: skill gap, working hours and time zones, and whether the mentor has capacity. Ask the mentee who they would like to learn from before you assign anyone, and let either side end the pairing early without explanation.
 
-- The mentor is not the mentee's manager. Pick someone one or two steps ahead, with a skill the mentee wants (Kubernetes internals, Terraform design, incident command), not simply the most senior person.
-- Check the fit in both directions: skill gap, working hours and time zones, and whether the mentor has capacity. Ask the mentee who they would like to learn from before you assign anyone.
-- Either side can end the pairing early without explanation.
-
-**First-session agreement.** Spend the first session agreeing how you will work, not solving a problem. Cover four things:
-
-- Goals: what the mentee wants to be able to do in the period (see the next section).
-- Cadence: for example fortnightly for 30 to 45 minutes, in a fixed slot that survives on-call weeks.
-- Confidentiality and its limits: what is said stays between the two, except safety issues, harassment or anything the mentor is obliged to report. Say the limits aloud.
-- How it ends: time-boxed, for example one or two quarters, then a review where you either stop, renew with new goals or change the mentor.
+Spend the first session agreeing how you will work, not solving a problem. Settle the mentee's goals for the period (see the next section) and a cadence, for example fortnightly for 30 to 45 minutes, in a fixed slot that survives on-call weeks. Settle confidentiality and its limits too: what is said stays between the two, except safety issues, harassment or anything the mentor is obliged to report, and you say those limits aloud. Finally, agree how it ends. Time-box it, for example one or two quarters, then review and either stop, renew with new goals or change the mentor.
 
 Copy and adapt this agreement. The values are examples; replace names and dates with your own.
 
@@ -76,11 +67,7 @@ Agreed on:         <date>
 
 ## Goals the mentee owns
 
-Goals imposed by the mentor get ignored. The mentee owns them; the mentor helps make them concrete.
-
-- Tie goals to the ladder ([[career-ladder-devops]]). Pick one or two behaviours from the next level up, not a list of topics.
-- Define the evidence up front. "Learn Helm" is not checkable; "leads a Helm chart upgrade end to end" or "writes the RFC for the new alerting approach" is.
-- Review monthly: what moved, what blocked it, what is the next step.
+Goals imposed by the mentor get ignored. The mentee owns them; the mentor helps make them concrete. Tie them to the ladder ([[career-ladder-devops]]) by picking one or two behaviours from the next level up rather than a list of topics, and define the evidence up front. "Learn Helm" is not checkable; "leads a Helm chart upgrade end to end" or "writes the RFC for the new alerting approach" is. Review monthly: what moved, what blocked it, what the next step is.
 
 Use this block for each goal:
 
@@ -106,73 +93,47 @@ A widely used structure is the GROW model: Goal, Reality, Options, Will. It is d
 | Options | What could you do? What else?               | "Inspect the blocking PDB, adjust surge settings, or schedule it." | "Raise the threshold, add a duration, or delete it."            |
 | Will    | What will you do, and by when?              | "I will check the PDB today and report back in the channel."       | "I will propose a changed rule in the next review by Thursday." |
 
-Useful questions to keep to hand:
+Keep a few questions to hand. What outcome do you want here? What have you already tried, and what did you see? What do you think is happening, and what makes you think so? What would you do if you could not ask me? What is the smallest step that would tell you more? What could go wrong with that option, and how would you notice? What will you do next, and how will I know?
 
-- What outcome do you want here?
-- What have you already tried, and what did you see?
-- What do you think is happening? What makes you think so?
-- What would you do if you could not ask me?
-- What is the smallest step that would tell you more?
-- What could go wrong with that option, and how would you notice?
-- What will you do next, and how will I know?
-
-**When to switch to telling.** Coaching is not a rule. Tell directly when:
-
-- there is an incident and time matters; hold the debrief for later (see [[incident-response]]);
-- the matter is security or data safety, and a wrong guess is costly;
-- the person asks for the answer and time matters more than the lesson. Give it, then ask afterwards what they would do next time.
-
-Say which mode you are in ("I am going to tell you this one, then we will talk about why") so the change does not feel like a trap.
+Coaching is not a rule, though, and there are times to tell. In an incident, when time matters, tell, and hold the debrief for later (see [[incident-response]]). Where the matter is security or data safety and a wrong guess is costly, tell. And when the person asks for the answer and time matters more than the lesson, give it, then ask afterwards what they would do next time. Say which mode you are in ("I am going to tell you this one, then we will talk about why") so the change does not feel like a trap.
 
 ## Teaching through daily work
 
-Most of the teaching happens outside the mentoring slot.
+Most of the teaching happens outside the mentoring slot. Pairing is the obvious place: use driver and navigator, swap often, and let the junior drive. The senior's job is to ask questions and hold back from taking the keyboard. Pairing also spreads knowledge, which reduces the bus factor (see [[bus-factor-and-knowledge-transfer]]).
 
-- **Pairing.** Use driver and navigator, swap often, and let the junior drive. The senior's job is to ask questions and hold back from taking the keyboard. Pairing also spreads knowledge, which reduces the bus factor (see [[bus-factor-and-knowledge-transfer]]).
-- **Code and infrastructure review as teaching.** Ask questions rather than issuing orders, explain the why, and label comments as nit or blocking so the author knows what must change. The team standard is in [[code-review]]; the learner's view is in [[learn/pull-requests-and-code-review|Git 03]].
-- **On-call shadowing, then reverse-shadowing.** First the newcomer shadows the primary and sees how alerts are handled. Later they take the pager with the experienced engineer shadowing them, ready to step in. Plan this with the rotation owner so it does not add load ([[on-call-health]]).
-- **Incident roles as growth steps.** Move people from scribe to communications lead to incident commander as they show readiness. Each role teaches different skills (see [[incident-response]]).
-- **Writing a runbook as a learning exercise.** Asking someone to write the runbook for a system they have only just learned forces them to understand it, and a reviewer can correct gaps. Treat the result as a draft until someone else has followed it.
-- **Stretch tasks with a safety net.** Give work slightly above the person's current level, with protections: try it in a lab first, have a senior review the plan before execution, and agree when to stop and ask. Levels of delegation ([[delegation-and-ownership]]) work as a growth ladder: move the same person from "recommend" to "decide and inform" as trust builds.
+Review is the other everyday classroom. Ask questions rather than issuing orders, explain the why, and label comments as nit or blocking so the author knows what must change. The team standard is in [[code-review]]; the learner's view is in [[learn/pull-requests-and-code-review|Git 03]].
+
+On-call can teach too, in two steps. First the newcomer shadows the primary and sees how alerts are handled. Later they take the pager with the experienced engineer shadowing them, ready to step in. Plan this with the rotation owner so it does not add load ([[on-call-health]]). Incident roles work the same way: move people from scribe to communications lead to incident commander as they show readiness, because each role teaches different skills (see [[incident-response]]).
+
+Writing a runbook is a good exercise for someone who has only just learned a system, since it forces them to understand it and a reviewer can correct the gaps. Treat the result as a draft until someone else has followed it. Stretch tasks need a safety net: give work slightly above the person's current level, let them try it in a lab first, have a senior review the plan before execution, and agree when to stop and ask. Levels of delegation ([[delegation-and-ownership]]) work as a growth ladder; move the same person from "recommend" to "decide and inform" as trust builds.
+
+Take a junior who has never been paged and is about to join the rota (an invented case). For two weeks she shadows the primary and mostly watches. Then they swap, and the primary sits behind her, silent unless she asks. The first real alert she handles takes twice as long as it would have, and she learns more from it than from any document.
 
 ## Seeing growth
 
-Evidence beats feeling. "She seems more confident" is not something you can use in a review or promotion case.
-
-- **A growth log.** The mentee keeps a short dated list of examples: what they did, what was hard, what they would do differently. Two or three lines each, added as things happen.
-- **What changed in their work.** Look at their reviews (do they catch different things now?), their RFCs (are they clearer, are they raising risks unprompted?) and their incident roles (are they taking on more?).
-- **Peer feedback.** Ask two or three colleagues who work with the person what they have noticed, with specific examples.
-- **Where it goes.** Review the log with the manager in [[one-on-ones]], and feed the evidence into [[performance-feedback]] and the ladder discussion.
+Evidence beats feeling. "She seems more confident" is not something you can use in a review or promotion case. Have the mentee keep a short dated list of examples: what they did, what was hard, what they would do differently, two or three lines each, added as things happen. Then look at what changed in their work: their reviews (do they catch different things now?), their RFCs (are they clearer, are they raising risks unprompted?) and their incident roles (are they taking on more?). Ask two or three colleagues who work with the person what they have noticed, with specific examples. Review the log with the manager in [[one-on-ones]], and feed the evidence into [[performance-feedback]] and the ladder discussion.
 
 > [!warning] Hours are not the outcome
 > Do not count mentoring hours as the result. Ten hours with no change in what the person can do is not success, and two well-chosen conversations that unblock a goal may be. Measure the change in the mentee's work.
 
 ## Making mentoring count for mentors
 
-Mentoring is glue work: it is valuable, it is easy to skip, and it is often invisible. If it earns nothing, the people who do it will stop.
-
-- Name it in reviews and promotions. Record who mentored whom and what changed, and treat it as evidence for the next level (see [[performance-feedback]] and [[career-ladder-devops]]).
-- Budget time for it in planning. If a mentor has no slack, the slot is the first thing cancelled. Reserve the time explicitly in [[planning-and-prioritization]], for example as a small fixed share of capacity.
-- Spread it. If the same two seniors mentor everyone, they burn out and the team's skills stay concentrated. Rotate mentors, and ask mid-level engineers to mentor juniors; teaching is also how they grow.
+Mentoring is glue work: it is valuable, it is easy to skip, and it is often invisible. If it earns nothing, the people who do it will stop. So name it in reviews and promotions: record who mentored whom and what changed, and treat it as evidence for the next level (see [[performance-feedback]] and [[career-ladder-devops]]). Budget time for it in planning, because if a mentor has no slack the slot is the first thing cancelled; reserve it explicitly in [[planning-and-prioritization]], for example as a small fixed share of capacity. And spread it. If the same two seniors mentor everyone they burn out and the team's skills stay concentrated, so rotate mentors and ask mid-level engineers to mentor juniors; teaching is also how they grow.
 
 ## Mentoring at scale
 
-One-to-one mentoring does not cover everyone. Add structures that reach more people with less time.
+One-to-one mentoring does not cover everyone, so add structures that reach more people with less time. Group mentoring or study groups, a senior and three or four engineers working through a topic such as Kubernetes networking together, are one option. Office hours, a fixed weekly slot where anyone can bring a question, are another, and they also show which topics need documentation.
 
-- **Group mentoring or study groups.** A senior and three or four engineers working through a topic, such as Kubernetes networking, together.
-- **Office hours.** A fixed weekly slot where anyone can bring a question. It also shows which topics need documentation.
-- **Enabling-team interaction mode.** If your platform team works with product teams in an enabling mode, teaching them is part of the job (see [[platform-team-operating-model]]).
-- **Onboarding buddy.** Give each new joiner a buddy for the first weeks ([[onboarding-engineers]]). It is a smaller commitment than mentoring and often leads into it.
-- **The learning path.** [[learn/index|The learning path]] can serve as a shared curriculum for juniors, so mentors spend their sessions on judgement and context instead of repeating fundamentals.
+If your platform team works with product teams in an enabling mode, teaching them is part of the job (see [[platform-team-operating-model]]). Giving each new joiner a buddy for the first weeks ([[onboarding-engineers]]) is a smaller commitment than mentoring and often leads into it. [[learn/index|The learning path]] can serve as a shared curriculum for juniors, so mentors spend their sessions on judgement and context instead of repeating fundamentals.
 
 ## Common mistakes
 
-- **The mentor solves the problem for the mentee.** Why it bites: it feels helpful and teaches nothing, and the mentee returns next time. Fix: ask what they have tried and what they would do next; tell only when the situation calls for it.
-- **No goals.** Why it bites: sessions become pleasant conversations with no direction, and neither side can say whether it worked. Fix: agree one or two goals with evidence in the first session and review them monthly.
-- **The manager is the only mentor.** Why it bites: the mentee filters what they say because the manager decides their review. Fix: add a mentor outside the reporting line, and keep the manager in the coaching and sponsoring roles.
-- **Mentoring only people who resemble the mentor.** Why it bites: similar background or working style gets attention; others get less. The team's growth becomes uneven and unfair. Fix: look at who has had a mentor over the past year and fill the gaps on purpose.
-- **No end date.** Why it bites: pairings continue out of habit, with fading energy and growing dependence. Fix: time-box to one or two quarters, then review and decide.
-- **Treating mentoring as a favour.** Why it bites: it is done in spare time and nobody credits it. Fix: budget it in planning and recognise it in reviews.
+- The mentor solves the problem for the mentee. It feels helpful and teaches nothing, and the mentee returns next time. Ask what they have tried and what they would do next; tell only when the situation calls for it.
+- No goals. Sessions become pleasant conversations with no direction, and neither side can say whether it worked. Agree one or two goals with evidence in the first session and review them monthly.
+- The manager is the only mentor. The mentee filters what they say because the manager decides their review. Add a mentor outside the reporting line, and keep the manager in the coaching and sponsoring roles.
+- Mentoring only people who resemble the mentor. Similar background or working style gets attention; others get less, and the team's growth becomes uneven and unfair. Look at who has had a mentor over the past year and fill the gaps on purpose.
+- No end date. Pairings continue out of habit, with fading energy and growing dependence. Time-box to one or two quarters, then review and decide.
+- Treating mentoring as a favour. It is done in spare time and nobody credits it. Budget it in planning and recognise it in reviews.
 
 ## Sources
 

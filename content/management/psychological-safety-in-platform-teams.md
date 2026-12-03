@@ -8,7 +8,7 @@ tags:
   - team-process
   - incident-management
 created: 2026-12-02
-modified: 2026-12-02
+modified: 2026-12-03
 draft: false
 ---
 
@@ -19,7 +19,7 @@ A platform team runs systems that many other teams depend on, and the people clo
 
 ## What psychological safety is and is not
 
-Amy Edmondson, whose research established psychological safety as a team-level construct, describes psychological safety as a shared belief that the team is safe for interpersonal risk-taking: asking a question, admitting an error or disagreeing will not lead to being embarrassed, rejected or punished. It is a property of the team, not of one person's personality.
+Amy Edmondson, whose research established psychological safety as a team-level construct, describes it as a shared belief that the team is safe for interpersonal risk-taking: asking a question, admitting an error or disagreeing will not lead to being embarrassed, rejected or punished. It is a property of the team, not of one person's personality.
 
 It is not niceness, lowered standards, the absence of conflict or job security. A safe team can have blunt code reviews and demanding targets; what it does not have is fear of the consequences of being honest.
 
@@ -34,12 +34,9 @@ Edmondson's framing combines safety with standards, which the table below descri
 
 ## Why it matters in on-call and platform work
 
-Platform work has a long reach and a short feedback loop at night, so silence is expensive. Typical examples:
+Platform work has a long reach and a short feedback loop at night, so silence is expensive. Say an engineer notices that a botched `terraform apply` has changed more than the plan showed. She says nothing, because she remembers how the last mistake was received, and the drift is found weeks later during an unrelated change. The story is made up, but the same thing happens in smaller ways all the time.
 
-- An engineer notices a botched `terraform apply` has changed more than the plan showed, and says nothing because they fear the reaction. The drift is found weeks later during an unrelated change.
-- Nobody questions a senior engineer's risky change in review. The review turns into a rubber stamp, and the change fails in production where the doubts would have been cheap to raise earlier.
-- The on-call engineer silences a noisy alert instead of saying it is noisy. The alert is never fixed, and the next person silences it too.
-- Postmortems name people rather than conditions. The next time something goes wrong, the people involved leave out what they did.
+Nobody questions a senior engineer's risky change in review, so the review becomes a rubber stamp and the change fails in production, where the doubts would have been cheap to raise earlier. The on-call engineer silences a noisy alert instead of saying it is noisy; the alert is never fixed, and the next person silences it too. Postmortems name people rather than conditions, and the next time something goes wrong, the people involved leave out what they did.
 
 A blameless review process only works if people trust it enough to tell the whole story. See [[blameless-postmortems]] for the review format, [[incident-review-programme]] for running reviews at scale and [[incident-response]] for the response itself.
 
@@ -58,17 +55,13 @@ These are things a lead can observe without a survey. Treat each one as a prompt
 
 ## What the lead does
 
-Teams copy what the lead does when someone speaks up. The behaviours below are small and repeatable.
+Teams copy what the lead does when someone speaks up, and the behaviours that matter are small and repeatable.
 
-- **Frame the work as uncertain.** Say "we have not run this upgrade before, so I expect surprises" instead of implying that everything is under control. People raise problems more readily when they were expected.
-- **Ask before telling.** In design reviews and incidents, ask for views before giving yours, particularly as the most senior person in the room.
-- **Respond productively to bad news.** Thank the person, ask what happened, and then fix the system. The first reaction teaches the team whether to bring the next bad news.
-- **Admit your own mistakes first.** Describe a recent mistake and what you changed, in the same forum where you ask others to do likewise.
-- **Invite dissent explicitly.** Ask "what could go wrong with this?", go round the room in turn, use written pre-reads, and kindly name the quiet person ("Sam, you have run this migration before, what worries you?") without putting them on the spot.
-- **Separate the person from the decision.** Challenge the change, not the author, and expect the same from others.
-- **Follow through.** When someone raises something, report back on what was done, or why nothing was. Speaking up must visibly change things, or people stop.
+Start by being honest about uncertainty. Say "we have not run this upgrade before, so I expect surprises" instead of implying that everything is under control; people raise problems more readily when they were expected. In design reviews and incidents, ask for views before giving yours, particularly as the most senior person in the room. Invite dissent explicitly: ask "what could go wrong with this?", go round the room in turn, use written pre-reads, and kindly name the quiet person ("Sam, you have run this migration before, what worries you?") without putting them on the spot. Challenge the change, not the author, and expect the same from others.
 
-Responses to bad news matter most in the first few seconds.
+The first reaction to bad news teaches the team whether to bring the next one. Thank the person, ask what happened, and then fix the system. Go first with your own mistakes as well: describe a recent one and what you changed, in the same forum where you ask others to do likewise. And follow through. When someone raises something, report back on what was done, or why nothing was. Speaking up must visibly change things, or people stop.
+
+The first few seconds of a response matter most.
 
 | Instead of                         | Say                                                              |
 | ---------------------------------- | ---------------------------------------------------------------- |
@@ -82,11 +75,9 @@ Responses to bad news matter most in the first few seconds.
 
 Habits work better than speeches because they give people a low-risk way to raise something.
 
-- **Near-miss reporting.** A dedicated channel or a label in the tracker for "this could have caused an incident". Keep it light: one line is enough, and the lead replies to every report.
-- **"What scared you this week?"** A standing item in the [[weekly-operations-review]]. Ask the question of everyone, not only the on-call engineer.
-- **Pre-mortem before risky changes.** Before a large migration or a platform upgrade, ask "imagine it has failed: what was the cause?" and write down the answers.
-- **Change review with a fixed question.** The author asks the reviewers "what would make this fail?" so that raising a risk is part of the format rather than an act of defiance.
-- **An anonymous question box for retros.** Useful for topics people will not raise aloud, but never the only channel: anonymous input cannot be followed up, and relying on it signals that the open channels are unsafe.
+A near-miss channel, or a label in the tracker for "this could have caused an incident", is the simplest. Keep it light: one line is enough, and the lead replies to every report. A standing item in the [[weekly-operations-review]] asking "what scared you this week?" does similar work, as long as you ask everyone and not only the on-call engineer. Before a large migration or a platform upgrade, run a pre-mortem: imagine it has failed, ask what the cause was, and write the answers down. In change review, have the author ask the reviewers "what would make this fail?", so that raising a risk is part of the format rather than an act of defiance.
+
+An anonymous question box for retros is useful for topics people will not raise aloud, but it should never be the only channel. Anonymous input cannot be followed up, and relying on it signals that the open channels are unsafe.
 
 For where these fit in the weekly rhythm see [[team-rituals-and-meeting-cadence]], and for design discussions see [[rfc-and-design-review-process]].
 
@@ -94,9 +85,7 @@ For where these fit in the weekly rhythm see [[team-rituals-and-meeting-cadence]
 
 Blameless means that a postmortem looks for the conditions that made the failure possible rather than someone to blame. It does not mean nothing is ever discussed with an individual.
 
-- **System failures** (an unclear runbook, a missing guard rail, an alert that did not fire) are fixed in the system, and the person who made the mistake is thanked for being open.
-- **Repeated disregard of agreed safety rules**, such as skipping a required review again after it has been discussed, is a performance matter. Handle it as one.
-- **Performance conversations happen in private and outside postmortems.** Do not use a review to build a case, and do not let people think reviews are where they will be judged.
+System failures (an unclear runbook, a missing guard rail, an alert that did not fire) are fixed in the system, and the person who made the mistake is thanked for being open. Repeated disregard of agreed safety rules, such as skipping a required review again after it has been discussed, is a performance matter, and you handle it as one. The trap is in mixing the two: performance conversations happen in private and outside postmortems. Do not use a review to build a case, and do not let people think reviews are where they will be judged.
 
 Be explicit about this line in the team charter ([[team-charter]]) so that nobody has to guess. For how to give the individual conversation see [[performance-feedback]], and for disagreements between people see [[managing-conflict]].
 
@@ -104,11 +93,9 @@ Be explicit about this line in the team charter ([[team-charter]]) so that nobod
 
 A score is easy to produce and hard to interpret. Prefer lightweight signals and conversations.
 
-- **Team health questions in [[one-on-ones]].** Two or three recurring questions, such as "When did you last hold back something you wanted to say?" and "What would make it easier to raise a concern?"
-- **A short optional pulse.** A few questions at a cadence you agree locally, with results discussed by the team, not just the lead.
-- **Behaviour trends.** The number of near misses reported, who speaks in reviews, whether incidents are first reported by the team. Read these as questions, not as targets.
+Two or three recurring questions in [[one-on-ones]] go a long way, such as "When did you last hold back something you wanted to say?" and "What would make it easier to raise a concern?" A short optional pulse at a cadence you agree locally can add to that, provided the team discusses the results and not just the lead. Behaviour trends help as well: the number of near misses reported, who speaks in reviews, whether incidents are first reported by the team. Read those as questions, not as targets.
 
-Do not tie safety scores to a manager's performance targets: people then manage the score instead of the team, and results become less honest. For survey mechanics and anonymity rules see [[developer-experience-surveys]].
+Do not tie safety scores to a manager's performance targets. People then manage the score instead of the team, and results become less honest. For survey mechanics and anonymity rules see [[developer-experience-surveys]].
 
 ## Repairing after a breach
 
@@ -122,12 +109,12 @@ A lead or a senior engineer will sometimes shame someone in public or point the 
 
 ## Common mistakes
 
-- **Announcing "we are blameless" without changing behaviour.** Why it bites: people judge by the last reaction they saw, not by the announcement. Fix: act on the next piece of bad news as you said you would.
-- **Punishing the messenger once.** Why it bites: one visible reaction teaches the whole team to stay quiet for a long time. Fix: if you react badly, repair it quickly (see above).
-- **Using safety as a reason to avoid hard feedback.** Why it bites: standards slip and good performers resent it. Fix: give direct feedback privately and kindly, as in [[performance-feedback]].
-- **Measuring only by survey.** Why it bites: the numbers lag, can be gamed and say little about what to change. Fix: combine a short pulse with behaviours and conversations.
-- **Collecting reports and doing nothing.** Why it bites: people stop reporting when nothing changes. Fix: review near misses regularly and tell the team what was done.
-- **Expecting juniors to speak first.** Why it bites: they follow the room. Fix: ask the most senior people to speak last, and collect written input beforehand.
+- Announcing "we are blameless" without changing behaviour. People judge by the last reaction they saw, not by the announcement. Act on the next piece of bad news as you said you would.
+- Punishing the messenger once. One visible reaction teaches the whole team to stay quiet for a long time. If you react badly, repair it quickly (see above).
+- Using safety as a reason to avoid hard feedback. Standards slip and good performers resent it. Give direct feedback privately and kindly, as in [[performance-feedback]].
+- Measuring only by survey. The numbers lag, can be gamed and say little about what to change. Combine a short pulse with behaviours and conversations.
+- Collecting reports and doing nothing. People stop reporting when nothing changes. Review near misses regularly and tell the team what was done.
+- Expecting juniors to speak first. They follow the room. Ask the most senior people to speak last, and collect written input beforehand.
 
 ## Sources
 

@@ -8,7 +8,7 @@ tags:
   - delivery
   - security
 created: 2026-12-02
-modified: 2026-12-02
+modified: 2026-12-03
 draft: false
 ---
 
@@ -22,40 +22,25 @@ After an acquisition or merger a platform team usually inherits a second estate:
 
 ## Day one to day 30: look, do not change
 
-Do nothing large in the first weeks. Every consolidation you start before you know what exists is a guess. The first month is an inventory, plus a security baseline.
+Do nothing large in the first weeks. Every consolidation you start before you know what exists is a guess, and the first month belongs to an inventory and a security baseline.
 
-Inventory both estates, side by side, in one table with an owner for each row:
+A team inherits a second estate and is told to have one login as soon as possible. In this invented case, someone starts merging groups in the first week, and a little later nobody can say why a build agent in the acquired company has admin rights in a cloud project that nobody on either side recognises. The merge did not cause that, but it made it everyone's problem. Looking first would have made it one person's afternoon.
 
-- **Identity.** Identity provider, groups, service accounts, SSO applications and how joiners and leavers are handled.
-- **Cloud.** Organisations, folders and projects or accounts, billing arrangements and networking between them. See [[gcp-resource-hierarchy-and-landing-zone]] for what a healthy hierarchy looks like.
-- **CI and delivery.** CI systems, runners, deployment tools and how pipelines authenticate to the cloud. See [[iam-groups-and-ci-workload-identity-federation]].
-- **Artifacts.** Package, container and Helm repositories, retention rules and who can publish.
-- **Secrets.** Stores, who can read them, how they are rotated.
-- **Observability and on-call.** Monitoring, logging, alerting and paging tools, rotas and runbooks.
-- **Licences.** Every paid tool, its renewal date, its notice period and the legal entity that holds the contract.
+Inventory both estates side by side, in one table with an owner for each row. Cover identity (the provider, groups, service accounts, SSO applications and how joiners and leavers are handled) and the cloud (organisations, folders and projects or accounts, billing and the networking between them; [[gcp-resource-hierarchy-and-landing-zone]] shows what a healthy hierarchy looks like). Add CI and delivery, meaning CI systems, runners, deployment tools and how pipelines authenticate to the cloud; see [[iam-groups-and-ci-workload-identity-federation]]. Then artifacts (package, container and Helm repositories, retention rules and who can publish), secrets (stores, who can read them, how they rotate), and observability and on-call (monitoring, logging, alerting, paging, rotas and runbooks). Finish with licences: every paid tool, its renewal date, its notice period and the legal entity that holds the contract.
 
-Run a security baseline on the acquired estate before anything connects to it:
-
-- **Offboarding gaps.** Accounts of people who left before or during the deal and still work. Use the checks in [[offboarding-platform-engineers]].
-- **Shared admin accounts.** Anything with a shared password or a long-lived key and no named owner.
-- **Leaked or stale credentials.** Tokens in repositories, old CI variables and unused service account keys. If you find a secret, record where it is and rotate it; do not paste it into the inventory.
-- **Public exposure.** Public buckets, open ingress and disabled TLS verification.
+Run a security baseline on the acquired estate before anything connects to it. Look for accounts of people who left before or during the deal and still work, using the checks in [[offboarding-platform-engineers]]. Look for shared admin accounts, anything with a shared password or a long-lived key and no named owner. Look for leaked or stale credentials, such as tokens in repositories, old CI variables and unused service account keys; if you find a secret, record where it is and rotate it, and do not paste it into the inventory. And look for public exposure: public buckets, open ingress and disabled TLS verification.
 
 The baseline matters because the first thing you will do next is connect the estates. Connecting a clean estate to one with unknown admins widens the blast radius of every old mistake.
 
 ## Running in parallel
 
-Treat the first months as two estates with a small trust bridge, not one merged estate.
+Treat the first months as two estates with a small trust bridge, not one merged estate. Give people in each company the access they need in the other through federation or guest accounts with least privilege, rather than by copying users across, and keep the groups separate until the mapping is agreed. Start read-only, with dashboards, repositories and runbooks. Write access is granted per person, per system, for a stated reason and with an expiry. Admin rights in one estate are never granted in the other as a courtesy.
 
-- **Federated identity or guest accounts with least privilege.** Give people in each company the access they need in the other, through federation or guest accounts, rather than by copying users across. Keep the groups separate until the mapping is agreed.
-- **Read-only first.** Start with read access to dashboards, repositories and runbooks. Grant write access per person, per system, for a stated reason and with an expiry.
-- **No shared admin.** Admin rights in one estate are not granted in the other as a courtesy.
-- **Separate on-call rotas.** Each side keeps paging its own people for its own services until the runbooks are merged and someone from the other side has shadowed a rotation. A person paged for a system they have never seen is a risk, not a rescue.
-- **One change calendar.** Even with separate stacks, publish changes in one place so the two teams do not break each other's dependencies.
+Keep the on-call rotas separate too. Each side pages its own people for its own services until the runbooks are merged and someone from the other side has shadowed a rotation, because a person paged for a system they have never seen is a risk, not a rescue. Even with separate stacks, publish changes in one place so the two teams do not break each other's dependencies.
 
 ## Deciding which stack wins
 
-Decide per capability, not per company. The acquirer's CI system may stay while the acquired company's artifact repository wins, and saying that out loud avoids a "winner and loser" story.
+Decide per capability, not per company. The acquirer's CI system may stay while the acquired company's artifact repository wins, and saying that out loud avoids a "winner and loser" story. The table lists the questions worth asking for each one.
 
 | Criterion                        | Question to ask                                                           |
 | -------------------------------- | ------------------------------------------------------------------------- |
@@ -68,7 +53,7 @@ Decide per capability, not per company. The acquirer's CI system may stay while 
 
 Use the method in [[build-vs-buy-devops-tools]] for the cost comparison and record the outcome on the [[technology-radar-for-platform-tooling]] so the decision and its reasons are visible later.
 
-**Who decides.** Name the decider per capability before the discussion starts: usually the platform lead for the capability with the architecture group, with finance and procurement consulted on contracts and security on baselines. Engineers advise; they should not be left to argue it out as a contest between two teams. If the decision is escalated, write down who made it and why.
+Name the decider per capability before the discussion starts. Usually that is the platform lead for the capability together with the architecture group, with finance and procurement consulted on contracts and security on baselines. Engineers advise; leaving them to argue it out as a contest between two teams is how a long debate happens with nobody empowered to end it. If the decision is escalated, write down who made it and why.
 
 ## Consolidation order
 
@@ -84,13 +69,11 @@ flowchart TD
     F --> G[Sunset and decommission]
 ```
 
-**Why identity first.** Every later step needs to answer "who is this person or workload and what may they do?". If identity is still split, each later migration needs its own temporary accounts and exceptions, and each exception is a future finding. A single, reviewed identity and group model also makes the access merge below possible, and it is the first place a leaver's access should end.
+Identity goes first because every later step needs to answer "who is this person or workload and what may they do?". If identity is still split, each later migration needs its own temporary accounts and exceptions, and each exception is a future finding. A single, reviewed identity and group model also makes the access merge below possible, and it is the first place a leaver's access should end.
 
-**Why secrets and artifacts next.** CI and deployments consume them. Moving pipelines before the repositories and secret stores they read from means moving twice.
+Secrets and artifacts come next because CI and deployments consume them. Moving pipelines before the repositories and secret stores they read from means moving twice. CI then comes before cloud structure: pipelines are the main consumers of the cloud, and they are easier to move one team at a time than a whole organisation hierarchy. Reshaping the cloud organisation and networking changes paths that many things rely on, so it waits until the consumers are known and tested.
 
-**Why CI before cloud structure.** Pipelines are the main consumers of the cloud, and they are easier to move one team at a time than a whole organisation hierarchy. Reshaping the cloud organisation and networking changes paths that many things rely on, so it comes once the consumers are known and tested.
-
-**Why observability and on-call last.** You need both stacks visible while the others change. Merge the rotas and alerting once the services they watch have settled.
+Observability and on-call come last because you need both stacks visible while everything else changes. Merge the rotas and alerting once the services they watch have settled.
 
 ## Freeze and access merge
 
@@ -106,9 +89,7 @@ Before a capability moves, stop the losing stack drifting.
 
 Two estates usually mean two of every paid tool. Build a renewal calendar early, with the contract holder, the renewal date, the notice period and the termination terms.
 
-- **Do not auto-renew the losing stack.** Put a calendar reminder ahead of the notice period, with a named person. If the migration will not finish by the renewal date, negotiate a shorter term or a reduced scope rather than renewing in full by accident.
-- **True-up risk.** Combined headcount, usage or entity changes can alter what a vendor says you owe. Ask procurement to check whether the deal triggers a licence review before you add users from the other company.
-- **Entity and region.** Whether a licence can cover another legal entity, or data in another region, is a contract question for legal and procurement.
+The expensive mistake is the quiet auto-renewal of the losing stack. Put a reminder ahead of the notice period with a named person, and if the migration will not finish by the renewal date, negotiate a shorter term or a reduced scope rather than renewing in full by accident. Watch for true-up risk as well: combined headcount, usage or entity changes can alter what a vendor says you owe, so ask procurement whether the deal triggers a licence review before you add users from the other company. Whether a licence can cover another legal entity, or data in another region, is a contract question for legal and procurement.
 
 See [[devops-vendor-and-licence-management]] for the register and the renewal habits, and [[vendor-and-support-escalation]] when a vendor is slow to confirm terms.
 
@@ -116,10 +97,7 @@ See [[devops-vendor-and-licence-management]] for the register and the renewal ha
 
 Move consumers in waves rather than all at once, with the strangler approach: the new stack takes over one slice at a time while the old one keeps serving the rest, until nothing depends on the old one.
 
-- **Pick a pilot wave.** One friendly team with a typical workload, so you meet the common problems first.
-- **Provide the paved path.** A template, a migration guide and a named contact, so teams are not each rediscovering the steps.
-- **Track the long tail.** Keep a list of every consumer, its wave and its status in one place, and review it on a regular cadence.
-- **Offer a way back.** Each wave has a defined fallback for a stated period.
+Pick one friendly team with a typical workload as the pilot, so you meet the common problems first. Give every wave a paved path, meaning a template, a migration guide and a named contact, so teams are not each rediscovering the steps. Keep a list of every consumer, its wave and its status in one place and review it on a regular cadence, because the long tail is where migrations stall. Each wave also needs a defined way back for a stated period.
 
 The patterns in [[jenkins-to-gitlab-migration-programme]] and [[fleet-wide-change-campaigns]] apply directly: wave planning, tracking, and chasing the teams that do not move on their own.
 
@@ -127,44 +105,33 @@ The patterns in [[jenkins-to-gitlab-migration-programme]] and [[fleet-wide-chang
 
 Set a sunset date for each losing capability as soon as the decision is made, and make it visible. Without one, the second stack lives on as a "temporary" dependency.
 
-- **Date with conditions.** State the date and what must be true for it to hold: consumers moved, data retained or exported as the legal review requires, licences ended.
-- **Retention.** Agree with legal what must be kept (audit logs, build history, artifacts needed for support) and where, before anything is deleted.
-- **Decommission with the usual checks.** Follow [[decommissioning-platform-services]]: confirm nobody uses it, switch it to read-only, wait, then remove.
-- **Track the leftovers.** Old versions and the stack's remaining dependencies belong in [[end-of-life-tracking-platform-versions]] until they are gone.
+State the date and what must be true for it to hold: consumers moved, data retained or exported as the legal review requires, licences ended. Agree with legal what must be kept (audit logs, build history, artifacts needed for support) and where, before anything is deleted. Then decommission with the usual checks from [[decommissioning-platform-services]]: confirm nobody uses it, switch it to read-only, wait, then remove. Old versions and the stack's remaining dependencies belong in [[end-of-life-tracking-platform-versions]] until they are gone.
 
 ## The people side
 
 The tools are the easier half. Two teams arrive with different norms about reviews, on-call, change risk and what "done" means.
 
-- **Avoid winner and loser language.** Do not talk about "their" and "our" stack, or about the team that "got absorbed". Talk about capabilities and the best fit for the combined platform.
-- **Mixed working groups.** Staff each capability decision and each migration wave with people from both sides, so knowledge flows both ways.
-- **A shared charter.** Write one [[team-charter]] for the combined team: what it owns, how it makes decisions and how it works with its users.
-- **Merge on-call carefully.** Join the rotas once runbooks are shared and people have shadowed, and watch the load using [[on-call-health]].
-- **Watch retention.** People on the side whose tools are retired often wonder where they fit. Hold stay conversations early, as in [[retention-stay-interviews-and-regretted-attrition]].
-- **Handle reporting-line changes properly.** If teams are reshaped, use [[team-reorg-runbook]] and keep the conditions for [[psychological-safety-in-platform-teams]] in view: people need to say "this does not work" without being labelled as resisting.
-- **Do not decide employment questions here.** Role changes, redundancies and contract terms belong with HR and legal.
+Avoid winner and loser language. Do not talk about "their" and "our" stack, or about the team that "got absorbed"; talk about capabilities and the best fit for the combined platform. Staff each capability decision and each migration wave with people from both sides so knowledge flows both ways, and write one [[team-charter]] for the combined team covering what it owns, how it makes decisions and how it works with its users.
+
+Join the on-call rotas only once runbooks are shared and people have shadowed, and watch the load using [[on-call-health]]. People on the side whose tools are retired often wonder where they fit, so hold stay conversations early, as in [[retention-stay-interviews-and-regretted-attrition]]. If teams are reshaped, use [[team-reorg-runbook]] and keep the conditions for [[psychological-safety-in-platform-teams]] in view: people need to say "this does not work" without being labelled as resisting. Role changes, redundancies and contract terms are not decided here; they belong with HR and legal.
 
 ## Reporting progress
 
-Leadership will want a single figure. Give a short, honest picture instead:
-
-- **Per capability.** Current state, decision, owner, wave progress and sunset date.
-- **Risks and exceptions.** Open security findings from the baseline, accepted exceptions and licence dates at risk.
-- **What you are not doing yet, and why.**
+Leadership will want a single figure. Give a short, honest picture instead: for each capability the current state, decision, owner, wave progress and sunset date; the open security findings from the baseline, accepted exceptions and licence dates at risk; and what you are not doing yet, and why.
 
 Use the habits in [[stakeholder-communication]] and carry the programme as a standing item in the [[quarterly-engineering-review]].
 
 ## Common mistakes
 
-- **Merging before inventorying.** Changing things in week one, before you know what exists or who owns it.
-- **Connecting an unassessed estate.** Linking networks or identity before the security baseline, and importing old admins and leaked credentials.
-- **Deciding per company.** A "their stack or ours" decision that ignores which tool is actually better for each capability.
-- **Unnamed deciders.** Long debates between engineers with nobody empowered to choose.
-- **Copying groups blindly.** Mapping every group and permission across, and keeping accumulated access nobody can justify.
-- **Auto-renewing the losing stack.** Missing a notice period and paying for another term of something you are retiring.
-- **No sunset date.** The second stack becomes permanent because retiring it is never scheduled.
-- **Merging on-call too early.** Putting people on a rota for systems and runbooks they have never seen.
-- **Ignoring the human side.** Treating the work as a technical project while one team feels it has lost.
+- Merging before inventorying. Changing things in week one, before you know what exists or who owns it, is guessing.
+- Connecting an unassessed estate. Linking networks or identity before the security baseline imports old admins and leaked credentials.
+- Deciding per company. A "their stack or ours" choice ignores which tool is actually better for each capability.
+- Leaving deciders unnamed. Long debates between engineers with nobody empowered to choose go nowhere.
+- Copying groups blindly. Map roles, then remove accumulated access nobody can justify.
+- Auto-renewing the losing stack. Missing a notice period means paying for another term of something you are retiring.
+- Having no sunset date. The second stack becomes permanent because retiring it is never scheduled.
+- Merging on-call too early. Do not put people on a rota for systems and runbooks they have never seen.
+- Ignoring the human side. Treating the work as a technical project while one team feels it has lost.
 
 ## Sources
 

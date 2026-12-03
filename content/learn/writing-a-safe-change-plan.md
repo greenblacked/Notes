@@ -9,7 +9,7 @@ tags:
   - reliability
   - kubernetes
 created: 2026-12-02
-modified: 2026-12-02
+modified: 2026-12-03
 draft: false
 ---
 
@@ -30,33 +30,21 @@ The team standard is [[standards/production-change-checklist]]. It holds the ris
 
 ## What a change plan is for
 
-A plan has three readers, and each one reads it differently.
+A plan has three readers, and each reads it differently. The reviewer asks whether it is safe to approve and whether anything is missing, so they want the risk, the exact change and the rollback, in that order. The person on call asks what changed and how to undo it. They may not know you or the system well, so they need the commands and the stop signal without having to ring you. Future you asks what you did and what you saw, and needs timestamps and the observed results.
 
-- **The reviewer** asks "is this safe to approve, and is anything missing?". They need the risk, the exact change and the rollback, in that order.
-- **The person on call** asks "what changed, and how do I undo it?". They may not know you or the system well. They need the commands and the stop signal, without having to ask you.
-- **Future you** asks "what did I do, and what did I see?". They need timestamps and the observed results.
+Nobody wrote it down, which is the point of this invented team. On a Monday after a bad on-call week, six people are reconstructing a Friday change. Someone changed a deployment on Friday afternoon "just to bump an image", and the notes say only "updated web". Nobody can tell which tag it ran before, whether anyone watched the rollout, or whether the old version is still pullable. The fix takes ten minutes; working out what to undo takes the morning. A plan with a recorded "before" state and a rollback section would have turned that morning into a one-line revert.
 
 A plan is not a design document and not a ticket. It is short, it is about one change, and every line is something you or a stranger can act on. If you cannot write the rollback in a few lines, the change is probably too big and should be split, as in [[learn/breaking-down-and-estimating-infrastructure-work|Career 07: Breaking down and estimating infrastructure work]].
 
 ## Risk class in plain words
 
-Before commands, say how dangerous the change is. Your team's standard has a table with named classes; use it for the official label. For your own thinking, ask three questions:
-
-- **Blast radius.** If this goes wrong, what breaks: one pod, one service, one environment, every customer?
-- **Reversibility.** Can you undo it cheaply and quickly, or does it destroy or rewrite something (data, a schema, a certificate, a DNS record with a long cache time)?
-- **User impact.** Would a user notice, and for how long? A brief extra latency is different from failed payments.
+Before commands, say how dangerous the change is. Your team's standard has a table with named classes; use it for the official label. For your own thinking, ask three questions. What is the blast radius: if this goes wrong, does one pod break, or one service, one environment, every customer? How reversible is it: can you undo it cheaply and quickly, or does it destroy or rewrite something such as data, a schema, a certificate or a DNS record with a long cache time? And what is the user impact: would a user notice, and for how long? A brief extra latency is a different thing from failed payments.
 
 This is the same idea as the one-way and two-way doors in [[learn/becoming-a-middle-devops-engineer#Decisions: one-way and two-way doors|Career 01: one-way and two-way doors]]. A two-way door change, such as a rolling image update of a stateless service, needs a short plan. A one-way door change, such as deleting data or changing how it is stored, needs a longer plan, a second reviewer and usually a backup you have proved you can restore. Write the class and one sentence of reasoning, so a reviewer can disagree with you early.
 
 ## Pre-checks
 
-Pre-checks answer "is it safe to start?". They are commands with an expected result, not intentions.
-
-- The target is what you think it is: the right cluster context, the right namespace, the right object.
-- The system is healthy now. Starting a change on an already degraded service makes it impossible to tell what you broke.
-- The current state is recorded: the running image, the replica count, the revision. This is your "before" and your rollback target.
-- You have the access you need, and the rollback needs no extra approval at the worst moment.
-- No freeze or conflicting change is in effect (see the window section below).
+Pre-checks answer "is it safe to start?". They are commands with an expected result, not intentions. Confirm the target is what you think it is: the right cluster context, the right namespace, the right object. Confirm the system is healthy now, because starting on an already degraded service makes it impossible to tell what you broke. Record the current state (the running image, the replica count, the revision), since that is your "before" and your rollback target. Check that you have the access you need and that the rollback needs no extra approval at the worst moment. Finally, make sure no freeze or conflicting change is in effect (see the window section below).
 
 ## Exact commands, with variables at the top
 
@@ -70,7 +58,7 @@ NEW_TAG=1.28-alpine
 NEW_REPLICAS=3
 ```
 
-Two habits help. Always name the context and namespace in the command, rather than relying on your shell's current state. And keep the plan's commands in the order you will run them; do not make the reader assemble the order.
+Two habits help. Always name the context and namespace in the command, rather than relying on your shell's current state. And keep the plan's commands in the order you will run them, so the reader does not have to assemble the order.
 
 ## Post-checks: what good looks like
 
@@ -78,22 +66,13 @@ A post-check without an expected result is a ritual. For each check, write the c
 
 ## Rollback: trigger, steps, duration
 
-A rollback section has four parts:
+A rollback section has four parts. The trigger is the concrete condition that makes you roll back, so nobody debates it under stress; for example, "the rollout does not finish within 60 seconds, or the health check fails twice in a row". The steps are the exact commands. The duration is how long it takes, measured, not guessed. And the limits say what the rollback does not undo: an image rollback does not undo a data migration that already ran.
 
-1. **Trigger.** The concrete condition that makes you roll back, so nobody debates it under stress. For example: "the rollout does not finish within 60 seconds, or the health check fails twice in a row".
-2. **Steps.** The exact commands.
-3. **Duration.** How long it takes, measured, not guessed.
-4. **Limits.** What the rollback does not undo. An image rollback does not undo a data migration that already ran.
-
-The key rule is that the rollback is **tested before the real change**. Run it in a lab, or in a non-production environment, time it, and write the number in the plan. A rollback that has never run is a hope. If the change is one that cannot be rehearsed or reversed, say so plainly in the risk class, and treat the change as one-way. See [[runbooks/helm-release-rollback]] for a worked rollback for Helm releases.
+The rule that matters most is that the rollback is tested before the real change. Run it in a lab, or in a non-production environment, time it, and write the number in the plan. A rollback that has never run is a hope. If the change cannot be rehearsed or reversed, say so plainly in the risk class, and treat the change as one-way. See [[runbooks/helm-release-rollback]] for a worked rollback for Helm releases.
 
 ## Communication and the window
 
-Decide who needs to know, when and where, before the change, and write it down:
-
-- **Before:** who is told, in which channel, how long before the window.
-- **During:** where progress is posted, and who can be asked questions.
-- **After:** who is told it is finished, and whether the change was successful or rolled back.
+Decide who needs to know, when and where, before the change, and write it down. Before the window, say who is told, in which channel, and how long ahead. During it, say where progress is posted and who can be asked questions. Afterwards, say who is told it is finished, and whether the change succeeded or was rolled back.
 
 Choose the window with the user impact in mind: when fewer people are affected, when the right people are available, and not just before a long weekend or a freeze. The team's rules for freezes and windows are in [[standards/change-freezes-and-maintenance-windows]]; check them first and quote the one that applies. For the wording of updates to stakeholders, see [[management/stakeholder-communication]].
 
@@ -287,14 +266,21 @@ Run these in Lab B. Every command names the context, and everything happens in a
 
 ## Common mistakes
 
-- **Writing the rollback but never running it.** Why it bites: the first run happens during an incident, and its flaws show up then. Fix: rehearse it in a lab or non-production environment and record the measured time.
-- **No trigger for the rollback.** Why it bites: people argue about whether to roll back while users are affected. Fix: write a concrete condition, such as a timeout or a failed check, in the plan.
-- **Commands described rather than written.** Why it bites: a stranger has to guess flags and names, and guesses wrong under stress. Fix: write the exact commands, with variables at the top.
-- **Relying on the shell's current context.** Why it bites: the right command runs against the wrong cluster. Fix: guard the context first and name `--context` and the namespace in every command.
-- **Post-checks without an expected result.** Why it bites: "looks fine" is not a check. Fix: write what good looks like next to each check and how long you will watch.
-- **Treating `kubectl diff` exit code 1 as a failure.** Why it bites: scripts abort on a change that was correctly detected. Fix: handle 0, 1 and above 1 differently.
-- **Telling people after the change.** Why it bites: someone is surprised, or cannot help when it matters. Fix: write who is told before, during and after.
-- **Not saying what the rollback cannot undo.** Why it bites: an image rollback is trusted to undo a data change. Fix: list the limits, and treat irreversible parts as one-way.
+Writing the rollback but never running it means the first run happens during an incident, and its flaws show up then. Rehearse it in a lab or non-production environment and record the measured time.
+
+Leaving out a rollback trigger lets people argue about whether to roll back while users are affected. Write a concrete condition, such as a timeout or a failed check, in the plan.
+
+Describing commands instead of writing them leaves a stranger guessing flags and names, and guessing wrong under stress. Write the exact commands, with variables at the top.
+
+Relying on the shell's current context runs the right command against the wrong cluster. Guard the context first and name `--context` and the namespace in every command.
+
+Post-checks without an expected result are not checks; "looks fine" proves nothing. Write what good looks like next to each one and how long you will watch.
+
+Treating `kubectl diff` exit code 1 as a failure makes scripts abort on a change that was correctly detected. Handle 0, 1 and above 1 differently.
+
+Telling people after the change leaves someone surprised, or unable to help when it matters. Write who is told before, during and after.
+
+Not saying what the rollback cannot undo gets an image rollback trusted to undo a data change. List the limits, and treat irreversible parts as one-way.
 
 ## Check your understanding
 

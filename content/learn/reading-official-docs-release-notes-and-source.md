@@ -9,7 +9,7 @@ tags:
   - helm
   - terraform
 created: 2026-12-02
-modified: 2026-12-02
+modified: 2026-12-03
 draft: false
 ---
 
@@ -28,7 +28,7 @@ Almost every lesson in this path says "check the docs for your version". This le
 
 ## Start from the version you run
 
-Documentation is only correct for a version. Before you search, print what you have.
+Documentation is only correct for a version, so before you search, print what you have.
 
 ```bash
 kubectl version
@@ -46,27 +46,23 @@ NAME                STATUS   ROLES           AGE   VERSION     ...
 lab-control-plane   Ready    control-plane   1d    <version>   ...
 ```
 
-The output is illustrative and shows `<version>` where your machine prints a real number. On kind, the `VERSION` column of `kubectl get nodes -o wide` is the kubelet version of each node, which comes from the node image of your kind release. Note that the client and the server can differ; the server is the one whose API you are calling. Copy these lines into your learning log (see [[learn/study-system-retrieval-and-deliberate-practice|Career 02]]).
+The output is illustrative and shows `<version>` where your machine prints a real number. On kind, the `VERSION` column of `kubectl get nodes -o wide` is the kubelet version of each node, which comes from the node image of your kind release. The client and the server can differ, and the server is the one whose API you are calling, so it is the one that decides what is true. Copy these lines into your learning log (see [[learn/study-system-retrieval-and-deliberate-practice|Career 02]]).
 
 ## Find the page for that version
 
-- **Kubernetes** keeps versioned documentation for recent releases. The documentation site has a version selector, and a list of supported documentation versions is linked in Sources. The default page shows the latest release, which may be newer than your cluster.
-- **Terraform providers** publish documentation on the registry with a version selector for each provider. The argument you see on the default page may not exist in the provider version your lock file pins.
-- **GKE** publishes release notes that say what changed in which release channel and version; check the page for the channel and version you run.
-- **Rank what you find.** Vendor documentation for your version first, then the project's own release notes and issue tracker, then conference talks and blog posts, then forum answers. A forum answer can point you the right way, but check it against the first two.
-- **Check the date.** Look for a last-updated date or a version banner on the page. An old page for a tool that changes quickly is a reason to check, not a reason to discard it.
+The first search result has a tidy answer, so the field goes into the manifest, and the cluster answers `unknown field`. (A made-up scene, but a familiar one.) The page was right; it was just describing a newer release than the one the cluster runs. Most of the pain in this area is that mismatch, and it is avoidable.
+
+Kubernetes keeps versioned documentation for recent releases. The documentation site has a version selector, and a list of supported documentation versions is linked in Sources. The default page shows the latest release, which may be newer than your cluster. Terraform providers do the same on the registry, with a version selector for each provider, so the argument you see on the default page may not exist in the provider version your lock file pins. GKE publishes release notes that say what changed in which release channel and version, so check the page for the channel and version you run.
+
+When you have several sources, rank them. Vendor documentation for your version comes first, then the project's own release notes and issue tracker, then conference talks and blog posts, then forum answers. A forum answer can point you the right way, but check it against the first two before you act on it. Look for a last-updated date or a version banner as well. An old page for a tool that changes quickly is a reason to check, not a reason to throw it away.
 
 ## Release notes, changelogs and deprecation guides
 
-When you plan an upgrade, read in this order:
-
-1. The **breaking changes**, **deprecated** and **removed** sections first. They tell you what will stop working.
-2. **Known issues** and **upgrade notes**, which are often separate from the feature list.
-3. New features last, since they rarely block an upgrade.
+When you plan an upgrade, read the breaking changes, deprecated and removed sections first, because they tell you what will stop working. Then read the known issues and upgrade notes, which are often separate from the feature list. New features come last: they rarely block an upgrade, and they are the part everyone reads anyway.
 
 For Kubernetes, the Deprecated API Migration Guide lists API versions that are removed in a release and what to use instead. Many changelogs follow Keep a Changelog, which groups entries under headings such as Added, Changed, Deprecated, Removed, Fixed and Security.
 
-Semantic Versioning gives version numbers a meaning: a major number for incompatible changes, a minor number for backward-compatible features and a patch number for backward-compatible fixes. It is a promise made by the maintainers, not a law. Not every project follows it, some follow it loosely, and some use their own scheme, so read the project's own policy. In particular, a minor release can still deprecate things or change a default.
+Semantic Versioning gives version numbers a meaning: a major number for incompatible changes, a minor number for backward-compatible features and a patch number for backward-compatible fixes. It is a promise made by the maintainers, not a law. Not every project follows it, some follow it loosely, and some use their own scheme, so read the project's own policy. In particular, a minor release can still deprecate things or change a default, and that is the sort of change that bites on a Friday.
 
 For how this team tracks end of life and updates, see [[management/end-of-life-tracking-platform-versions]] and [[standards/dependency-update-policy]].
 
@@ -96,15 +92,9 @@ Here `<chart>` is a chart directory, an archive, a `repo/name` or an `oci://` re
 
 ## Read the source when the docs are silent
 
-Sometimes the documentation does not say what a flag does, what a default is or what happens at the edge. Then read the code, carefully:
+Sometimes the documentation does not say what a flag does, what a default is or what happens at the edge. Then you read the code, and you read it with some care. Find the tag that matches your version rather than the default branch, because the default branch is the future. Search for the flag name, field name or error text. The test that covers it is often the best part, since it shows the intended behaviour with an example. Then read the default in code and where the value is validated.
 
-1. Find the **tag that matches your version**, not the default branch. The default branch is the future.
-2. Search for the flag name, field name or error text.
-3. Read the **test** that covers it, which often shows the intended behaviour with an example.
-4. Read the **default in code**, and where the value is validated.
-5. Treat what you learn as true **only for that tag**, and write down the tag.
-
-Source tells you what the code does, not what the maintainers promise to keep doing. If the behaviour matters to you, ask in the project's issue tracker or ask for the documentation to be fixed.
+Whatever you learn is true only for that tag, so write the tag down. Source tells you what the code does, not what the maintainers promise to keep doing. If the behaviour matters to you, ask in the project's issue tracker, or ask for the documentation to be fixed.
 
 ## Exam guides and candidate handbooks
 
@@ -179,12 +169,12 @@ Run these in Lab B. Output is illustrative.
 
 ## Common mistakes
 
-- **Reading the latest docs for an older cluster.** Why it bites: the page describes fields your API server may not have. Fix: pick the documentation version that matches the server version.
-- **Trusting a blog post over the vendor.** Why it bites: it may describe another version or be wrong. Fix: use it for leads and confirm in the vendor documentation or with `explain`.
-- **Reading only the feature list in release notes.** Why it bites: the breaking changes are in other sections. Fix: read breaking, deprecated and removed first.
-- **Assuming SemVer protects you.** Why it bites: not every project follows it, and minor releases can still change defaults. Fix: read the project's version policy and the upgrade notes.
-- **Reading the main branch for source.** Why it bites: the code may have changed since your tag. Fix: check out the tag for your version before you read.
-- **Not writing down what you checked.** Why it bites: the next reader repeats the work or trusts a claim nobody verified. Fix: keep the five-part version-check record.
+- Reading the latest docs for an older cluster. The page describes fields your API server may not have. Pick the documentation version that matches the server version.
+- Trusting a blog post over the vendor. It may describe another version or simply be wrong. Use it for leads, then confirm in the vendor documentation or with `explain`.
+- Reading only the feature list in release notes. The breaking changes live in other sections, so read breaking, deprecated and removed first.
+- Assuming SemVer protects you. Not every project follows it, and minor releases can still change defaults. Read the project's version policy and the upgrade notes.
+- Reading the main branch for source. The code may have changed since your tag, so check out the tag for your version before you read.
+- Not writing down what you checked. The next reader repeats the work or trusts a claim nobody verified. Keep the five-part version-check record.
 
 ## Check your understanding
 

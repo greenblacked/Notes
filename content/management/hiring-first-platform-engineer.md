@@ -7,7 +7,7 @@ tags:
   - hiring
   - leadership
 created: 2026-12-02
-modified: 2026-12-02
+modified: 2026-12-03
 draft: false
 ---
 
@@ -20,7 +20,7 @@ For the generic role definition, loop and rubric, see [[hiring-devops-engineers#
 
 ## Is a first hire the right move
 
-A hire is the slowest and most expensive answer to a platform gap. Compare it with the alternatives before opening the role.
+A hire is the slowest and most expensive answer to a platform gap, so compare it with the alternatives before you open the role.
 
 | Option                                   | Fits when                                                                          | Watch out for                                                                           |
 | ---------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -31,15 +31,9 @@ A hire is the slowest and most expensive answer to a platform gap. Compare it wi
 
 The details of the contractor and MSP option are in [[contractors-and-managed-service-providers]].
 
-Signals that a hire is right:
+Take a made-up product team of eight that has shipped for two years on pipelines and a cluster that one developer set up on a quiet weekend. Lately that developer spends half of every week answering questions about the build, and the same two problems keep coming back with nobody assigned to fix them. That is the pattern that justifies a hire: recurring infrastructure trouble with no owner, developers spending a visible share of their time on pipelines, clusters or cloud accounts instead of product work, operational knowledge sitting with someone who is needed elsewhere, and work that is mostly ongoing ownership rather than a one-off project.
 
-- The same infrastructure problems recur and nobody owns fixing them.
-- Developers spend a visible share of their time on pipelines, clusters or cloud accounts instead of product work.
-- Operational knowledge sits with one developer who is also needed elsewhere.
-- The work is mostly ongoing ownership, not a one-off project.
-- You can describe, in outcomes, what the person would deliver in six months.
-
-If you cannot describe those outcomes, hiring will not fix the problem. Write the outcomes first, then decide who delivers them.
+The last test matters most. If you cannot describe, in outcomes, what the person would deliver in six months, hiring will not fix the problem. Write the outcomes first, then decide who delivers them.
 
 ## Generalist or specialist
 
@@ -55,60 +49,53 @@ For most first hires, choose a generalist with one strong area. With a single en
 
 ## Writing the role with no peers to copy
 
-A role copied from another company's job advert tends to be a tool list. With no peers to calibrate against, describe outcomes instead.
+A role copied from another company's job advert tends to be a tool list. With no peers to calibrate against, describe outcomes instead: a few, checkable ones for the first six months, such as a repeatable deployment path for the main services, a documented and tested recovery procedure, or an agreed set of alerts that the team trusts.
 
-- **Outcomes for the first six months.** Examples: a repeatable deployment path for the main services, a documented and tested recovery procedure, an agreed set of alerts that the team trusts. Keep them few and checkable.
-- **What the person will own.** List the systems and decisions, and what stays with the developers. Use an ownership table (see [[delegation-and-ownership]]) rather than a vague "responsible for infrastructure".
-- **On-call expectations.** State plainly what is expected, what is shared with developers and what is covered by vendors. Do not hide it in the final paragraph. See the section on avoiding a new bus factor below.
-- **How the role fits.** Which team they sit in, who they report to and who they work with daily. Link the role to a [[team-charter]] and, where relevant, to the intended [[platform-team-operating-model]], so candidates see where the work is going.
-- **Tools as examples, not requirements.** Name the stack you use, and say candidates with a comparable background are welcome.
+Then say what the person will own and what stays with the developers. An ownership table (see [[delegation-and-ownership]]) does this far better than a vague "responsible for infrastructure". Be plain about on-call too: what is expected, what is shared with developers and what vendors cover. Do not bury it in the final paragraph, and read the section on avoiding a new bus factor below before you write it.
+
+Candidates also want to know where the role sits, who it reports to and who they will work with daily. Link the role to a [[team-charter]] and, where relevant, to the intended [[platform-team-operating-model]], so they can see where the work is going. Name the stack you use as an example rather than a requirement, and say that candidates with a comparable background are welcome.
 
 ## An interview loop with no in-house expert
 
-The risk is not that you cannot judge people. It is that you judge confidence instead of competence. Add outside calibration and keep the process consistent.
+The risk is not that you cannot judge people. It is that you judge confidence instead of competence. So add outside calibration and keep the process consistent.
 
-- **Use an outside assessor.** A trusted senior engineer from another team or company can join as a paid or agreed interviewer, under an NDA where you share internal details. Alternatively, use an external technical reviewer who reads the exercise write-ups and scores them against the rubric. Agree the time and payment (or the favour) before the first interview.
-- **Same exercise, same rubric, every candidate.** Use the [[hiring-devops-engineers#Scoring rubric]] and score each answer before the debrief. Do not change the questions between candidates.
-- **Ask for reasoning, not recall.** Ask what they would check first, what they would not touch and how they would know it worked. Candidates who have run production systems talk about failure, rollback and trade-offs.
-- **References that focus on operating production.** Ask referees what systems the person ran, how they behaved during incidents, how they documented work and how they handled being the only person who knew something. What you may ask referees and candidates, and how you share candidate data with an outside assessor, is governed by local employment and data-protection rules; check with HR or counsel.
-- **Never use a candidate's exercise output in production.** Treat exercises as assessment only. Using someone's unpaid work in your systems is unfair, risky and a legal question you should not have to answer.
-- **The hiring manager still owns the decision.** The outside assessor advises. They do not decide, and they do not carry the consequences of the hire.
+The most useful single step is an outside assessor. A trusted senior engineer from another team or company can join as a paid or agreed interviewer, under an NDA where you share internal details. Alternatively, an external technical reviewer can read the exercise write-ups and score them against the rubric. Agree the time and payment (or the favour) before the first interview. The assessor advises; the hiring manager still owns the decision, because the assessor does not carry the consequences of the hire.
+
+Use the same exercise and the same rubric for every candidate. Take the [[hiring-devops-engineers#Scoring rubric]], score each answer before the debrief, and do not change the questions between candidates. In the room, ask for reasoning rather than recall: what would they check first, what would they not touch, how would they know it worked. People who have run production systems talk about failure, rollback and trade-offs without being prompted.
+
+References work best when they focus on operating production: what systems the person ran, how they behaved during incidents, how they documented work and how they handled being the only person who knew something. What you may ask referees and candidates, and how you share candidate data with an outside assessor, is governed by local employment and data-protection rules; check with HR or counsel.
+
+Never use a candidate's exercise output in production. Treat exercises as assessment only. Using someone's unpaid work in your systems is unfair, risky and a legal question you should not have to answer.
 
 ## Bridging with contractors while you hire
 
-Hiring takes time, and the gap does not wait. A contractor can keep the lights on and reduce risk, if the engagement is shaped to leave something behind.
+Hiring takes time, and the gap does not wait. A contractor can keep the lights on and reduce risk, if the engagement is shaped to leave something behind. Scope the work to specific outcomes and boundaries, not "look after the platform"; the detail is in [[contractors-and-managed-service-providers]].
 
-- **Scope the work.** Specific outcomes and boundaries, not "look after the platform". The detail is in [[contractors-and-managed-service-providers]].
-- **Give access that expires.** Time-limited accounts with the least privilege that does the job, reviewed at the end of the contract. Record who has what.
-- **Write documentation and knowledge transfer into the contract.** Runbooks, diagrams of what was changed and why, and a handover session as deliverables, with payment tied to acceptance.
-- **Overlap with the hire.** If the timing allows, have the contractor and the new engineer work together for a short period so the knowledge moves in person.
-- **Aim for documented systems, not tribal knowledge.** When the contractor leaves, the new hire should inherit systems that are written down, not a set of things only one person understood.
+Give access that expires: time-limited accounts with the least privilege that does the job, reviewed at the end of the contract, with a record of who has what. Write documentation and knowledge transfer into the contract as deliverables, meaning runbooks, diagrams of what was changed and why, and a handover session, with payment tied to acceptance. If the timing allows, have the contractor and the new engineer overlap for a short period so the knowledge moves in person.
+
+The aim is that when the contractor leaves, the new hire inherits systems that are written down, not a set of things only one person understood.
 
 ## The first 90 days with no peers
 
 The usual onboarding ([[onboarding-engineers]]) assumes colleagues to learn from. Replace them deliberately.
 
-- **Access and onboarding.** Agree the order of access, the systems to read first and the first small change they will ship, so they start with a safe win.
-- **Who reviews their changes.** A senior developer for the code, the contractor during the overlap, or an external reviewer for infrastructure changes. There should be no unreviewed production changes, even when they are the only expert. If review is slow, fix the review path rather than waiving it.
-- **Break-glass access with audit.** Emergency access for incidents is fine, but it should be logged and looked at afterwards, for their protection as much as yours.
-- **A community of practice outside the team.** Meetups, a peer group, an engineer in another company they can ask. Isolation is a real risk in a one-person role.
-- **A regular check-in with the manager on load.** Weekly at first. Ask what is waiting, what they are worried about and what they have not had time to document. See [[first-90-days-as-em]] for the manager's own start in a team.
+Start with access: agree the order, the systems to read first and the first small change they will ship, so they begin with a safe win. Then settle who reviews their changes: a senior developer for the code, the contractor during the overlap, or an external reviewer for infrastructure changes. There should be no unreviewed production changes, even when they are the only expert. If review is slow, fix the review path rather than waiving it. Emergency access for incidents is fine, but it should be logged and looked at afterwards, for their protection as much as yours.
+
+Isolation is a real risk in a one-person role, so help them find a community of practice outside the team: meetups, a peer group, an engineer in another company they can ask. And hold a regular check-in with the manager on load, weekly at first. Ask what is waiting, what they are worried about and what they have not had time to document. See [[first-90-days-as-em]] for the manager's own start in a team.
 
 ## Avoiding a new bus factor
 
 A first hire creates a bus factor of one the day they sign. Plan for that from the first week. The concept and the remedies are in [[bus-factor-and-knowledge-transfer]].
 
-- **Runbooks for each system**, written as they learn it, not at the end.
-- **A second person with access and enough knowledge** to follow a runbook. This can be a developer, not a platform engineer, provided they have practised.
-- **An ownership table** showing who owns each system, who backs them up and where the runbook is ([[delegation-and-ownership]]).
-- **No one-person 24/7 on-call.** One person cannot be on call all the time. They need sleep, leave and a life, and an exhausted sole engineer is both a retention risk and an operational one. Alternatives:
-  - business-hours support for the platform, with an agreed response for out-of-hours incidents;
-  - vendor or managed-service support for the parts you buy;
-  - a shared rota with developers, where the platform engineer supports the rota rather than being the rota.
+Three habits do most of the work. Runbooks for each system, written as they learn it rather than at the end. A second person with access and enough knowledge to follow a runbook; this can be a developer, not a platform engineer, provided they have practised. And an ownership table showing who owns each system, who backs them up and where the runbook is ([[delegation-and-ownership]]).
 
-  See [[on-call-health]] for sustainable on-call practice.
+Then there is on-call, where the usual failure is quietly making the first hire the 24/7 pager. One person cannot be on call all the time. They need sleep, leave and a life, and an exhausted sole engineer is both a retention risk and an operational one. The alternatives are:
 
-- **Leave must be possible.** If the first engineer cannot take two weeks off, the design has failed.
+- business-hours support for the platform, with an agreed response for out-of-hours incidents;
+- vendor or managed-service support for the parts you buy;
+- a shared rota with developers, where the platform engineer supports the rota rather than being the rota.
+
+See [[on-call-health]] for sustainable on-call practice. A simple test of the whole design: if the first engineer cannot take two weeks off, it has failed.
 
 ## When to hire the second engineer
 
@@ -124,12 +111,12 @@ When two or three of these hold for a few months, make the case for the second h
 
 ## Common mistakes
 
-- **Hiring a tool list.** A person who matches your current stack but cannot reason about problems will struggle as the stack changes. Hire for judgement and learning, with relevant experience.
-- **A solo loop with nobody who can assess the answers.** Without outside calibration, charm wins. Add an external assessor and use the same rubric for everyone.
-- **Making the first hire the 24/7 pager.** One person cannot carry that. Share the rota, buy support or limit the hours.
-- **No review for their changes.** Being the only expert is not a reason to skip review. Arrange a reviewer from day one.
-- **The contractor leaves with the knowledge.** If documentation and handover are not in the contract, they will not happen.
-- **Expecting a team's output from one person.** One engineer cannot build, run, secure and support a platform alone. Set a smaller scope and be honest about what waits.
+- Hiring a tool list. A person who matches your current stack but cannot reason about problems will struggle as the stack changes. Hire for judgement and learning, with relevant experience.
+- Running the loop alone with nobody who can assess the answers. Without outside calibration, charm wins. Add an external assessor and use the same rubric for everyone.
+- Making the first hire the 24/7 pager. One person cannot carry that. Share the rota, buy support or limit the hours.
+- Skipping review of their changes. Being the only expert is not a reason to skip review. Arrange a reviewer from day one.
+- Letting the contractor leave with the knowledge. If documentation and handover are not in the contract, they will not happen.
+- Expecting a team's output from one person. One engineer cannot build, run, secure and support a platform alone. Set a smaller scope and be honest about what waits.
 
 ## Sources
 

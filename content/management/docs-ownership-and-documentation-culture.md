@@ -8,7 +8,7 @@ tags:
   - team-process
   - reliability
 created: 2026-12-02
-modified: 2026-12-02
+modified: 2026-12-03
 draft: false
 ---
 
@@ -19,12 +19,9 @@ Platform documentation rarely fails because nobody can write. It fails because n
 
 ## Why platform docs rot
 
-Documentation decays for a small number of repeatable reasons.
+The page that would have saved an hour on Thursday night was open in a tab again. (A made-up team, but you may recognise it.) It named a command that was retired two quarters ago, and everyone knew it was "probably a bit old". Nobody fixed it, because nobody could say whose job it was.
 
-- **No owner.** A page belongs to "the team", so nobody feels able to correct it or delete it.
-- **Written once, at launch.** The document is a launch deliverable, not part of running the service, so it is never touched again.
-- **Kept far from the code.** A wiki page does not appear in the merge request that changes the behaviour, so nobody thinks to update it.
-- **Nobody runs it.** A runbook that has never been followed step by step contains commands that no longer exist.
+That is the usual shape of decay, and it has a handful of repeatable causes. A page that belongs to "the team" belongs to nobody, so nobody feels able to correct it or delete it. Documents written as a launch deliverable are never touched again, because they were never part of running the service. A wiki page does not turn up in the merge request that changes the behaviour, so nobody thinks to update it. And a runbook that has never been followed step by step almost always contains a command that no longer exists.
 
 Knowledge that lives only in documents nobody trusts is the same risk as knowledge that lives only in one head. The coverage view in [[bus-factor-and-knowledge-transfer]] is the companion to this note.
 
@@ -56,17 +53,17 @@ last_reviewed: 2026-11-18
 ---
 ```
 
-- **CODEOWNERS makes the owner the reviewer.** A rule such as `/docs/runbooks/payments-* @example-org/team-payments-platform` makes the owning team a requested reviewer for those files. Approval is enforced only when code owner approval is required on the protected branch (GitHub branch protection or rulesets; GitLab protected branches, paid tiers). Check your platform's current docs.
-- **Owners are teams, not only people.** A named person is a single point of failure; a team alias survives leave and reorganisation.
-- **When an owner leaves, docs move with the service.** Reassign ownership as part of the handover in [[offboarding-platform-engineers]], and check that no document points to a person who has gone.
+CODEOWNERS is the cheapest way to make the owner the reviewer. A rule such as `/docs/runbooks/payments-* @example-org/team-payments-platform` makes the owning team a requested reviewer for those files. Approval is enforced only when code owner approval is required on the protected branch (GitHub branch protection or rulesets; GitLab protected branches, paid tiers), so check your platform's current docs before you rely on it.
+
+I would make owners teams rather than only people. A named person is a single point of failure, while a team alias survives leave and reorganisation. When someone does leave, the documents move with the service: reassign ownership as part of the handover in [[offboarding-platform-engineers]], and check that no document still points to a person who has gone.
 
 ## A review cadence
 
 Review effort should follow risk. Use the tiers in [[standards/service-tiering-standard]]: the runbooks of the most critical services are reviewed most often, and those of low-tier services less often. Three triggers work together.
 
-1. **On every change to the system.** If a merge request changes behaviour, the document changes in the same merge request (see the next section).
-2. **On a schedule.** A periodic sweep catches the documents nobody had a reason to touch. Set the interval per tier, for example shorter for tier 1 than for tier 3.
-3. **After an incident.** If a runbook was wrong or missing, fix it as a postmortem action.
+1. On every change to the system. If a merge request changes behaviour, the document changes in the same merge request (see the next section).
+2. On a schedule. A periodic sweep catches the documents nobody had a reason to touch. Set the interval per tier, for example shorter for tier 1 than for tier 3.
+3. After an incident. If a runbook was wrong or missing, fix it as a postmortem action.
 
 A small script makes the sweep concrete by listing files whose `last_reviewed` date is older than a limit or absent. It was not run.
 
@@ -118,46 +115,37 @@ A change is not done until the words match the behaviour. Make that visible in t
 
 GitLab can apply a template named `Default.md` as the project default; check the current GitLab docs for naming and version support.
 
-- **Reviewers check it.** The review checklist in [[standards/code-review]] should include "did the runbook and README change with the behaviour?" A reviewer who approves a behaviour change with no document change should ask why.
-- **Every new alert ships with a runbook.** This is already a rule in [[standards/alert-and-runbook-standard]]; the template makes it hard to forget.
-- **Production readiness.** A new service does not go live without owned documents; see [[standards/production-readiness-review]].
+A template only helps if reviewers read it. The review checklist in [[standards/code-review]] should include "did the runbook and README change with the behaviour?", and a reviewer who approves a behaviour change with no document change should ask why. Every new alert ships with a runbook, which is already a rule in [[standards/alert-and-runbook-standard]]; the template just makes it hard to forget. The same goes for new services: none goes live without owned documents, as set out in [[standards/production-readiness-review]].
 
 ## Rewarding documentation without it becoming glue work
 
-Documentation is valuable and easy to ignore, which makes it a form of unrewarded glue work (see Tanya Reilly, _Being Glue_) that falls to the same few people, often those least able to afford it.
+Documentation is valuable and easy to ignore, which makes it a form of unrewarded glue work (see Tanya Reilly, _Being Glue_). It falls to the same few people, often those least able to afford it, and they are rarely the ones who get promoted for it.
 
-- **Count it as evidence.** Reviews and promotions should treat a maintained runbook, a clear explanation or a retired wrong page as real impact. Name this in [[career-ladder-devops]] and use it in conversations under [[performance-feedback]].
-- **Rotate the sweep.** The scheduled review should move between people each cycle, so it does not become one person's permanent chore.
-- **Name authors.** When a document helped in an incident or a migration, credit its author in the demo or review meeting; see [[team-rituals-and-meeting-cadence]].
-- **Give it time.** Planned capacity for documentation is a sign that the team means it.
+The fix is mostly about what you notice and say out loud. Count it as evidence: reviews and promotions should treat a maintained runbook, a clear explanation or a retired wrong page as real impact, and you should name this in [[career-ladder-devops]] and use it in conversations under [[performance-feedback]]. Rotate the scheduled sweep between people each cycle, so it does not become one person's permanent chore. When a document helped in an incident or a migration, credit its author in the demo or review meeting; see [[team-rituals-and-meeting-cadence]]. And give it planned capacity, because time set aside is the clearest sign that the team means it.
 
 ## Measuring documentation health
 
-Measure whether documents are trusted and current, not whether they exist.
+Measure whether documents are trusted and current, not whether they exist. Four signals are worth watching:
 
-- **Services with an owned runbook.** Take the share from the coverage matrix in [[bus-factor-and-knowledge-transfer]].
-- **Overdue reviews.** The count from the sweep script, by tier.
-- **Postmortem actions that cite missing or wrong docs.** Track these in the programme described in [[incident-review-programme]]; a falling trend suggests documents are being used and fixed.
-- **Runbooks exercised in game days.** A runbook that a person has followed recently is worth more than one that has only been reviewed.
+- The share of services with an owned runbook, taken from the coverage matrix in [[bus-factor-and-knowledge-transfer]].
+- Overdue reviews, the count from the sweep script, by tier.
+- Postmortem actions that cite missing or wrong docs. Track these in the programme described in [[incident-review-programme]]; a falling trend suggests documents are being used and fixed.
+- Runbooks exercised in game days. A runbook that a person has followed recently is worth more than one that has only been reviewed.
 
 Avoid page views as a goal: a page with many views may be confusing, and a page with few may be a runbook that is rarely needed. Do not set target numbers; use the trends to decide where to spend time.
 
 ## Deleting and archiving
 
-Wrong documentation is worse than none, because readers follow it with confidence.
-
-- **Archive with a pointer.** Move retired pages to an archive and leave a short note naming the replacement or the reason it ended.
-- **Delete duplicates.** Two documents describing the same procedure will drift apart. Keep the one the owner maintains and redirect the other.
-- **Remove what the sweep cannot save.** If nobody will own a page, that is the answer.
+Wrong documentation is worse than none, because readers follow it with confidence. Retired pages should move to an archive with a short note naming the replacement or the reason it ended, so nobody hunts for them. Two documents describing the same procedure will drift apart, so keep the one the owner maintains and redirect the other. And if nobody will own a page and the sweep cannot save it, that is the answer: remove it.
 
 ## Common mistakes
 
-- **A wiki nobody owns.** A shared space with no owners fills with pages nobody can judge. Give every page an owner or retire it.
-- **Review dates nobody enforces.** A `last_reviewed` field that no pipeline or person checks is decoration. Run the sweep and act on the result.
-- **Docs only at launch.** Treating documentation as a launch task guarantees decay. Make it part of done for every change.
-- **The same person always writing.** It creates a bottleneck and a bus-factor risk, and it burns out the person who cares most. Rotate and reward.
-- **Measuring page count.** More pages are not better; stale pages are a liability. Measure ownership and freshness instead.
-- **Runbooks never run.** An unexercised runbook is a guess. Use game days and real incidents to prove them.
+- A wiki nobody owns fills with pages nobody can judge. Give every page an owner or retire it.
+- A `last_reviewed` field that no pipeline or person checks is decoration. Run the sweep and act on the result.
+- Treating documentation as a launch task guarantees decay. Make it part of done for every change.
+- When the same person always writes the docs, you get a bottleneck and a bus-factor risk, and you burn out the person who cares most. Rotate and reward.
+- More pages are not better; stale pages are a liability. Measure ownership and freshness instead of page count.
+- An unexercised runbook is a guess. Use game days and real incidents to prove them.
 
 ## Sources
 

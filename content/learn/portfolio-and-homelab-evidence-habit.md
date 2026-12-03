@@ -7,13 +7,13 @@ tags:
   - career
   - security
 created: 2026-12-02
-modified: 2026-12-02
+modified: 2026-12-03
 draft: false
 ---
 
 > [!info] Level: junior | Time: about 2.5 h, then a habit | You need: [[learn/lab-setup|Start 01: Set up your lab (and the homelab ladder)]] and at least one homelab project done; [[learn/security-basics-for-devops|Security 01: Security basics every DevOps engineer must know]] | Lab: Lab A (a Linux shell) and, for one exercise, Lab B (context `kind-lab`)
 
-"I have run Kubernetes at home" is a claim. A repository with a README, the commands you ran, the output you got, the decisions you made and the thing that broke is evidence. A reviewer can read it, check it, and ask you about it. This lesson shows how to turn the homelab projects P1 to P6 from the lab setup lesson into a small portfolio, and how to do it without ever publishing a secret or a private address.
+"I have run Kubernetes at home" is a claim. A repository with a README, the commands you ran, the output you got, the decisions you made and the thing that broke is evidence: a reviewer can read it, check it and ask you about it. This lesson shows how to turn the homelab projects P1 to P6 from the lab setup lesson into a small portfolio, without ever publishing a secret or a private address.
 
 The habit matters more than the layout. Keeping notes while you work takes a few minutes a session. Reconstructing them months later, before an interview, takes days and is never accurate.
 
@@ -28,17 +28,15 @@ The habit matters more than the layout. Keeping notes while you work takes a few
 
 ## Why evidence beats claims
 
-A claim on a CV ("experienced with Terraform") costs nothing to write and nothing to fake, so a careful reader discounts it. Evidence can be checked: a command, its output, a diagram and a note on why you chose one option over another. It also gives the interviewer something concrete to ask about, which is what the interview is for. See the Interviews section of [[learn/becoming-a-middle-devops-engineer#Interviews|Career 01: Interviews]] for what is scored.
+A line on a CV such as "experienced with Terraform" costs nothing to write and nothing to fake, so a careful reader discounts it. Evidence can be checked: a command, its output, a diagram and a note on why you chose one option over another. It also gives the interviewer something concrete to ask about, which is what the interview is for. See the Interviews section of [[learn/becoming-a-middle-devops-engineer#Interviews|Career 01: Interviews]] for what is scored.
 
-Evidence does not need to be impressive. A small project that is explained honestly, including the parts that failed, reads better than a large one with no explanation.
+Evidence does not need to be impressive. A small project explained honestly, failures included, reads better than a large one with no explanation.
 
 ## The habit: record as you go
 
-Do not plan to write it up afterwards. Keep a notes file open while you work, and after each working session do three things:
+Do not plan to write it up afterwards. Keep a notes file open while you work, and at the end of each session do three things. Paste the commands that mattered and the output that proved they worked. Write down any decision you made and the alternative you rejected. And write down anything that broke, what the symptom was and what fixed it.
 
-1. Paste the commands that mattered and the output that proved they worked.
-2. Write down any decision you made and the alternative you rejected.
-3. Write down anything that broke, what the symptom was and what fixed it.
+Someone has an interview on Thursday and a homelab built over the spring (an invented example). The cluster works, but they cannot remember why the ingress is set up the way it is, or what the failing Pod was that week. They spend two evenings re-running things to rebuild a story that ten minutes after each session would have saved.
 
 This is the same retrieval and practice habit as in [[learn/study-system-retrieval-and-deliberate-practice|Career 02: A study system]]: writing what you did from memory, soon after, is also how you remember it. A project you cannot explain a month later was not learned, only run.
 
@@ -103,7 +101,7 @@ What you would do differently with more time or in production.
 Exact commands to remove everything the project created.
 ```
 
-"What I would change" is the most useful section for a reviewer. It shows that you know where the project falls short of production, which is more convincing than pretending it does not.
+"What I would change" is the most useful section for a reviewer. It shows you know where the project falls short of production, which is more convincing than pretending it does not.
 
 ### A decision log entry
 
@@ -121,13 +119,7 @@ How to reverse: delete the cluster and follow the k3s steps.
 
 ## What never goes public
 
-A public repository is read by anyone, forever, including by automated scanners that can look for secrets within minutes of a push. Before anything is published, make sure it contains none of these:
-
-- **Secrets**: passwords, API keys, tokens, private keys and anything from a `.env` file.
-- **Kubeconfig files** and their contents, such as the `client-key-data` field, which holds a private key.
-- **Cloud credentials** and Terraform state, which can contain secrets in plain text.
-- **Private IP addresses and hostnames** of your home network, or of anywhere else, which map your network for an attacker.
-- **Employer data and customer names**: anything from a job, even in a screenshot. If you are unsure, it stays out. See [[standards/data-classification-and-handling-standard|the data classification and handling standard]] for how data is graded.
+A public repository is read by anyone, forever, including automated scanners that can find secrets within minutes of a push. Before anything is published, check it holds none of the following. Secrets come first: passwords, API keys, tokens, private keys and anything from a `.env` file. Next are kubeconfig files and their contents, such as the `client-key-data` field, which holds a private key, along with cloud credentials and Terraform state, which can contain secrets in plain text. Private IP addresses and hostnames, of your home network or anywhere else, map your network for an attacker. Employer data and customer names stay out entirely, even in a screenshot; if you are unsure, it stays out. See [[standards/data-classification-and-handling-standard|the data classification and handling standard]] for how data is graded.
 
 If a real secret ever reaches a commit, deleting it in the next commit is not enough, because the history still has it. Treat it as leaked: revoke or rotate it first, then remove it from history. For secret scanning before commit and in CI, see [[patterns/secret-scanning-pre-commit-and-ci|Secret scanning in pre-commit and CI]], and for the basics see [[learn/security-basics-for-devops|Security 01]].
 
@@ -139,13 +131,7 @@ The `172.16.0.0/12` range is the one people get wrong: only the second number fr
 
 ## Showing it: a five-minute walkthrough
 
-A hiring manager will not read every README. Prepare to walk them through one project in five minutes, and practise it out loud:
-
-1. **Minute 1**: the problem, and why you chose it.
-2. **Minute 2**: the design, with the diagram.
-3. **Minute 3**: a live or recorded run of the evidence, not a slide.
-4. **Minute 4**: one thing that broke, and how you found the cause.
-5. **Minute 5**: what you would change for production.
+A hiring manager will not read every README, so prepare to walk them through one project in five minutes and practise it out loud. Spend the first minute on the problem and why you chose it, and the second on the design, with the diagram. In the third, show a live or recorded run of the evidence, not a slide. Use the fourth for one thing that broke and how you found the cause, and the fifth for what you would change for production.
 
 Stop at five minutes and invite questions; the questions are the interview. For structure and delivery, see [[learn/giving-a-tech-talk-or-demo|Career 05: Giving a tech talk or demo]].
 
@@ -353,14 +339,11 @@ If you see something else, on a hit in the repository: look at the line. If it i
 
 ## Common mistakes
 
-- **Writing it up afterwards.** Why it bites: the output and the reasons are forgotten, so the README is vague. Fix: record commands, output and decisions in each session.
-- **Only the happy path.** Why it bites: it reads as copied from a tutorial. Fix: always fill in what broke and how you fixed it.
-- **Publishing a kubeconfig, a `.env` file or Terraform state.** Why it bites: they contain credentials, and scanners can find them within minutes. Fix: a `.gitignore` from the first commit, and a check before every push.
-- **Leaving private addresses and hostnames in output.** Why it bites: it maps your network. Fix: redact in a copy and use documentation addresses and `example.com`.
-- **Deleting a leaked secret in a later commit.** Why it bites: it stays in the history. Fix: rotate it first, then remove it from the history.
-- **A regex that matches too much or too little.** Why it bites: it either breaks real public addresses or leaves private ones. Fix: test it on a sample with addresses just inside and just outside each range.
-- **Including employer or customer material.** Why it bites: it can breach your contract or confidentiality duties, and it breaks their trust. Fix: leave it out entirely.
-- **No cleanup section.** Why it bites: readers who run it are left with resources, and it suggests you do not think about cost. Fix: always give the exact cleanup commands.
+Writing it up afterwards is the usual one: the output and the reasons are forgotten and the README comes out vague. Record commands, output and decisions in each session. Showing only the happy path has a similar cost, because it reads as copied from a tutorial. Always fill in what broke and how you fixed it.
+
+Publishing a kubeconfig, a `.env` file or Terraform state bites hardest, because they contain credentials and scanners can find them within minutes; add a `.gitignore` from the first commit and check before every push. Leaving private addresses and hostnames in output maps your network, so redact in a copy and use documentation addresses and `example.com`. Deleting a leaked secret in a later commit leaves it in the history. Rotate it first, then remove it from the history.
+
+A regex that matches too much or too little either breaks real public addresses or leaves private ones behind, so test it on a sample with addresses just inside and just outside each range. Including employer or customer material can breach your contract or confidentiality duties and breaks their trust; leave it out entirely. Finally, a project with no cleanup section leaves readers who run it with resources still running, and it suggests you do not think about cost, so always give the exact cleanup commands.
 
 ## Check your understanding
 
@@ -384,7 +367,7 @@ If you see something else, on a hit in the repository: look at the line. If it i
 
 ## Next steps
 
-This is an optional Going deeper lesson of Stage 11. It is the last optional lesson of the path. Previous optional lesson: [[learn/learning-from-public-incident-reports|Career 11: Learning from public incident reports]].
+This is an optional Going deeper lesson of Stage 11. Previous optional lesson: [[learn/learning-from-public-incident-reports|Career 11: Learning from public incident reports]]. Next optional lesson: [[learn/certification-study-plans-with-lab-drills|Career 13: Certification study plans with lab drills]].
 
 Senior reading: [[management/hiring-devops-engineers]] for what interviewers look for, [[management/career-ladder-devops]] for how the expectations grow, and [[standards/data-classification-and-handling-standard]] for how data is graded. Back to [[learn/index|the learning path]].
 

@@ -8,7 +8,7 @@ tags:
   - on-call
   - team-process
 created: 2026-12-02
-modified: 2026-12-02
+modified: 2026-12-03
 draft: false
 ---
 
@@ -29,15 +29,13 @@ A long absence is one of the few staffing events a manager can often see coming,
 
 The principles are the same: the work is covered, the person is treated with respect, and the team does not quietly absorb the gap.
 
-- **The manager does not ask for medical detail.** Say "I hope you are looking after yourself" and ask only what you need to plan work: who covers what, and whether anything urgent is open. Anything about diagnosis, fitness to work or adjustments goes through HR and, where relevant, occupational health.
-- **Do not speculate to the team.** Share the work impact (who covers what, until when it is known), not the reason.
-- **Return dates move.** For a planned absence, confirm the plan with the person at agreed points. For an unplanned one, never press for a date.
+The manager does not ask for medical detail. Say "I hope you are looking after yourself" and ask only what you need to plan work: who covers what, and whether anything urgent is open. Anything about diagnosis, fitness to work or adjustments goes through HR and, where relevant, occupational health. Do not speculate to the team either; share the work impact (who covers what, until when it is known), not the reason. And remember that return dates move. For a planned absence, confirm the plan with the person at agreed points. For an unplanned one, never press for a date.
 
 ## Plan cover before planned leave
 
-Start as soon as the person is happy to share dates. The goal is that every duty has a named cover, not that the team "will manage".
+Start as soon as the person is happy to share dates. The goal is that every duty has a named cover, not that the team "will manage". Say an engineer owns the container registry, the build pipeline and a half-finished migration announces parental leave in four months (invented, but common). If you start the handover in the last week, the cover learns the registry by being paged for it. If you start now, you have time for the cover to follow each runbook once while the owner is still in the room.
 
-Build an **ownership list** with the person leaving:
+Build an ownership list with the person leaving:
 
 - Services and components they own, including repositories, pipelines and dashboards
 - Runbooks they wrote or maintain
@@ -96,79 +94,67 @@ Store it where the team keeps other working documents, not in a private message.
 
 ## On-call
 
-- **Remove the person from every rota for the whole absence.** That includes secondary and escalation slots and any "just in case" listing. Remove them in the paging tool, not only in the team calendar.
-- **Re-cut the rota without overloading others.** Spread the gap across the rotation rather than loading the two people who happen to be nearest. If the rotation becomes too small to be safe, say so and ask for help from adjacent teams or reduce the scope of what is covered; see [[on-call-health]].
-- **Compensation stays per policy.** People covering extra shifts are paid or given time off as your policy says, and people on leave keep what their policy and contract give them. Do not invent rules; see [[on-call-compensation-and-recovery]].
-- **Write down the rota change** and when the person rejoins it, so nobody is surprised by a first page on their first day back.
+Remove the person from every rota for the whole absence. That includes secondary and escalation slots and any "just in case" listing, and it means removing them in the paging tool, not only in the team calendar. Then re-cut the rota without overloading others: spread the gap across the rotation rather than loading the two people who happen to be nearest. If the rotation becomes too small to be safe, say so and ask for help from adjacent teams or reduce the scope of what is covered; see [[on-call-health]].
+
+Compensation stays per policy. People covering extra shifts are paid or given time off as your policy says, and people on leave keep what their policy and contract give them. Do not invent rules; see [[on-call-compensation-and-recovery]]. Write down the rota change and when the person rejoins it, so nobody is surprised by a first page on their first day back.
 
 ## Access during leave
 
-- **Follow company policy.** Some organisations suspend access, some leave it untouched. Ask HR and security which applies; do not decide by yourself.
-- **Never remove access as a punishment** or as a sign that someone is not trusted. Frame any change as routine.
-- **Move break-glass ownership to cover.** Emergency accounts, recovery codes, secret-rotation duties and approval rights that depend on the person move to the named cover for the period.
-- **Make an access inventory.** The idea from [[offboarding-platform-engineers]] is useful here (a list of what the person can reach and what depends on them), but this is not offboarding. The point is to check nothing is orphaned, and to confirm on return that everything still works.
+Follow company policy. Some organisations suspend access, some leave it untouched; ask HR and security which applies rather than deciding by yourself. Never remove access as a punishment or as a sign that someone is not trusted, and frame any change as routine.
+
+Move break-glass ownership to the cover. Emergency accounts, recovery codes, secret-rotation duties and approval rights that depend on the person move to the named cover for the period. An access inventory helps here. The idea from [[offboarding-platform-engineers]] is useful (a list of what the person can reach and what depends on them), but this is not offboarding. The point is to check nothing is orphaned, and to confirm on return that everything still works.
 
 ## Unplanned absence: the first 48 hours
 
 When someone is suddenly away, work through the essentials in order and keep it lightweight.
 
-1. **Make contact kindly.** Ask only whether they are all right and whether anything is urgent for work. Do not ask for details or a return date.
-2. **Cover what is on today.** List on-call, open incidents, meetings and anything due this week. Name a cover for each.
-3. **Fix the rota** and the paging tool straight away.
-4. **Check for dependencies on access or secrets** that only they hold, and involve security if something critical is stuck.
-5. **Tell stakeholders the work impact.** For example: "Alex is away, Sam covers the registry and Priya covers the build pipeline; the migration pauses." No reason, no speculation.
-6. **Plan the next step.** Once the first days pass, use the ownership list and handover template to settle a proper arrangement.
+1. Make contact kindly. Ask only whether they are all right and whether anything is urgent for work. Do not ask for details or a return date.
+2. Cover what is on today. List on-call, open incidents, meetings and anything due this week, and name a cover for each.
+3. Fix the rota and the paging tool straight away.
+4. Check for dependencies on access or secrets that only they hold, and involve security if something critical is stuck.
+5. Tell stakeholders the work impact. For example: "Alex is away, Sam covers the registry and Priya covers the build pipeline; the migration pauses." No reason, no speculation.
+6. Plan the next step. Once the first days pass, use the ownership list and handover template to settle a proper arrangement.
 
 ## Keeping in touch, with consent
 
-- **Agree before leave how, how often, or whether at all.** Some people want a short note at an agreed point, some want nothing. "Nothing" is a legitimate answer. Write it down and respect it.
-- **No work requests.** Do not ask questions about the system, "just one quick thing" or a password. If the handover was good, you do not need to.
-- **Share news, not tasks.** If the person wants to hear about reorganisations or changes that will affect them, a short summary is kind; a link to a backlog is not.
-- **Check the rules.** Whether contact is allowed, and what must be offered, differs by country and policy. Ask HR.
+Agree before leave how often you will be in contact, or whether at all. Some people want a short note at an agreed point, some want nothing, and "nothing" is a legitimate answer. Write it down and respect it. Whether contact is allowed, and what must be offered, differs by country and policy, so ask HR.
+
+Do not make work requests. No questions about the system, no "just one quick thing", no password. If the handover was good, you do not need to. If the person wants to hear about reorganisations or changes that will affect them, a short summary of news is kind; a link to a backlog is not.
 
 ## Return-to-work plan
 
 Agree the plan with the person and HR before the first day, and adjust it as you go. It is a phased re-onboarding, similar in spirit to [[onboarding-engineers]], with the difference that the person already knows the team and the platform.
 
-- **Before day one.** Confirm start date and hours as agreed with HR, restore anything that was suspended, and tell the team they are back.
-- **What changed.** Prepare a short briefing: new services, retired ones, changed processes, new people, team changes, open decisions, and anything that moved while they were away. Point to the changelog or review notes rather than relaying everything yourself.
-- **Access check.** Confirm accounts, tokens, VPN, repository permissions, pager and any tools work. Fix anything broken before it becomes a bad first morning.
-- **First 1:1 within the first days.** Ask how they want to ease back in, what worries them, and what they would like to pick up first. See [[one-on-ones]]. Do not ask for health detail.
-- **Reintroduce ownership gradually.** Return services in an order the person and cover agree, with the cover available for questions.
-- **Shadow on-call before a primary shift.** Join the rota first as a shadow or secondary, so the first page is not also the first time they see the current alerts and runbooks.
-- **A light first sprint.** Plan less than a full load, choose work with low risk and clear scope, and avoid starting them with a pending incident or a deadline.
-- **Check in again later.** Hold a review of how the return is going at points agreed with the person, and adjust workload, rota and ownership.
+Before day one, confirm the start date and hours as agreed with HR, restore anything that was suspended, and tell the team they are back. Prepare a short briefing on what changed: new services, retired ones, changed processes, new people, team changes, open decisions, and anything that moved while they were away. Point to the changelog or review notes rather than relaying everything yourself. Check that accounts, tokens, VPN, repository permissions, pager and any tools work, and fix anything broken before it becomes a bad first morning.
+
+Hold the first 1:1 within the first days. Ask how they want to ease back in, what worries them, and what they would like to pick up first; see [[one-on-ones]]. Do not ask for health detail. Return services gradually, in an order the person and cover agree, with the cover available for questions.
+
+Shadow on-call before a primary shift. Join the rota first as a shadow or secondary, so the first page is not also the first time they see the current alerts and runbooks. Plan a light first sprint: less than a full load, work with low risk and clear scope, and no starting them with a pending incident or a deadline. Then check in again later, at points agreed with the person, and adjust workload, rota and ownership.
 
 ## Protecting career progress
 
-Time away should not quietly cost someone their next level or pay review.
+Time away should not quietly cost someone their next level or pay review. Do not penalise absence in calibration: evaluate the work that was done and the scope held, within what your policy and the law say about leave and reviews, and bring the case to calibration proactively; see [[promotion-calibration-and-sponsorship]]. Make sure a sponsor speaks for their work while they are away, and that they are included in plans for after their return.
 
-- **Do not penalise absence in calibration.** Evaluate the work that was done and the scope held, within what your policy and the law say about leave and reviews. Bring the case to calibration proactively; see [[promotion-calibration-and-sponsorship]].
-- **Keep them visible.** Make sure a sponsor speaks for their work while they are away, and that they are included in plans for after their return.
-- **Handle pay reviews per policy.** What happens to a review cycle that falls during leave is set by policy and sometimes law, not by manager discretion. Ask HR early, and see [[pay-reviews-raises-and-counter-offers]].
-- **Do not reassign their best work permanently without a conversation.** If the cover did well and ownership should change, say so and agree the new shape with both people.
+What happens to a review cycle that falls during leave is set by policy and sometimes law, not by manager discretion. Ask HR early, and see [[pay-reviews-raises-and-counter-offers]]. Finally, do not reassign their best work permanently without a conversation. If the cover did well and ownership should change, say so and agree the new shape with both people.
 
 ## The lead's own absence
 
-The manager or tech lead going on leave is the case where cover is most often forgotten, because the person who would plan it is the one leaving.
+The manager or tech lead going on leave is the case where cover is most often forgotten, because the person who would plan it is the one leaving. Name an acting lead and the decisions they may take on their own, and say what must wait. Hand over the lead's recurring duties: stakeholder updates, budget and vendor items, 1:1 with the team, escalation to leadership. Check that the team knows who to ask, and that the acting lead has the access and authority they need.
 
-- Name an acting lead and the decisions they may take on their own, and say what must wait.
-- Hand over the lead's recurring duties: stakeholder updates, budget and vendor items, 1:1 with the team, escalation to leadership.
-- Check that the team knows who to ask, and that the acting lead has the access and authority they need.
-- Look at your own load before you go; see [[protecting-your-own-load-as-a-lead]]. If you often have no deputy, that is a signal to build one: see [[tech-lead-succession-and-bench]].
+Look at your own load before you go; see [[protecting-your-own-load-as-a-lead]]. If you often have no deputy, that is a signal to build one: see [[tech-lead-succession-and-bench]].
 
 ## Common mistakes
 
-- **Starting the handover in the last week.** Cover and documentation need time.
-- **"The team will manage".** Without named cover, the work lands on whoever is nearest, often the same one or two people.
-- **Asking for medical detail.** The manager does not need it, and may be breaking rules by asking or recording it.
-- **Contacting people on leave for "one quick question".** It ends leave without saying so.
-- **Leaving the person on the rota or in the paging tool.** Someone gets paged who should not be.
-- **Removing access as if it were a sanction.** It reads as distrust.
-- **Returning someone straight into primary on-call.** It turns re-entry into an incident.
-- **Giving them everything back on day one**, or giving nothing back and letting their role shrink without a conversation.
-- **Letting a review or promotion cycle pass unnoticed** because the person was not around to argue their case.
-- **Sharing the reason for an absence with the team.** Share the work impact only.
+- Starting the handover in the last week. Cover and documentation need time.
+- Trusting that "the team will manage". Without named cover, the work lands on whoever is nearest, often the same one or two people.
+- Asking for medical detail. The manager does not need it, and may be breaking rules by asking or recording it.
+- Contacting people on leave for "one quick question". It ends leave without saying so.
+- Leaving the person on the rota or in the paging tool, so someone gets paged who should not be.
+- Removing access as if it were a sanction. It reads as distrust.
+- Returning someone straight into primary on-call. It turns re-entry into an incident.
+- Giving them everything back on day one, or giving nothing back and letting their role shrink without a conversation.
+- Letting a review or promotion cycle pass unnoticed because the person was not around to argue their case.
+- Sharing the reason for an absence with the team. Share the work impact only.
 
 ## Sources
 

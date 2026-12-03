@@ -7,7 +7,7 @@ tags:
   - career
   - team-process
 created: 2026-12-02
-modified: 2026-12-02
+modified: 2026-12-03
 draft: false
 ---
 
@@ -31,13 +31,9 @@ This lesson treats a talk as engineering work. You choose one idea, script the d
 
 ## One idea, one sentence
 
-A talk with five ideas leaves the audience with none. Pick one idea and write the sentence you would like someone to repeat in the corridor afterwards. Examples:
+A talk with five ideas leaves the audience with none. Pick one idea and write the sentence you would like someone to repeat in the corridor afterwards. "A failed rollout can be undone in one command, and we now know which one" is one. So is "Our alerts now link to a runbook, so the on-call engineer does not have to search", and so is "We can recreate the test environment in ten minutes from the repository".
 
-- "A failed rollout can be undone in one command, and we now know which one."
-- "Our alerts now link to a runbook, so the on-call engineer does not have to search."
-- "We can recreate the test environment in ten minutes from the repository."
-
-Everything in the talk either supports that sentence or is cut. If you cannot write the sentence, you are not ready to write slides. Then add the audience: what do they already know, what do they need to decide or do, and what do you want from them at the end. Finish with a clear ask, even a small one ("try the script on your branch this week").
+Everything in the talk either supports that sentence or gets cut. If you cannot write the sentence, you are not ready to write slides. Then think about the audience: what they already know, what they need to decide or do, and what you want from them at the end. Finish with a clear ask, even a small one ("try the script on your branch this week").
 
 ## Three shapes
 
@@ -53,28 +49,19 @@ A post-incident readout follows [[standards/blameless-postmortems]]: it describe
 
 ## A demo is a script, not an improvisation
 
-A live demo has more ways to fail than any slide. Treat it like a runbook, as in [[learn/writing-runbooks-and-technical-docs|Career 04]]:
+The night before a demo, he opens a terminal for one last run-through and the prompt says production (an invented scene). The commands he had in his shell history would have worked there too. Nobody sets out to demo against the wrong cluster, but a live demo has more ways to fail than any slide, and that one is the worst.
 
-- **Script every step.** Each step has a line you will say and a command you will run.
-- **Precheck before you start.** Check that you are on the right cluster and that the tools respond, so you fail in private, not on stage.
-- **Pause between steps.** A `read -r` between steps lets you talk while the output is on screen, instead of the script racing ahead.
-- **Make it repeatable and clean.** The demo ends by deleting what it created, so the second rehearsal starts from the same state.
-- **Keep a fallback transcript.** Record one good run to a file. If the network, the cluster or the projector fails, you read the transcript instead of apologising.
+So treat the demo like a runbook, as in [[learn/writing-runbooks-and-technical-docs|Career 04]]. Script every step, with a line you will say and a command you will run. Precheck before you start: confirm you are on the right cluster and that the tools respond, so you fail in private rather than on stage. Put a `read -r` between steps, so you can talk while the output is on screen instead of the script racing ahead. Make the demo end by deleting what it created, so the second rehearsal starts from the same state. And record one good run to a file as a fallback transcript, because if the network, the cluster or the projector fails you would rather read it out than apologise.
 
 Do not demo in a production environment. Use the lab, or a throwaway environment that exists for it.
 
 ## Timing comes from rehearsing
 
-You cannot know how long a talk takes by looking at the slides. Say it out loud, with the demo, against a clock. A first rehearsal usually runs longer than you expect, because you pause, repeat and explain. Cut content, not speaking speed. Rehearse at least twice, once alone and once for a colleague, and plan a little slack: demos run long. This lesson gives no speaking rates, because they vary between people; measure yours.
+You cannot know how long a talk takes by looking at the slides. Say it out loud, with the demo, against a clock. A first rehearsal usually runs longer than you expect, because you pause, repeat and explain. When it is too long, cut content rather than speaking faster. Rehearse at least twice, once alone and once for a colleague, and plan a little slack, since demos run long. This lesson gives no speaking rates, because they vary between people; measure yours.
 
 ## Redact before you share
 
-Slides, recordings and transcripts are shared more widely than the meeting they came from. Before they leave your laptop:
-
-- Remove secrets, tokens, keys and kubeconfig contents. Terminals scroll, and one `env` or `kubectl config view` on a recording is enough to leak one.
-- Remove customer data and anything personal.
-- Replace internal hostnames and real addresses with example domains and the documentation ranges 192.0.2.0/24, 198.51.100.0/24 and 203.0.113.0/24.
-- Check the browser tabs, the terminal prompt and the notification area before you share your screen.
+Slides, recordings and transcripts are shared more widely than the meeting they came from, so check them before they leave your laptop. Remove secrets, tokens, keys and kubeconfig contents: terminals scroll, and one `env` or `kubectl config view` on a recording is enough to leak one. Remove customer data and anything personal. Replace internal hostnames and real addresses with example domains and the documentation ranges 192.0.2.0/24, 198.51.100.0/24 and 203.0.113.0/24. And look at the browser tabs, the terminal prompt and the notification area before you share your screen.
 
 Exercise 5 gives you a quick check for the files.
 
@@ -86,7 +73,7 @@ Exercise 5 gives you a quick check for the files.
 2. Where did you lose the thread, or want more detail?
 3. What would you cut, or what should I do differently next time?
 
-If the first answer does not match your sentence, that is the most useful result: the talk did not carry the idea.
+If the first answer does not match your sentence, that is the most useful result you can get: the talk did not carry the idea.
 
 ## Hands-on exercises
 
@@ -162,7 +149,7 @@ Run these in Lab A, with Lab B (the kind cluster `lab`) for the demo script. All
    ```
 
    Expected (illustrative): the node list, `deployment.apps/web created`, `successfully rolled out` twice, then three Pods named `web-<hash>-<suffix>` in `Running`.
-   If you see something else: `Wrong context` means `kubectl` points elsewhere; run `kubectl config use-context kind-lab`. `AlreadyExists` means a Deployment named `web` is left over; run the cleanup below and start again. `ImagePullBackOff` means the tag was not found or cannot be pulled; pick another existing tag.
+   If you see something else: `Wrong context` means `kubectl` points elsewhere; check `kubectl config get-contexts` for `kind-lab`, since the commands pin it and you do not need to switch. `AlreadyExists` means a Deployment named `web` is left over; run the cleanup below and start again. `ImagePullBackOff` means the tag was not found or cannot be pulled; pick another existing tag.
 
    Clean up:
 
@@ -226,13 +213,13 @@ Run these in Lab A, with Lab B (the kind cluster `lab`) for the demo script. All
 
 ## Common mistakes
 
-- **Too many ideas.** Why it bites: the audience remembers nothing. Fix: one takeaway sentence, and cut what does not support it.
-- **A live demo with no precheck.** Why it bites: the failure happens in front of the audience. Fix: check the context and the tools at the start of the script.
-- **No fallback.** Why it bites: one network problem ends the talk. Fix: keep a transcript or recording of a good run.
-- **Timing by guess.** Why it bites: you run over and lose the ask. Fix: rehearse with a clock, and cut content.
-- **Secrets on the screen.** Why it bites: recordings and slides travel. Fix: redact, and check the terminal, tabs and notifications before sharing.
-- **Asking "any questions?".** Why it bites: it teaches you nothing. Fix: ask three specific questions and compare the answers to your takeaway.
-- **Blame in a readout.** Why it bites: people stop reporting problems. Fix: follow [[standards/blameless-postmortems]].
+- Too many ideas. The audience remembers nothing, so keep one takeaway sentence and cut what does not support it.
+- A live demo with no precheck. The failure happens in front of the audience. Check the context and the tools at the start of the script.
+- No fallback. One network problem ends the talk, so keep a transcript or recording of a good run.
+- Timing by guess. You run over and lose the ask. Rehearse with a clock, and cut content.
+- Secrets on the screen. Recordings and slides travel, so redact, and check the terminal, tabs and notifications before sharing.
+- Asking "any questions?". It teaches you nothing. Ask three specific questions and compare the answers to your takeaway.
+- Blame in a readout. People stop reporting problems, so follow [[standards/blameless-postmortems]].
 
 ## Check your understanding
 

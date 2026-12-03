@@ -8,15 +8,15 @@ tags:
   - security
   - kubernetes
 created: 2026-12-02
-modified: 2026-12-02
+modified: 2026-12-03
 draft: false
 ---
 
 > [!info] Level: junior | Time: about 3 h | You need: [[learn/troubleshooting-method|Incidents 01: A troubleshooting method: hypothesis, narrow down, verify]] and [[learn/git-mental-model-and-daily-workflow|Git 01: The mental model and the daily workflow]] | Lab: Lab A (a Linux shell) and Lab B (the kind cluster `lab`) from [[learn/lab-setup|Start 01: Set up your lab]]
 
-Every engineer gets stuck, and most of the tools you use are open source projects maintained by people who answer questions in their spare time or as part of a job. A good question gets an answer in minutes. A vague question gets silence, or a request for the information you should have given the first time.
+Every engineer gets stuck, and most of the tools you use are open source projects maintained by people who answer questions in their spare time or as part of a job. A good question gets an answer in minutes. A vague one gets silence, or a polite request for the information you should have given the first time.
 
-This lesson teaches the habit in three parts: how to search first, how to write a question that can be answered, and how to take a first step into a project as a contributor. Running through all three is one risk that catches careful people: a public issue is public, and whatever you paste into it must be treated as leaked.
+This lesson covers three habits: searching before you ask, writing a question that can be answered, and taking a first step into a project as a contributor. One risk runs through all three and catches careful people out: a public issue is public, and whatever you paste into it has to be treated as leaked.
 
 ## What you will learn
 
@@ -29,36 +29,25 @@ This lesson teaches the habit in three parts: how to search first, how to write 
 
 ## Search first
 
-Before you ask anyone, spend a short, fixed amount of time searching. Searching is not only politeness; it often answers the question, and it gives you the facts a good question needs.
+Spend a short, fixed amount of time searching before you ask anyone. It is not only politeness. Searching often answers the question outright, and even when it does not, it gives you the facts a good question needs.
 
-1. **Read the documentation for the version you run.** Pages change between versions, as [[learn/reading-official-docs-release-notes-and-source|Career 03]] shows. Check the version first, then the page.
-2. **Search the error text exactly.** Put the key part of the message in quotes, without paths, names or addresses that are specific to you.
-3. **Search the project's issue tracker**, open and closed. Many questions are already answered, or are known bugs with a workaround.
-4. **Apply your troubleshooting method.** [[learn/troubleshooting-method|Incidents 01]] gives the loop: hypothesis, narrow down, verify. The result of that loop is exactly what you put in the question.
+Start with the documentation for the version you actually run. Pages change between versions, as [[learn/reading-official-docs-release-notes-and-source|Career 03]] shows, so check the version first and the page second. Then search the error text exactly: put the key part of the message in quotes and strip out paths, names and addresses that only exist in your environment. Next, search the project's issue tracker, open and closed. A surprising number of questions are already answered there, or turn out to be known bugs with a workaround in the comments.
 
-Write down what you searched and what you found. It goes into the question.
+Alongside all that, run your own troubleshooting loop. [[learn/troubleshooting-method|Incidents 01]] gives it: hypothesis, narrow down, verify. What comes out of that loop is exactly what goes into the question. Write down what you searched and what you found, because you will want it in a minute.
 
 ## A good question
 
-A good question lets a stranger answer without asking you anything first. It has:
+Take a made-up Friday afternoon. A colleague posts "helm install fails, any ideas?" in a team channel and goes into a meeting. Three people read it and nobody answers, because nobody can tell which chart, which version, which error or which cluster. On Monday the same colleague rewrites it with the command they ran, the exact error text, the chart and Helm versions, and a six-line values file that still fails. Within ten minutes, someone spots a value that changed type between chart versions. Nothing about the problem changed over the weekend; the question did.
 
-- **What you are trying to do**, in a sentence. The goal, not only the failing command, because the better answer is sometimes a different approach.
-- **Versions**: of the tool, the platform and your operating system. Behaviour changes between versions.
-- **What you ran**, exactly, as text you can copy.
-- **Expected versus actual**: what you thought would happen and what did.
-- **A minimal reproduction**: the smallest file and commands that still show the problem, with nothing specific to your environment.
-- **What you already tried and read**, so nobody repeats it.
+A question a stranger can answer without coming back to you has a few parts. It says what you are trying to do, in a sentence, because the better answer is sometimes a different approach to the goal rather than a fix for the failing command. It gives the versions of the tool, the platform and your operating system, since behaviour changes between them. It shows what you ran, exactly, as text that can be copied, and what you expected against what happened. And it says what you already tried and read, so nobody repeats it.
 
-A minimal reproduction is the strongest part. In building it, you often find the answer yourself. Stack Overflow's guidance on minimal reproducible examples (see Sources) explains the idea well, and it applies equally to issue trackers.
+The strongest part is a minimal reproduction: the smallest file and commands that still show the problem, with nothing specific to your environment in them. Building one often shows you the answer before you post anything. Stack Overflow's guidance on minimal reproducible examples (see Sources) explains the idea well, and it applies just as much to issue trackers.
 
 ## Where to ask
 
-Ask in order of closeness:
+Ask in order of closeness. Start with your team channel or a colleague: it is quick, private and has context. Use the same question format there; it helps colleagues too.
 
-1. **Your team channel or a colleague.** Quick, private and with context. Use the same question format; it helps colleagues too.
-2. **The project's documented channel.** Many projects separate questions from bug reports: a forum, a chat server or discussions for questions, and the issue tracker for defects and feature requests. Read the project's `README`, its `CONTRIBUTING` file and its code of conduct first, and use the channel they point to. Projects differ, so check each one rather than assuming.
-
-Be patient, be polite and say thank you. Maintainers read many reports, and a clear one stands out.
+Then go to the project's documented channel. Many projects separate questions from bug reports, with a forum, a chat server or discussions for questions and the issue tracker for defects and feature requests. Read the project's `README`, its `CONTRIBUTING` file and its code of conduct first, and use the channel they point to. Projects differ, so check each one rather than assuming. Be patient, be polite and say thank you. Maintainers read many reports, and a clear one stands out.
 
 > [!warning] Never paste secrets into a public issue
 > A public issue, forum post or chat message can be read, copied and archived by anyone, and edits do not reliably remove what was there. Do not paste: tokens, keys, passwords, kubeconfigs, internal hostnames, customer data, or full unredacted logs. Logs often contain headers, addresses, identifiers and environment values you did not intend to share.
@@ -67,17 +56,11 @@ Be patient, be polite and say thank you. Maintainers read many reports, and a cl
 
 ## A first contribution
 
-You do not need to write a feature to contribute. Good first steps are small and useful:
+You do not need to write a feature to contribute, and for a first go you probably should not. The small things are genuinely useful: a documentation fix for a typo, an outdated command or a prerequisite you tripped over; a reproduction for an existing issue, or confirmation that it happens on your version; or a test for a bug that has none.
 
-- **A documentation fix**: a typo, an outdated command, a missing prerequisite you tripped over.
-- **A reproduction for an existing issue**: a minimal case, or confirmation on your version, adds real value.
-- **A test**: for a bug that has none.
+Then follow the project's process. Read `CONTRIBUTING` first, since it says how to propose a change, what style to use and what a good pull request looks like. The Kubernetes contributor guide and GitHub's guide to contributing to a project (see Sources) are two examples of the general flow.
 
-Then follow the project's process:
-
-- **Read `CONTRIBUTING` first.** It says how to propose a change, what style to use and what a good pull request looks like. The Kubernetes contributor guide and GitHub's guide to contributing to a project (see Sources) are two examples of the general flow.
-- **Sign-off or a contributor agreement.** Some projects ask you to add a `Signed-off-by` line to each commit, which `git commit -s` does, certifying the Developer Certificate of Origin. Others require a contributor licence agreement (CLA) instead or as well. Projects differ; read each project's own documentation and do not assume.
-- **Start small and be responsive.** A small change gets reviewed faster. Answer review comments politely.
+Check what the project wants for legal sign-off, too. Some ask you to add a `Signed-off-by` line to each commit, which `git commit -s` does, certifying the Developer Certificate of Origin. Others require a contributor licence agreement (CLA) instead or as well. Read each project's own documentation and do not assume. Keep the change small and answer review comments politely; a small change gets reviewed faster, and a contributor who replies promptly gets remembered.
 
 > [!warning] Check your employer's policy first
 > Contributing code or documentation, even in your own time, may be covered by your employment contract or an open source policy, especially if the change relates to your work. Many employers have a process to approve it. Ask before you contribute, and never copy proprietary code or configuration into a public project.
@@ -220,13 +203,19 @@ Run these in Lab A, with Lab B (the kind cluster `lab`) for exercises 2 and 3. A
 
 ## Common mistakes
 
-- **Asking before searching.** Why it bites: it wastes other people's time, and your question is often already answered. Fix: search the documentation for your version and the issue tracker first, and say what you found.
-- **"It does not work."** Why it bites: nobody can help without the error, the versions and the steps. Fix: use the template.
-- **Pasting a full log.** Why it bites: logs hold secrets, addresses and identifiers. Fix: cut to the relevant lines and redact them.
-- **Posting a real kubeconfig or token "to show the error".** Why it bites: the credential is now public. Fix: never paste it; if you did, rotate it at once.
-- **Opening an issue for a question.** Why it bites: it uses the wrong channel and may be closed. Fix: read `CONTRIBUTING` and use the channel the project names.
-- **Assuming every project works the same.** Why it bites: sign-off, CLA and branch rules differ. Fix: read each project's own documentation.
-- **Contributing without checking your employer's policy.** Why it bites: it can breach your contract. Fix: ask first.
+Asking before searching wastes other people's time, and the answer is often already in the documentation or the tracker. Search both for your version first, and say in the question what you found.
+
+Writing "it does not work" gives nobody anything to act on: no error, no versions, no steps. Use the template from exercise 1.
+
+Pasting a full log is how secrets, addresses and identifiers end up in public. Cut to the relevant lines and redact them, then read the result yourself.
+
+Posting a real kubeconfig or token "to show the error" makes the credential public the moment you hit send. Never paste it; if you did, rotate it at once.
+
+Opening an issue for a question uses the wrong channel, and the issue may simply be closed. Read `CONTRIBUTING` and use the channel the project names.
+
+Assuming every project works the same bites when sign-off, CLA and branch rules differ and your first pull request bounces. Read each project's own documentation.
+
+Contributing without checking your employer's policy can breach your contract, even when the work was done in your own time. Ask first.
 
 ## Check your understanding
 

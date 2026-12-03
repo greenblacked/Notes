@@ -6,7 +6,7 @@ tags:
   - learning
   - career
 created: 2026-12-02
-modified: 2026-12-02
+modified: 2026-12-03
 draft: false
 ---
 
@@ -27,16 +27,16 @@ None of it needs special software. It is a text file, a TSV file and a few shell
 
 ## Why rereading feels like learning and is not
 
-When you reread a page, the words are familiar, and familiarity feels like understanding. Researchers call this a fluency illusion: ease of reading is mistaken for knowledge you could use without the page open. The test is not "does this look familiar" but "can I produce it with the page closed".
+Three weeks after finishing the Kubernetes lessons, an engineer (a made-up one) hits a Service with no endpoints. She had read each lesson twice because it felt good the second time through, and now she cannot say which field ties a Service to its Pods. She knows she has seen it. That is the trap: when you reread a page, the words are familiar, and familiarity feels like understanding. Researchers call it a fluency illusion, where ease of reading gets mistaken for knowledge you could use with the page closed. The honest test is not "does this look familiar" but "can I produce it with the page shut".
 
-Two techniques that hold up better than rereading are **retrieval practice** (trying to recall or produce the answer, then checking) and **spacing** (coming back to the material after a gap instead of all at once). Both are covered in the review by Dunlosky and colleagues of common learning techniques, and in the book _Make It Stick_ (see Sources). This lesson does not quote effect sizes: they depend on the material, the learners and the test, so read the sources for the detail.
+Two techniques hold up better than rereading. One is retrieval practice, where you try to recall or produce the answer first and check afterwards. The other is spacing, where you come back to the material after a gap instead of cramming it into one evening. Both are covered in the review by Dunlosky and colleagues of common learning techniques, and in the book _Make It Stick_ (see Sources). I am not quoting effect sizes here: they depend on the material, the learners and the test, so read the sources if you want the detail.
 
 > [!note] What this is and is not
 > This is a study habit built on published learning research, not a lab result about DevOps work. If a step does not suit you, change it and keep the part that makes you retrieve.
 
 ## A learning log
 
-The log is one plain text or Markdown file in a `~/lab-notes/` folder. Start 01 suggested a single `lab-notes.md` file; this lesson turns it into a folder (exercise 1 creates it). One row per work session. It answers five questions: when, which lesson, what you can now do, what you got wrong and when to look again.
+The log is one plain text or Markdown file in a `~/lab-notes/` folder. Start 01 suggested a single `lab-notes.md` file; this lesson turns it into a folder, and exercise 1 creates it. You add one row per work session, and each row answers five questions: when, which lesson, what you can now do, what you got wrong and when to look again.
 
 ```text title="~/lab-notes/learning-log.md"
 | date       | lesson               | what I can now do                  | what I got wrong                     | next review |
@@ -45,25 +45,20 @@ The log is one plain text or Markdown file in a `~/lab-notes/` folder. Start 01 
 | 2026-12-03 | Kubernetes 02        | write a Deployment from memory     | selector did not match labels        | 2026-12-10  |
 ```
 
-"What I can now do" is a sentence you could be tested on, not "read the lesson". "What I got wrong" is the most useful column: a mistake you record is a mistake you can drill.
+"What I can now do" should be a sentence you could be tested on, so "read the lesson" does not count. The "what I got wrong" column is the one that pays you back, because a mistake you have written down is a mistake you can drill, and one you have forgotten will turn up again on call.
 
 > [!warning] Keep the log clean
 > Do not paste employer names, client data, internal hostnames, tokens or other secrets into it. Write what you did in general terms. The log is yours, but files get synced, shared and backed up.
 
 ## Retrieval questions
 
-After each lesson, write three to five questions in your own words, such as "What does `uniq -c` need before it?" or "Which field links a Service to its Pods?". Then:
+After each lesson, write three to five questions in your own words, such as "What does `uniq -c` need before it?" or "Which field links a Service to its Pods?". Then close the lesson, answer each question from memory (on paper or out loud), open the lesson's Check your understanding section to compare, and mark each answer right, partly right or wrong in the log.
 
-1. Close the lesson.
-2. Answer each question from memory, in writing or out loud.
-3. Open the lesson's **Check your understanding** section and compare.
-4. Mark each answer right, partly right or wrong in the log.
-
-Writing the question yourself forces you to decide what mattered. A wrong answer is useful information, not a failure: it tells you what to review.
+Writing the question yourself is half the value, because you have to decide what mattered. And a wrong answer is information, not a failure: it tells you what to review, which is more than a comfortable reread ever will.
 
 ## Spaced review
 
-Spacing means you revisit an item after a growing gap. A common example schedule is 1 day, 1 week, then 1 month. It is a starting point, not a measured optimum: if an item is easy, widen the gap; if you missed it, bring it back sooner.
+Spacing means you revisit an item after a growing gap. A common example schedule is 1 day, 1 week, then 1 month. Treat it as a starting point rather than a measured optimum: if an item is easy, widen the gap, and if you missed it, bring it back sooner.
 
 Keep the items in a tab-separated file with a header line: the due date, the lesson and the question.
 
@@ -87,23 +82,21 @@ The output above is illustrative: it depends on the date you run it. After you r
 
 ## Deliberate practice with a feedback signal
 
-Doing a task again and again is not the same as getting better at it. The concept of deliberate practice, described by Ericsson and colleagues (1993), is practice aimed at a specific weakness, with a task at the edge of what you can do and feedback on the result. For this path, that becomes four steps:
+Doing a task again and again is not the same as getting better at it. The concept of deliberate practice, described by Ericsson and colleagues (1993), is practice aimed at a specific weakness, on a task at the edge of what you can do, with feedback on the result. For this path that boils down to a loop. You pick one sub-skill, not a whole topic: "write a Deployment manifest without looking" is a sub-skill, "learn Kubernetes" is not. You design reps that tell you right or wrong without you grading yourself. You do the rep and look at every miss, not only the total. Then you write the misses in the log and plan the next rep around them.
 
-1. **Pick one sub-skill**, not a whole topic: "write a Deployment manifest without looking", not "learn Kubernetes".
-2. **Design reps with a clear signal** that says right or wrong without you judging yourself. Useful signals:
-   - the expected output of a command, written down before you run it;
-   - a failing test that must pass;
-   - `kubectl apply --dry-run=client -f file.yaml` or `--dry-run=server` errors (check the kubectl documentation for your version, since flag behaviour has changed over time);
-   - lint output from tools you already use in the path, such as `shellcheck` on a Bash script;
-   - a timer, for tasks where speed matters.
-3. **Do the rep, then look at every miss**, not only the total.
-4. **Write the misses in the log** and plan the next rep around them.
+The signal is the part people skip. Useful ones include:
 
-A drill with no signal ("I think that was fine") is just repetition. If you cannot name the signal, redesign the drill first.
+- the expected output of a command, written down before you run it;
+- a failing test that must pass;
+- `kubectl apply --dry-run=client -f file.yaml` or `--dry-run=server` errors (check the kubectl documentation for your version, since flag behaviour has changed over time);
+- lint output from tools you already use in the path, such as `shellcheck` on a Bash script;
+- a timer, for tasks where speed matters.
+
+A drill with no signal ("I think that was fine") is just repetition, and it mostly rehearses what you already do well. If you cannot name the signal, redesign the drill before you start.
 
 ## Explain it back
 
-Explaining an idea to someone else exposes the places where you only recognised it. You do not need a person: a rubber duck, a blank file or a voice memo works. Pick a lesson from a few weeks ago and explain its key idea in five lines. Then compare with the lesson and fix the gaps.
+Explaining an idea to someone else exposes the places where you only recognised it. You do not need a person: a rubber duck, a blank file or a voice memo will do. Pick a lesson from a few weeks ago, explain its key idea in five lines, then compare with the lesson and fix the gaps.
 
 A step further is a short runbook for a teammate: what the problem looks like, the three commands to check it, and what to do next. Keep it free of employer names, client data, internal addresses and secrets; use placeholders and documentation addresses such as 192.0.2.10.
 
@@ -152,7 +145,7 @@ Run these in Lab A. Exercise 4 also uses Lab B, the kind cluster `lab`. All show
    ```
 
    Expected: `kind-lab`, then a line such as `deployment.apps/<name> created (dry run)`. Nothing is created. Write every error or gap in the log, such as a selector that does not match the Pod labels.
-   If you see something else: a different context means `kubectl` points at another cluster; run `kubectl config use-context kind-lab` first. A parse error names a line; fix it and run again. Client dry run checks the file's shape, not everything the API server enforces, so you can also try `--dry-run=server` (check your version's documentation).
+   If you see something else: a different context means `kubectl` points at another cluster; check `kubectl config get-contexts` for `kind-lab`; the commands pin it, so you do not need to switch. A parse error names a line; fix it and run again. Client dry run checks the file's shape, not everything the API server enforces, so you can also try `--dry-run=server` (check your version's documentation).
 
 5. **Timed Linux drill.** From Linux 03, recreate the sample `access.log` or use any sample log with the client address in the first field. Start a stopwatch, then print the top five client addresses:
 
@@ -169,12 +162,12 @@ Run these in Lab A. Exercise 4 also uses Lab B, the kind cluster `lab`. All show
 
 ## Common mistakes
 
-- **Rereading instead of testing.** Why it bites: it feels productive and builds familiarity, not recall. Fix: close the page and answer your questions first, then reread only what you missed.
-- **Copying commands without predicting the output.** Why it bites: if you never guess, you never see where your model is wrong. Fix: write what you expect before you press Enter.
-- **A review list you never open.** Why it bites: spacing only works if the reviews happen. Fix: run the `awk` filter at the start of each study session, and keep the list short enough to clear.
-- **Drills with no signal.** Why it bites: you repeat what you already do well and call it practice. Fix: choose the signal first (output, test, dry run, timer), and aim at the sub-skill you missed.
-- **Logging only successes.** Why it bites: the misses are where the next drill comes from. Fix: fill in "what I got wrong" every time, even if it is "nothing, but I was slow".
-- **Putting real data in notes.** Why it bites: logs and runbooks get synced and shared. Fix: use placeholders, documentation addresses and no secrets.
+- Rereading instead of testing. It feels productive and builds familiarity, not recall. Close the page, answer your questions first, then reread only what you missed.
+- Copying commands without predicting the output. If you never guess, you never see where your mental model is wrong. Write what you expect before you press Enter.
+- Keeping a review list you never open. Spacing only works if the reviews happen. Run the `awk` filter at the start of each study session, and keep the list short enough to clear.
+- Running drills with no signal. You repeat what you already do well and call it practice. Choose the signal first (output, test, dry run, timer) and aim at the sub-skill you missed.
+- Logging only successes. The misses are where the next drill comes from, so fill in "what I got wrong" every time, even if it is "nothing, but I was slow".
+- Putting real data in notes. Logs and runbooks get synced and shared, so use placeholders, documentation addresses and no secrets.
 
 ## Check your understanding
 

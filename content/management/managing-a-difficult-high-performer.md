@@ -7,7 +7,7 @@ tags:
   - leadership
   - team-process
 created: 2026-12-02
-modified: 2026-12-02
+modified: 2026-12-03
 draft: false
 ---
 
@@ -21,27 +21,21 @@ Every platform team has met the engineer who ships more than anyone, knows the s
 
 ## What the pattern looks like in a platform team
 
-Describe what people can observe, not what you conclude about them. "Toxic" and "brilliant jerk" are labels; they start arguments and cannot be fixed. These are observable behaviours that appear in platform teams:
+Describe what people can observe, not what you conclude about them. "Toxic" and "brilliant jerk" are labels; they start arguments and cannot be fixed. What you can work with is behaviour, and in platform teams it tends to show up in a handful of familiar ways.
 
-- **Gatekeeping production access or knowledge.** Only one person can run the failover, rotate the certificates or explain the Terraform module layout, and requests for access or a walkthrough are deflected or answered with "just ask me".
-- **Dismissive code review.** Comments such as "this is wrong" with no reason, rejecting a change over personal style, or reviewing juniors' changes harshly and a peer's changes lightly. See [[standards/code-review]] for the standard a review is meant to meet.
-- **Heroics that bypass change process.** A fix applied straight to production outside the agreed [[production-change-checklist]], then described afterwards as the only sensible option.
-- **Public put-downs in incidents.** Sarcasm or blame aimed at a named person in the incident channel or on the call, while others are still trying to diagnose.
-- **Refusing an on-call share.** Opting out of the rota because the work is "too important" or "beneath" them, so others cover more.
-- **Interrupting and overruling.** Talking over quieter colleagues in design reviews, then reopening decisions that were already agreed.
+The first is gatekeeping. Only one person can run the failover, rotate the certificates or explain the Terraform module layout, and any request for access or a walkthrough is deflected or answered with "just ask me". The second is dismissive code review: "this is wrong" with no reason, a change rejected over personal style, juniors' changes reviewed harshly and a peer's waved through. [[standards/code-review]] describes the standard a review is meant to meet. Then there are heroics that bypass change process, a fix applied straight to production outside the agreed [[production-change-checklist]] and described afterwards as the only sensible option.
 
-Write each one as a dated example with who was present: "On Tuesday's incident call you said 'this is what happens when people don't read the runbook' while Sam was investigating." That is something you can discuss. "You are condescending" is not.
+Incidents bring out the rest. Sarcasm or blame aimed at a named person in the incident channel, while others are still trying to diagnose, is one. Opting out of the on-call rota because the work is "too important" or "beneath" them, so everyone else covers more, is another. And in design reviews you will see talking over quieter colleagues, then reopening decisions that were already agreed.
+
+Write each one down as a dated example with who was present: "On Tuesday's incident call you said 'this is what happens when people don't read the runbook' while Sam was investigating." That is something you can discuss. "You are condescending" is not.
 
 ## Why it is costly
 
-The cost is real even when nobody has complained, and it grows quietly.
+The cost is real even when nobody has complained, and it grows quietly. The first thing to go is people speaking up. If a question gets mocked once, people stop asking and stop flagging risks. That is the loss of the safety described in [[psychological-safety-in-platform-teams]], and in an operations team it shows up as problems found late.
 
-- **Others stop speaking up.** If a question gets mocked once, people stop asking and stop flagging risks. That is the loss of the safety described in [[psychological-safety-in-platform-teams]], and in an operations team it shows up as problems found late.
-- **Knowledge hoarding creates a bus factor of one.** Whether deliberate or not, a person who guards access and context becomes a single point of failure. See [[bus-factor-and-knowledge-transfer]].
-- **Quiet attrition.** The people most likely to leave are often the ones the high performer ignores or belittles, and they rarely say why in the exit conversation. See [[retention-stay-interviews-and-regretted-attrition]].
-- **Extra load on you.** You become the mediator, the translator and the person who smooths over each incident.
+Knowledge hoarding is the second cost. Whether deliberate or not, a person who guards access and context becomes a single point of failure, a bus factor of one; see [[bus-factor-and-knowledge-transfer]]. The third is attrition that nobody connects to its cause. The people most likely to leave are often the ones the high performer ignores or belittles, and they rarely say why in the exit conversation ([[retention-stay-interviews-and-regretted-attrition]]). Underneath all of it sits a fourth: you become the mediator, the translator and the person who smooths over each incident.
 
-No number is needed to make this case. Listing the behaviours, the people affected and the work that slowed down or went unshared is enough.
+You do not need a number to make this case. Listing the behaviours, the people affected and the work that slowed down or went unshared is enough.
 
 ## Impact and conduct are both part of the job
 
@@ -51,11 +45,11 @@ That gives you a fair frame for the conversation. You are not saying "your work 
 
 ## The first conversation
 
-Hold it privately, soon after a specific example, and not in the heat of an incident. Use the SBI structure from [[performance-feedback]]: situation, behaviour, impact. Then do three things people often skip.
+Hold it privately, soon after a specific example, and not in the heat of an incident. Use the SBI structure from [[performance-feedback]]: situation, behaviour, impact.
 
-1. **Be specific and bring more than one example.** One incident can be an off day. Two or three across weeks is a pattern, and naming them shows you have been paying attention rather than reacting to one complaint.
-2. **Ask for their view, and listen.** They may not know how it landed, or may have a reason you cannot see.
-3. **Check for causes before assuming character.** Overload, on-call fatigue, a grievance about pay or recognition, a project they feel was taken from them, or something outside work can all change behaviour. Ask open questions; do not guess about personal life or health.
+Say a manager (invented, but familiar) has watched a very strong senior engineer snap at a colleague during a bad incident, and has heard from two people that they now hesitate to ask him anything. One example would be an off day, so she waits until she has two or three from different weeks, and then books a private slot. Naming several examples shows you have been paying attention rather than reacting to one complaint, and it makes the pattern hard to wave away.
+
+In the room, ask for their view and then actually listen. They may not know how it landed, or may have a reason you cannot see. Check for causes before you assume character: overload, on-call fatigue, a grievance about pay or recognition, a project they feel was taken from them, or something outside work can all change how someone behaves. Ask open questions, and do not guess about personal life or health.
 
 A short script, with invented names:
 
@@ -81,33 +75,23 @@ Then listen. Close with a summary of what you heard, what you expect and when yo
 
 If the behaviour does not change after a first conversation, or if it is serious from the start, move to written expectations. Check with HR first what form and tone they expect.
 
-- **Make them observable.** "Give a reason with every rejected review comment", "no personal remarks in incident channels", "take your turn in the on-call rota from the next cycle".
-- **Include the support you will give.** A named person to practise a review style with, a clear rota date, a coach, time to hand over access.
-- **Set review dates.** For example a check at two weeks and again at six, written in the follow-up message. Dates turn a vague warning into something that can succeed or fail.
-- **Say what happens if it continues**, in terms agreed with HR, without threats or guesses about outcomes you do not control.
-- **Send the follow-up the same day** and keep to what was said in the room. Keep the record minimal and factual, as HR policy requires.
+Make the expectations observable: "give a reason with every rejected review comment", "no personal remarks in incident channels", "take your turn in the on-call rota from the next cycle". Say what support you will give, whether that is a named person to practise a review style with, a clear rota date, a coach or time to hand over access. Put review dates in the follow-up, for example a check at two weeks and again at six; dates turn a vague warning into something that can succeed or fail.
 
-Capability problems and formal improvement plans are covered in [[performance-feedback]].
+Say what happens if it continues, in terms agreed with HR, without threats or guesses about outcomes you do not control. Send the follow-up the same day and keep to what was said in the room. Keep the record minimal and factual, as HR policy requires. Capability problems and formal improvement plans are covered in [[performance-feedback]].
 
 ## Change the system that rewards it
 
-Behaviour persists where it works. If being the only person who can do something earns influence and gratitude, the incentive is to stay the only person. Work on the structure as well as the person.
+Behaviour persists where it works. If being the only person who can do something earns influence and gratitude, the incentive is to stay the only person. So work on the structure as well as the person.
 
-- **Spread production access and knowledge.** Pair on the failover, rotate who runs routine operations, and make walkthroughs and written runbooks part of the work. Use the habits in [[delegation-and-ownership]].
-- **Make review rules explicit.** Review comments need a reason and a suggested path; a blocking comment names the standard it relies on ([[standards/code-review]]). Rotate reviewers so no one person has a veto over a type of change.
-- **Make the change process visible.** If emergency changes are allowed, say what qualifies and how they are recorded afterwards, using [[production-change-checklist]]. A bypass that gets praise next to one that gets a note makes the rule meaningless.
-- **Assign incident roles.** A clear incident commander and communications lead take the floor away from whoever is loudest, and the call has a channel norm that the commander can enforce.
-- **Share on-call.** The rota applies to everyone at the same level. See [[on-call-health]] for how to keep it fair.
+Spread production access and knowledge: pair on the failover, rotate who runs routine operations, and make walkthroughs and written runbooks part of the work, using the habits in [[delegation-and-ownership]]. Make review rules explicit. Comments need a reason and a suggested path, a blocking comment names the standard it relies on ([[standards/code-review]]), and reviewers rotate so no one person has a veto over a type of change.
+
+Make the change process visible too. If emergency changes are allowed, say what qualifies and how they are recorded afterwards, using [[production-change-checklist]]; a bypass that gets praise next to one that gets a note makes the rule meaningless. Assign incident roles, because a clear incident commander and communications lead take the floor away from whoever is loudest, and the commander can enforce a channel norm. Finally, share on-call: the rota applies to everyone at the same level, and [[on-call-health]] covers how to keep it fair.
 
 ## Support the people affected
 
-The team is watching what you do. Quiet repair matters as much as the conversation with the high performer.
+The team is watching what you do, and quiet repair matters as much as the conversation with the high performer. Check in with those on the receiving end in your [[one-on-ones]], and ask what has been hard without asking them to build a case. Do not put them in the middle: they should not have to confront a senior colleague or relay messages.
 
-- **Check in with those on the receiving end** in your [[one-on-ones]]. Ask what has been hard without asking them to build a case.
-- **Do not put them in the middle.** They should not have to confront a senior colleague or relay messages.
-- **Tell them what you can.** You usually cannot share the details of a conversation with someone else, but you can say that you have heard them and what you are doing about the structure.
-- **Protect them from retaliation.** If you see sulking, cold treatment or a cooler working relationship after a complaint, address that as its own conduct.
-- **Use mediation only where it fits.** A peer disagreement can be mediated using [[managing-conflict]]; a pattern of one-way put-downs by a senior should not be framed as a two-sided dispute.
+You usually cannot share the details of a conversation with someone else, but you can say that you have heard them and what you are doing about the structure. Watch for retaliation as well. Sulking, cold treatment or a cooler working relationship after a complaint is its own conduct problem and you should address it as one. Mediation has a place only where it fits: a peer disagreement can be mediated using [[managing-conflict]], but a pattern of one-way put-downs by a senior should not be framed as a two-sided dispute.
 
 ## When to escalate and when to stop accommodating
 
@@ -115,30 +99,27 @@ Escalate early to your own manager and to HR. Telling them is not disloyalty to 
 
 Stop accommodating when:
 
-- **The pattern repeats after clear, written expectations** and the agreed review dates, with the support given.
-- **The behaviour harms specific people or the team's work** in ways the expectation was meant to prevent, such as someone leaving or avoiding a review because of it.
-- **It is harassment, discrimination, bullying or a threat.** Do not run your own coaching process. Report it to HR immediately and follow their direction, including on what you must not discuss with the engineer.
+- The pattern repeats after clear, written expectations and the agreed review dates, with the support given.
+- The behaviour harms specific people or the team's work in ways the expectation was meant to prevent, such as someone leaving or avoiding a review because of it.
+- It is harassment, discrimination, bullying or a threat. Do not run your own coaching process. Report it to HR immediately and follow their direction, including on what you must not discuss with the engineer.
 
 Be consistent: the same expectations for the same behaviour, whoever the engineer is. Inconsistency is both unfair and a risk in any formal process. Whether the outcome is a formal warning, a change of role or an exit is decided under company policy with HR and your manager, not by you alone.
 
 ## What not to do
 
-- **Do not trade conduct for output.** "They are too valuable to confront" tells the team that behaviour does not count, and that the highest rewards go to those who treat others worst.
-- **Do not make private exemptions.** An unspoken rule that this person need not do on-call or follow review standards is known to everyone within a week.
-- **Do not move the problem to another team.** Transferring or promoting someone to get away from a conduct issue hands it to someone else and tells your team the pattern was acceptable.
-- **Do not label.** Describe behaviours and effects; leave out "toxic", "arrogant" and "difficult" in documents and in the room.
-- **Do not wait for a complaint.** If you have seen it, it is already your job.
-- **Do not discuss the case with the team**, even to reassure them; it is a personnel matter.
+Do not trade conduct for output. "They are too valuable to confront" tells the team that behaviour does not count, and that the highest rewards go to those who treat others worst. For the same reason, do not make private exemptions: an unspoken rule that this person need not do on-call or follow review standards is known to everyone within a week.
+
+Moving the problem is just as tempting and just as wrong. Transferring or promoting someone to get away from a conduct issue hands it to someone else and tells your team the pattern was acceptable. Do not label, either; describe behaviours and effects, and leave out "toxic", "arrogant" and "difficult" in documents and in the room. Do not wait for a complaint, because if you have seen it, it is already your job. And do not discuss the case with the team, even to reassure them; it is a personnel matter.
 
 ## Common mistakes
 
-- **Waiting until the pattern is "bad enough".** The cost builds from the first month, and each delay teaches the team and the engineer that nothing will happen. Have the first conversation after the second example.
-- **Only talking about output.** A review that praises delivery and says nothing about conduct tells the engineer there is no problem. Assess both, as the ladder does.
-- **Vague feedback.** "Be nicer to people" cannot be acted on and is easy to dismiss. Give dated, observable examples.
-- **A single conversation and no follow-up.** Without a written summary and review dates nothing changes. Put the next check in the diary before the meeting ends.
-- **Fixing the person and leaving the incentives.** If knowledge hoarding or heroics still bring status, they continue. Change access, review and change rules too.
-- **Ignoring the people affected.** The team judges you by what happens to them, and the quietest colleagues leave first.
-- **Handling harassment or discrimination as coaching.** These go to HR immediately, and informal handling can harm both the people affected and the process.
+- Waiting until the pattern is "bad enough". The cost builds from the first month, and each delay teaches the team and the engineer that nothing will happen. Have the first conversation after the second example.
+- Only talking about output. A review that praises delivery and says nothing about conduct tells the engineer there is no problem. Assess both, as the ladder does.
+- Vague feedback. "Be nicer to people" cannot be acted on and is easy to dismiss. Give dated, observable examples.
+- One conversation and no follow-up. Without a written summary and review dates nothing changes. Put the next check in the diary before the meeting ends.
+- Fixing the person and leaving the incentives. If knowledge hoarding or heroics still bring status, they continue. Change access, review and change rules too.
+- Ignoring the people affected. The team judges you by what happens to them, and the quietest colleagues leave first.
+- Handling harassment or discrimination as coaching. These go to HR immediately, and informal handling can harm both the people affected and the process.
 
 ## Sources
 

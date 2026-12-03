@@ -10,15 +10,15 @@ tags:
   - supply-chain
   - reliability
 created: 2026-12-02
-modified: 2026-12-02
+modified: 2026-12-03
 draft: false
 ---
 
 > [!info] Level: middle | Time: about 3 h | You need: [[learn/helm-basics-and-capstone|Kubernetes 06: Helm basics and the stage capstone]] and [[learn/reading-official-docs-release-notes-and-source|Career 03: Reading official docs, release notes and source for the version you run]] | Lab: Lab B (kind cluster `lab`, context `kind-lab`) with Helm installed, from [[learn/lab-setup|Start 01: Set up your lab]]
 
-Nobody is hired to upgrade things, and everybody is judged by what happens when nobody did. A library with a known vulnerability, a Kubernetes version that no longer receives fixes, a chart pinned to an API that the next cluster release removes: each is a small job that was cheap when it was routine and expensive once it became urgent. Patching and upgrading is not a project you do once a year. It is a habit of small, reviewed, reversible changes.
+Nobody is hired to upgrade things, and everybody is judged by what happens when nobody did. A library with a known vulnerability, a Kubernetes version that has stopped receiving fixes, a chart pinned to an API the next cluster release removes: each of these was a small job while it was routine and became an expensive one once it turned urgent. So think of patching as a habit of small, reviewed, reversible changes, not a project you schedule once a year.
 
-This lesson teaches the habit in four parts: reading a version bump so you know what to check before you merge it, finding deprecated Kubernetes API use before an upgrade breaks it, upgrading and rolling back a Helm release in the lab, and keeping a small register of end-of-life dates so no date surprises you. All versions and dates in the exercises are sample data for practice. You always fill in the real ones from the vendor's own pages.
+The lesson covers four things. You will learn to read a version bump so you know what to check before you merge it, to look for deprecated Kubernetes API use before an upgrade trips over it, to upgrade and roll back a Helm release in the lab, and to keep a short register of end-of-life dates so none of them arrives as a surprise. Every version and date in the exercises is sample data for practice. For the real ones, go to the vendor's own pages.
 
 ## What you will learn
 
@@ -31,53 +31,49 @@ This lesson teaches the habit in four parts: reading a version bump so you know 
 
 ## Why patching is routine work
 
-Two things force your hand. The first is **security fixes**: when a vulnerability is published, the fix usually arrives as a new patch or minor version, and the longer you stay behind, the longer you carry the exposure. The second is **support windows**: most projects support only the latest few versions. Once your version leaves the window, it gets no more fixes, including security fixes, and the only way to get them is a larger jump than you would have made if you had kept up.
+Two things force your hand, and neither cares what is in your sprint. The first is security fixes. When a vulnerability is published, the fix usually ships as a new patch or minor version, and every week you stay behind is a week you carry the exposure. The second is support windows. Most projects support only the latest few versions, and once yours drops out it gets no more fixes of any kind. The only way back is a bigger jump than you would have made by keeping up.
 
-The cost of an upgrade grows with the distance. One small step reads a short list of changes and is easy to roll back. Five steps at once mix the changes together, so when something breaks you cannot tell which step did it. That is the practical argument for small, frequent, boring upgrades, and it is the reasoning behind [[standards/dependency-update-policy]] and [[patterns/automated-dependency-updates]]: let a bot propose each small step, and let a person read and decide.
+It is Monday after a bad on-call week, and a team of six (made up, but you may know them) is looking at a scan result. A scan flags a library two minor versions behind. The fix is a one-line bump that someone could have merged in March, between two other tasks. Now the release notes cover two versions of changes, and a test fails that nobody can pin on either one. Nothing about the library was hard. The distance made it hard.
+
+That is the practical argument for small, frequent, boring upgrades. One step has a short list of changes and an easy rollback; five steps at once blur together, and when something breaks you cannot say which one did it. It is also the reasoning behind [[standards/dependency-update-policy]] and [[patterns/automated-dependency-updates]]: let a bot propose each small step, and let a person read it and decide.
 
 ## Semantic versioning, and its limits
 
-Semantic Versioning 2.0.0 (see Sources) describes a version as `MAJOR.MINOR.PATCH` and makes a promise about each part:
+Semantic Versioning 2.0.0 (see Sources) describes a version as `MAJOR.MINOR.PATCH`, and each part makes a promise. A patch bump, such as `1.4.2` to `1.4.3`, promises backwards-compatible bug fixes. A minor bump, `1.4.2` to `1.5.0`, promises new functionality that stays backwards compatible, so existing users should not need to change anything. A major bump, `1.4.2` to `2.0.0`, says the opposite: something you rely on may behave differently or be gone.
 
-- **Patch** (`1.4.2` to `1.4.3`): backwards-compatible bug fixes.
-- **Minor** (`1.4.2` to `1.5.0`): new functionality, backwards compatible. Existing users should not need to change anything.
-- **Major** (`1.4.2` to `2.0.0`): incompatible changes. Something you rely on may behave differently or be gone.
-
-Treat this as a promise to check, not a fact. Not every project follows it. Some projects bump the major version for marketing reasons, some ship breaking changes in a minor release, and some use dates or other schemes entirely. Kubernetes itself uses `1.MINOR.PATCH`, and its minor releases can remove deprecated APIs after the deprecation period, which is exactly why they need reading. So the rule is: the version number tells you what to read first, not whether to read.
+Treat that as a promise to check, not a fact. Plenty of projects do not keep it. Some bump the major version for marketing reasons, some ship breaking changes in a minor release, and some use dates or another scheme altogether. Kubernetes uses `1.MINOR.PATCH`, and its minor releases can remove deprecated APIs once the deprecation period is over, which is exactly why they need reading. So the version number tells you what to read first. It never tells you whether to read.
 
 ## Reading a dependency bot merge request
 
-A bot opens a merge request titled something like "Update dependency example-lib to v2.3.5". The change is usually a few lines, which makes it easy to approve without looking. What to read, in order:
+A bot opens a merge request titled something like "Update dependency example-lib to v2.3.5". The change is a few lines, and that is what makes it so easy to approve without looking. Here is what I would read, in this order.
 
-1. **The version bump itself.** Patch, minor or major, and from which version. A bump that skips several versions contains all of their changes.
-2. **The release notes or changelog between the two versions.** Many bots paste a summary into the merge request, but it can be truncated, so open the project's own release page. Look for headings such as "Breaking changes", "Deprecations", "Upgrade notes" or "Migration". Career 03 ([[learn/reading-official-docs-release-notes-and-source|Reading official docs, release notes and source]]) covers how to read them for the version you actually run.
-3. **The lock file diff.** The manifest may show one change while the lock file shows twenty, because transitive dependencies moved too. A new package you have never heard of, or a changed source URL, deserves a question.
-4. **What the pipeline proved.** Green tests prove what the tests cover. If nothing exercises the feature the release notes mention, a green pipeline proves nothing about it.
-5. **How you will roll back.** For an application dependency, usually reverting the merge request; for a deployed release, the rollback command you will practise below.
+Start with the bump itself: patch, minor or major, and from which version. A bump that skips several versions contains all of their changes. Then open the release notes or changelog between the two versions. Many bots paste a summary into the merge request, but it can be truncated, so go to the project's own release page and look for headings such as "Breaking changes", "Deprecations", "Upgrade notes" or "Migration". Career 03 ([[learn/reading-official-docs-release-notes-and-source|Reading official docs, release notes and source]]) covers how to read them for the version you actually run.
 
-Your team's rules for which updates merge automatically, which need a reviewer and how fast security fixes must land belong in a written policy, such as [[standards/dependency-update-policy]]. Do not invent them per merge request.
+Next comes the lock file diff. The manifest may show one change while the lock file shows twenty, because transitive dependencies moved too, and a package you have never heard of, or a changed source URL, deserves a question. After that, ask what the pipeline actually proved. Green tests prove what the tests cover; if nothing exercises the feature the release notes mention, green proves nothing about it. Last, know how you will roll back. For an application dependency that is usually reverting the merge request, and for a deployed release it is the rollback command you will practise below.
+
+Your team's rules for which updates merge automatically, which need a reviewer and how fast a security fix must land belong in a written policy, such as [[standards/dependency-update-policy]]. Do not invent them per merge request.
 
 ## Kubernetes API deprecations
 
-Kubernetes changes its API in the open. A beta API version is deprecated, a replacement version is introduced, and after a period the old version stops being served. Manifests, Helm charts and operators that still send the old version fail after the upgrade that removes it, even though they worked the day before.
+Kubernetes changes its API in the open. A beta version is deprecated, a replacement is introduced, and after a period the old version stops being served. Manifests, Helm charts and operators that still send the old version fail after the upgrade that removes it, even though they worked the day before. It is the classic upgrade surprise, and it is almost always avoidable.
 
-The Kubernetes **Deprecated API Migration Guide** (see Sources) lists, per release, which API versions were removed and what to use instead. The habit is: before upgrading a cluster to the next minor version, read the guide for that release and check your manifests, charts and installed tools against it.
+The Kubernetes Deprecated API Migration Guide (see Sources) lists, per release, which API versions were removed and what to use instead. Before upgrading a cluster to the next minor version, read the guide for that release and check your manifests, charts and installed tools against it.
 
-The cluster can also tell you. The API server exposes a metric, `apiserver_requested_deprecated_apis`, which reports deprecated API versions that clients have requested; the deprecation guide describes it. A fresh lab cluster may well print nothing, which is a fine result. On a long-lived cluster, a row there means some client is still using a version on its way out, and the metric labels tell you which resource and version. Finding that client is your next job: a chart, a script or an operator.
+The cluster can help too. The API server exposes a metric, `apiserver_requested_deprecated_apis`, which reports deprecated API versions that clients have requested; the deprecation guide describes it. A fresh lab cluster may well print nothing, and that is a fine result. On a long-lived cluster a row means some client still uses a version on its way out, and the labels tell you which resource and version. Finding that client is your next job: a chart, a script or an operator.
 
 ## End-of-life tracking with a small register
 
-An end-of-life (EOL) date is the day a version stops receiving fixes. You will not remember dozens of them, so write them down. The register can be tiny: product, version, end-of-life date and owner, in a file, a spreadsheet or the wiki. What matters is that someone owns it and looks at it on a schedule, and that anything ending within your planning window (say, the next 90 days) gets a ticket.
+An end-of-life (EOL) date is the day a version stops receiving fixes. You will not remember dozens of them, so write them down. The register can be tiny: product, version, end-of-life date and owner, in a file, a spreadsheet or the wiki. What matters is that someone owns it, looks at it on a schedule, and opens a ticket for anything ending inside your planning window, say the next 90 days. A register nobody owns is just a list of dates that pass quietly.
 
-[[management/end-of-life-tracking-platform-versions]] describes how a team runs this at platform scale. For the dates themselves, the vendor's page is the source of truth: for Kubernetes, the Releases page; for other products, their own support policy. The site endoflife.date collects dates for many products in one place and is a convenient starting point, but it is a third party: check any date that matters against the vendor before you plan around it, and note which source you used.
+[[management/end-of-life-tracking-platform-versions]] describes how a team runs this at platform scale. For the dates themselves, the vendor's page is the source of truth: for Kubernetes, the Releases page; for other products, their own support policy. The site endoflife.date collects dates for many products in one place and makes a convenient starting point, but it is a third party. Check any date that matters against the vendor before you plan around it, and note which source you used.
 
-Do not forget what sits underneath your clusters. In the lab, kind clusters are not upgraded in place. You recreate them with a new node image, and the kind documentation (see Sources) describes the images and how to choose one. That is a lab convention, not production advice: for managed clusters, see the runbooks in Senior reading.
+Remember what sits underneath your clusters too. In the lab, kind clusters are not upgraded in place; you recreate them with a new node image, and the kind documentation (see Sources) describes the images and how to choose one. That is a lab convention, not production advice. For managed clusters, see the runbooks in Senior reading.
 
 ## Upgrading and rolling back a Helm release
 
-`helm upgrade` renders the chart with the new chart version or values, applies the result, and records a new **revision** in the release history. `helm rollback` does not rewind history: it creates a new revision whose content is a copy of an earlier one. That is why history only ever grows, and why `helm history` is the first command to run when an upgrade goes wrong.
+`helm upgrade` renders the chart with the new chart version or values, applies the result and records a new **revision** in the release history. `helm rollback` does not rewind anything: it creates a new revision whose content is a copy of an earlier one. History only ever grows, which is why `helm history` is the first command to run when an upgrade goes wrong.
 
-Two flags matter for a safe upgrade. `--wait` makes Helm wait for the resources to become ready, and `--timeout` limits how long. Without them an upgrade can report success while the new Pods are still crashing. Helm 3 and Helm 4 differ in some flags and messages around waiting and automatic rollback (see [[learn/helm-basics-and-capstone]] near its end), so run `helm version --short` and read `helm upgrade --help` for the version you have; the Sources link to the upgrade and rollback documentation.
+Two flags matter for a safe upgrade. `--wait` makes Helm wait for the resources to become ready, and `--timeout` limits how long. Without them an upgrade can report success while the new Pods are still crashing, and your pipeline goes green on a broken release. Helm 3 and Helm 4 differ in some flags and messages around waiting and automatic rollback (see [[learn/helm-basics-and-capstone]] near its end), so run `helm version --short` and read `helm upgrade --help` for the version you have. The Sources link to the upgrade and rollback documentation.
 
 ## Hands-on exercises
 
@@ -202,14 +198,13 @@ Run these in Lab B. Exercises 1, 2, 3 and 6 write only to files under `~/career-
 
 ## Common mistakes
 
-- **Trusting the version number.** Why it bites: not every project follows semantic versioning, so a minor bump can break you. Fix: read the release notes whatever the number says.
-- **Merging a bot merge request on a green pipeline alone.** Why it bites: tests cover only what they cover, and the lock file can move far more than the manifest shows. Fix: read the notes and the lock file diff.
-- **Skipping several versions at once.** Why it bites: the changes mix, and a failure cannot be traced to one step. Fix: upgrade in small steps, or read every step's notes.
-- **Upgrading the cluster before checking deprecated APIs.** Why it bites: charts and tools using a removed API fail after the upgrade. Fix: read the deprecation guide for the target release and check first.
-- **An upgrade without `--wait` and a timeout.** Why it bites: the pipeline reports success on a release that is still broken. Fix: always wait, with a bound.
-- **Treating a rollback as a rewind.** Why it bites: a rollback creates a new revision, and data changes made by the new version do not undo themselves. Fix: know what the release changes outside Kubernetes before relying on rollback.
-- **Trusting a third-party EOL date.** Why it bites: it may be out of date or wrong for your distribution. Fix: confirm against the vendor and record the source.
-- **A register nobody owns.** Why it bites: dates pass unnoticed. Fix: name an owner and review the list on a schedule.
+The first mistake is trusting the version number. Not every project follows semantic versioning, so a minor bump can break you; read the release notes whatever the number says. Its close cousin is merging a bot merge request on a green pipeline alone. Tests cover only what they cover, and the lock file can move far more than the manifest shows, so read the notes and the lock file diff as well.
+
+Skipping several versions at once bites because the changes mix and a failure cannot be traced to one step, so upgrade in small steps or read every step's notes. In the same way, upgrading the cluster before checking deprecated APIs means charts and tools that use a removed API fail afterwards. Read the deprecation guide for the target release first.
+
+An upgrade without `--wait` and a timeout lets the pipeline report success on a release that is still broken, so always wait, with a bound. Treating a rollback as a rewind is subtler: a rollback creates a new revision, and data changes made by the new version do not undo themselves. Know what the release changes outside Kubernetes before you lean on rollback.
+
+On the register side, a third-party EOL date may be out of date or wrong for your distribution, so confirm it against the vendor and record the source. And a register nobody owns lets dates pass unnoticed, so name an owner and review the list on a schedule.
 
 ## Check your understanding
 

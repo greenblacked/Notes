@@ -9,7 +9,7 @@ tags:
   - team-process
   - kubernetes
 created: 2026-12-02
-modified: 2026-12-02
+modified: 2026-12-03
 draft: false
 ---
 
@@ -32,24 +32,19 @@ This lesson is about the human side of delivery: finding the need behind a reque
 
 Requests reach a platform team through several doors: a ticket, a chat message, a hallway ask, a manager's "can you just...", and follow-ups from incidents. Chat and hallway asks are fast and friendly, but they leave no record, no owner and no priority. Two people can ask for conflicting things on the same day, and nobody can see the queue.
 
-**Intake** is the agreed way a request becomes work: one place to ask, a minimum of information, a visible queue, and a known person who triages it. It is not bureaucracy for its own sake. It makes the team's capacity visible, so that "no" and "not yet" are decisions about a list rather than about a person. The team-level view, including how a platform team treats its users as customers, is in [[management/platform-team-operating-model]].
+Intake is the agreed way a request becomes work: one place to ask, a minimum of information, a visible queue, and a known person who triages it. It is not bureaucracy for its own sake. It makes the team's capacity visible, so that "no" and "not yet" are decisions about a list rather than about a person. The team-level view, including how a platform team treats its users as customers, is in [[management/platform-team-operating-model]].
 
-A friendly habit that works with any door: when a request arrives somewhere informal, thank the person and say "I will write that up as a ticket so it does not get lost; can you confirm it looks right?". The ticket is the record, and the chat is only the conversation.
+A habit that works with any door: when a request arrives somewhere informal, thank the person and say "I will write that up as a ticket so it does not get lost; can you confirm it looks right?". The ticket is the record, and the chat is only the conversation.
 
 ## Find the need behind the request
 
-People ask for solutions, not needs. "Give me cluster-admin" is a solution. The need might be "I cannot see why my pod restarts" or "I need to run a one-off migration before Friday". If you build the requested solution without asking, you may grant far more than is needed, or something that does not solve the problem.
+People ask for solutions, not needs. "Give me cluster-admin" is a solution. The need might be "I cannot see why my pod restarts" or "I need to run a one-off migration before Friday". If you build the requested solution without asking, you may grant far more than is needed, or something that does not solve the problem at all.
 
-Ask a few short questions, in a friendly tone:
+A developer pings you (an imagined message, but you will recognise it) late on a Friday: "I need cluster-admin, my service keeps restarting." If you say yes, you have handed over the keys to every namespace to fix a problem you do not understand yet. Two short questions change the picture. What are you trying to see? "Why it restarts, and I cannot read the logs or the events." Who is affected? "Only my team, in our dev namespace." The need turns out to be read access to one namespace, which you can give in minutes, and the developer is happier than they would have been waiting on a broad grant that security would probably have bounced on Monday.
 
-- **What problem are you trying to solve?** Ask for the symptom or the goal, not the tool.
-- **By when, and why that date?** A real deadline (a launch, a contract) is different from a habit.
-- **Who is affected?** One developer, one team, customers.
-- **What have you tried?** It shows what they already know and saves repeating it.
+So ask a few short questions, in a friendly tone. What problem are you trying to solve? You want the symptom or the goal, not the tool. By when, and why that date? A real deadline, such as a launch or a contract, is different from a habit. Who is affected: one developer, one team, customers? And what have you tried? That shows what they already know and saves repeating it.
 
 The "five whys" technique helps lightly: ask "why do you need that?" until you reach something you can act on. Do not turn it into an interrogation, and do not insist on exactly five; two or three usually reach the need. Mike Cohn's _User Stories Applied_ (see Sources) is a book-length treatment of finding the need behind a request and writing it down from the user's point of view.
-
-Example, illustrative: "I need cluster-admin" becomes, after two questions, "my service restarts and I cannot see the logs or the events in my namespace". That need can be met with read access to one namespace, in minutes.
 
 ## A usable ticket
 
@@ -86,34 +81,25 @@ Who does the work, and who the requester is.
 A date, and why that date matters. "None" is a valid answer.
 ```
 
-Two parts do most of the work. **Acceptance criteria** let the requester and the engineer agree on done before the work starts. **Out of scope** is how you say no to extras politely and in writing. If the requester cannot fill in the need, the request is not ready, and asking for it is part of the job.
+Two parts do most of the work. Acceptance criteria let the requester and the engineer agree on done before the work starts. Out of scope is how you say no to extras politely and in writing. If the requester cannot fill in the need, the request is not ready, and asking for it is part of the job.
 
 ## Agree the definition of done
 
 Before you start, read the acceptance criteria back to the requester in plain words: "I will have given your team read access to the pods, logs and events in `payments-dev`, and you will have checked you can see the logs. Is that right?". Wait for a yes. Then done is a shared fact, not your opinion.
 
-Done should be something a person can check: "the developer can read the logs of their pods in their namespace" is checkable; "improve debugging access" is not. If the requester later asks for more, that is a new request with its own ticket, not a quiet extension of the old one. This is the same discipline as the done criteria in [[learn/breaking-down-and-estimating-infrastructure-work|Career 07: Breaking down and estimating infrastructure work]].
+Done should be something a person can check. "The developer can read the logs of their pods in their namespace" is checkable; "improve debugging access" is not. If the requester later asks for more, that is a new request with its own ticket, not a quiet extension of the old one. It is the same discipline as the done criteria in [[learn/breaking-down-and-estimating-infrastructure-work|Career 07: Breaking down and estimating infrastructure work]].
 
 ## Saying no, with a reason and an alternative
 
-Sometimes the answer to a request, as asked, is no. Good reasons are usually one of three kinds:
+Sometimes the answer to a request, as asked, is no. The good reasons are usually one of three kinds. Security: the request grants more access or exposure than the need requires, and least privilege applies even to colleagues you trust, because access outlives the task. Capacity: the team cannot do it in the requested time without dropping something else. Priority: something more important is in the queue.
 
-- **Security.** The request grants more access or exposure than the need requires. Least privilege is the reason, and it applies to colleagues you trust, because access outlives the task.
-- **Capacity.** The team cannot do it in the requested time without dropping something else.
-- **Priority.** Something more important is in the queue.
-
-A good no has four parts: the **reason** in one sentence, an **alternative** that meets the need, **how to ask for more** if the alternative is not enough, and **by when** you will do the alternative. "No, because policy" is a wall. "Not cluster-admin, because it can read every secret in the cluster; here is read access to your namespace today, and tell me what is still missing" is a path.
+A good no has four parts: the reason in one sentence, an alternative that meets the need, how to ask for more if the alternative is not enough, and by when you will do the alternative. "No, because policy" is a wall. "Not cluster-admin, because it can read every secret in the cluster; here is read access to your namespace today, and tell me what is still missing" is a path.
 
 On priority, be clear about who decides. The engineer who receives a request does not decide its importance against other teams' work; the person who owns priorities does, usually the team lead or product owner of the platform team. If a requester disagrees, the polite route is to escalate the trade-off, not the person: "These two requests collide, and both are important. Can you and the other team lead agree the order, or tell me which one wins?". Do it in the open, with the facts, and with both requesters aware. For how trade-offs are weighed, see [[management/planning-and-prioritization]]; for the wording and the audience, see [[management/stakeholder-communication]].
 
 ## Follow up and close the loop
 
-Work is not finished when the change is made; it is finished when the requester knows. Close the loop:
-
-1. Tell the requester what was done, in the terms of their acceptance criteria.
-2. Ask them to check it, and wait for a yes.
-3. Record anything that surprised you (a missing doc, a repeated request) where the team will see it.
-4. Close the ticket with a one-line summary and a link to what changed.
+Work is not finished when the change is made; it is finished when the requester knows. Tell them what was done, in the terms of their acceptance criteria, ask them to check it, and wait for a yes. Record anything that surprised you, such as a missing doc or a repeated request, where the team will see it. Then close the ticket with a one-line summary and a link to what changed.
 
 If you said "by Thursday" and it will slip, say so before Thursday. A request that goes silent teaches people to chase you, and chasing is the real cost of poor intake.
 
@@ -241,13 +227,19 @@ Files go under `~/career-lab/intake`. Exercises 3 and 5 use the kind cluster `la
 
 ## Common mistakes
 
-- **Building the requested solution without asking for the need.** Why it bites: you grant too much, or solve the wrong problem. Fix: ask what problem, by when, who is affected and what they tried.
-- **Taking requests only in chat.** Why it bites: no record, no owner, no visible queue. Fix: write a ticket and confirm it with the requester.
-- **A ticket with no acceptance criteria.** Why it bites: done is an opinion, and the requester and you disagree at the end. Fix: agree checkable criteria before starting.
-- **A flat no.** Why it bites: the requester has a real need and now goes around you. Fix: give the reason, an alternative, how to ask for more and a date.
-- **Deciding priority alone.** Why it bites: one engineer's guess overrides another team's deadline. Fix: escalate the trade-off to whoever owns priorities, in the open.
-- **Silent slips.** Why it bites: people chase you and stop trusting dates. Fix: say before the date that it will move, and why.
-- **Closing without the requester's confirmation.** Why it bites: the need may still be unmet. Fix: ask them to check against the criteria, then close.
+Building the requested solution without asking for the need means you grant too much or solve the wrong problem. Ask what the problem is, by when, who is affected and what they tried.
+
+Taking requests only in chat leaves no record, no owner and no visible queue. Write a ticket and confirm it with the requester.
+
+A ticket with no acceptance criteria makes done an opinion, and you and the requester disagree at the end. Agree checkable criteria before starting.
+
+A flat no sends someone with a real need around you. Give the reason, an alternative, how to ask for more and a date.
+
+Deciding priority alone lets one engineer's guess override another team's deadline. Escalate the trade-off to whoever owns priorities, in the open.
+
+Silent slips make people chase you and stop trusting your dates. Say before the date that it will move, and why.
+
+Closing without the requester's confirmation leaves the need possibly unmet. Ask them to check against the criteria, then close.
 
 ## Check your understanding
 
