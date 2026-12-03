@@ -6,7 +6,7 @@ tags:
   - ai
   - reliability
 created: 2026-10-26
-modified: 2026-11-24
+modified: 2026-12-03
 draft: false
 ---
 
@@ -43,7 +43,19 @@ Typical failures are dropped webhook events, token pagination limits, clock skew
 - Are tests included for missed events, out-of-order updates, deleted records and source outages?
 - Can a source owner confirm that the chosen freshness objective is appropriate to impact?
 
+## Evidence available at decision time
+
+An incident reviewer asks why the assistant recommended a tag rollback at 09:05. The new digest procedure took effect at 09:00, but the index first saw it at 09:12. Run two queries over the same immutable revisions. For the first, use the incident time as both the effective time and the knowledge cutoff. For the second, retain the effective time and move the knowledge cutoff beyond ingestion. The difference tells you whether replaying today's index would silently rewrite the incident record.
+
+Keep effective interval, first-observed time, last owner review and source revision as separate fields. A correction can arrive today with an effective date last week. If two authoritative records overlap, send that interval to the source owner. If no revision qualifies, surface the gap to the operator. An ingestion heartbeat alone cannot show which revision was eligible.
+
+For recovery, rebuild a shadow index and replay queries immediately before, at and after the policy boundary. Include the delayed-ingestion interval. Switch reads only after citation IDs and gap decisions match the expected timeline. Keep the prior generation available for historical reconstruction.
+
+Run the offline exercise in [[learn/ai/retrieval-freshness|AI 06: Retrieve evidence as of a given time]].
+
 ## Sources
+
+- [BigQuery CDC freshness and apply watermarks](https://docs.cloud.google.com/bigquery/docs/change-data-capture).
 
 - [Generative AI with RAG](https://docs.cloud.google.com/architecture/rag-reference-architectures): Google Cloud architecture index; its fetched page says last reviewed 2025-09-22. Treat architecture guidance as an example rather than a freshness SLA.
 - [RAG infrastructure for generative AI using Agent Platform and Vector Search](https://docs.cloud.google.com/architecture/gen-ai-rag-vertex-ai-vector-search): Google Cloud reference architecture page, last reviewed 2026-10-16 on the fetched page; illustrates ingestion and serving flow, not source authority semantics.

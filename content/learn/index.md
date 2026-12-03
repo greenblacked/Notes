@@ -357,11 +357,17 @@ Five additional lessons teach AI use as an engineering skill: understand the mec
 | [[learn/ai/evaluation-lab\|AI 04: Measure answer quality with a small evaluation set]]      | After AI 03                                 | Fixed cases, 18 baseline results and a regression comparison                  |
 | [[learn/ai/capstone\|AI 05: Deliver a reviewable incident-assistant capstone]]              | After AI 01–04 and Incidents 02             | Reviewed scope, evaluation report, manual baseline and tested prompt rollback |
 
-Allow roughly 13 to 16 additional hours, including review, spread over two to four weeks. These are rough planning estimates. Start AI 01 early; return to the later lessons once their prerequisites are comfortable. Without access to an approved chat tool you can prepare every fixture, but you cannot complete AI 04, AI 05 or the track.
+Allow roughly 13 to 16 additional hours, including review, spread over two to four weeks. These are rough planning estimates. Start AI 01 early; return to the later lessons once their prerequisites are comfortable. Without access to an approved chat tool you can prepare every fixture, but you cannot complete AI 04, AI 05 or the foundation milestone.
 
 **Self-assessment:** can you distinguish a supplied fact from an inference, explain why a retrieved document may not answer a question, refuse an unsupported fix, and show a failed evaluation case? Score each with the scale above (0 I have not done it … 3 I could teach it): fact versus inference (AI 01), retrieved but not answering (AI 03), refusing an unsupported fix (AI 02), showing a failed evaluation case (AI 04). At 0–1 take the lesson; at 2 attempt its exercise first; at 3 show its pass evidence and move on.
 
-**Completion milestone:** a peer can reproduce your synthetic incident evaluation, trace accepted claims to sources and check your prompt rollback. A polished answer without these artifacts does not complete the track. Keep failed runs. Never paste secrets or credentials into any AI tool, approved or not. Keep customer data, internal hostnames and real employer configuration out of any tool your employer has not approved for that data class, and treat generated commands as untrusted until you understand and have tested them in your lab.
+**Foundation completion milestone:** a peer can reproduce your synthetic incident evaluation, trace accepted claims to sources and check your prompt rollback. A polished answer without these artifacts does not complete the track. Keep failed runs. Never paste secrets or credentials into any AI tool, approved or not. Keep customer data, internal hostnames and real employer configuration out of any tool your employer has not approved for that data class, and treat generated commands as untrusted until you understand and have tested them in your lab.
+
+### Offline platform labs
+
+The five foundation lessons, including the capstone, take an estimated 13 to 16 hours. These additional labs can be taken individually with Python 3, including without an approved chat tool. For each one, keep the failed case, the corrected outcome and the operator decision it supports.
+
+- [[learn/ai/retrieval-freshness|AI 06: Retrieve evidence as of a given time]] (after AI 03). Keep: evidence timeline and freshness decision.
 
 For advanced production designs after the labs, continue with [[ai/index|AI in DevOps]]. The owner's skills catalogue is at <https://ai.szolotov.com>.
 

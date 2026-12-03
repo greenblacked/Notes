@@ -5,7 +5,7 @@ tags:
   - ai
   - meta
 created: 2026-10-17
-modified: 2026-11-25
+modified: 2026-12-03
 draft: false
 ---
 
@@ -13,9 +13,15 @@ These notes cover using AI agents and assistants in delivery and operations with
 
 ## Start here
 
-New to AI? Take [[learn/index#AI practice track|the five-lesson AI practice track]]: fundamentals, evidence-based troubleshooting, a dependency-free retrieval lab, evaluation and an incident-assistant capstone. Each lesson has prerequisites, exercises, failure checks and pass criteria.
+New to AI? Take [[learn/index#AI practice track|the AI practice track]]: fundamentals, evidence-based troubleshooting, a dependency-free retrieval lab, evaluation and an incident-assistant capstone. Each lesson has prerequisites, exercises, failure checks and pass criteria.
 
 Then read these four, in order: [[effective-prompting-for-operations-work|prompting for operations work]], [[securing-ai-agents-in-ci-and-cloud|securing agents with repository or cloud access]], [[ai-generated-code-policy-and-provenance|the policy for AI-generated code]] and [[ai-system-threat-modeling|threat modeling AI-enabled systems]]. The sections below follow the same path: adopt, run safely, review, operate, then design, secure, evaluate and run the platform.
+
+## Platform decisions to rehearse
+
+Use these field exercises to connect a production decision to evidence you can reproduce locally.
+
+- [[ai/knowledge-freshness-and-invalidation|Evidence available at decision time]]. Practice with [[learn/ai/retrieval-freshness|AI 06]].
 
 ## Adopting AI in a team
 
