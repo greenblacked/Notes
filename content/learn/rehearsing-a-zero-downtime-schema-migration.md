@@ -382,12 +382,16 @@ Run these in Lab A, on a machine where Docker works. They are zsh and Bash compa
          ddl_try=$((ddl_try + 1)); sleep 2
        fi
      done
-     [ "$ddl_ok" = yes ] || echo "gave up after $ddl_max attempts on: $ddl_sql. Find the blocker with the queue query from exercise 4." >&2
+     if [ "$ddl_ok" != yes ]; then
+       echo "gave up after $ddl_max attempts on: $ddl_sql. Find the blocker with the queue query from exercise 4." >&2
+       return 1
+     fi
    }
 
-   run_ddl "ALTER TABLE orders ADD COLUMN status_code smallint"
-   run_ddl "ALTER TABLE orders DROP COLUMN status_code"
-   run_ddl "ALTER TABLE orders ADD COLUMN status_code smallint"
+   run_ddl "ALTER TABLE orders ADD COLUMN status_code smallint" \
+     && run_ddl "ALTER TABLE orders DROP COLUMN status_code" \
+     && run_ddl "ALTER TABLE orders ADD COLUMN status_code smallint" \
+     || echo "stopped: a step did not finish, so the schema is not in the state the next step expects" >&2
    ```
 
    Expected output for each call (illustrative):
@@ -404,7 +408,7 @@ Run these in Lab A, on a machine where Docker works. They are zsh and Bash compa
    Time: 4.812 ms
    ```
 
-   The second call is the rollback, and its time goes in the report. To watch the retry fire, hold a read open in another terminal as in exercise 5, run `run_ddl`, let two attempts fail, then roll the reader back. If you see something else: a `lock_timeout` of `0` means the setting did not reach the statement, and you do not go on until it prints `2s`. `already exists` after the third call means the second failed, so check with `\d orders`.
+   The second call is the rollback, and its time goes in the report. The helper returns 1 once the attempts run out, and the `&&` chain stops there, so a failed expand never runs the rollback against a column that was not added. To watch the retry fire, hold a read open in another terminal as in exercise 5, run `run_ddl`, let two attempts fail, then roll the reader back. If you see something else: a `lock_timeout` of `0` means the setting did not reach the statement, and you do not go on until it prints `2s`. `already exists` after the third call means the second failed, so check with `\d orders`.
 
 7. **Build the index, check it, time its rollback.** A concurrent build cannot run in a transaction block, which `psql -c` respects because each `-c` is its own command.
 
@@ -547,9 +551,12 @@ Run these in Lab A, on a machine where Docker works. They are zsh and Bash compa
     UPDATE orders SET status_code = :st WHERE id = :oid;
     END;
     EOF
-    run_ddl "ALTER TABLE orders ALTER COLUMN status DROP NOT NULL"
-    start_load write_new.sql
-    sleep 15
+    if run_ddl "ALTER TABLE orders ALTER COLUMN status DROP NOT NULL"; then
+      start_load write_new.sql
+      sleep 15
+    else
+      echo "DROP NOT NULL did not apply; not starting the new-write load" >&2
+    fi
 
     NULLS="$(labsql -q -t -A -c "SELECT count(*) FROM orders WHERE status_code IS NULL" | tail -n 1)"
     [ "$NULLS" = 0 ] && echo "gate: backfill complete" || echo "gate FAILED: $NULLS rows have no status_code" >&2
