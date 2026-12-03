@@ -152,7 +152,13 @@
         "writing-a-postmortem-people-actually-read",
         "reading-a-terraform-plan-like-a-reviewer",
         "git-history-archaeology-for-operators",
-        "building-a-personal-ops-toolkit-of-scripts-and-aliases"
+        "building-a-personal-ops-toolkit-of-scripts-and-aliases",
+        "writing-incident-status-updates-under-pressure",
+        "building-a-business-case-for-a-cost-saving",
+        "building-a-searchable-personal-knowledge-base",
+        "tracing-a-request-through-a-kubernetes-cluster-in-a-lab",
+        "strace-and-lsof-for-operators",
+        "running-a-game-day-in-a-lab"
       ]
     }
   ]

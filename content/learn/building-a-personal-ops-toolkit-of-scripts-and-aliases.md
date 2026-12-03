@@ -775,7 +775,7 @@ Run these on any macOS or Linux machine. They work in zsh and Bash, none of the 
 
 ## Next steps
 
-This is an optional Going deeper lesson of Stage 11. It is the last optional lesson of the path. Previous optional lesson: [[learn/git-history-archaeology-for-operators|Career 30: Git history archaeology for operators]].
+This is an optional Going deeper lesson of Stage 11. Previous optional lesson: [[learn/git-history-archaeology-for-operators|Career 30: Git history archaeology for operators]]. Next optional lesson: [[learn/writing-incident-status-updates-under-pressure|Career 32: Writing incident status updates and stakeholder messages]].
 
 Senior reading: [[standards/bash-scripts]] for the script standard behind the review rules, [[standards/scheduled-jobs-standard]] before any unattended job, [[standards/production-change-checklist]] for the gates a bigger change needs, [[learn/text-and-data-tools|Linux 03: Text and data tools]] for the `jq` the tools use, [[learn/rbac-roles-bindings-and-least-privilege|Kubernetes 07]] for the least-privilege kubeconfig user a toolkit should run as, [[learn/reading-and-writing-an-rfc-for-a-risky-change|Career 23: Reading and writing an RFC for a risky change]] for deciding what is too risky to automate, and [[learn/python-for-ops|Scripting 03: Python for ops]] for when shell stops being the right tool. Back to [[learn/index|the learning path]].
 

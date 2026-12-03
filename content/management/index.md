@@ -55,6 +55,7 @@ These notes cover the engineering manager's side of a platform or DevOps team. T
 - [[team-health-checks|Running team health checks in a platform team]]: a recurring team-owned health check with self-rated dimensions, run in a retrospective, with action on red areas and no manager scorecards.
 - [[leave-coverage-and-return-from-absence|Leave coverage and return from long absence]]: plan cover for parental leave, sabbaticals and long sick leave, hand over services and on-call, and re-onboard on return.
 - [[when-a-key-engineer-leaves-suddenly|When a key engineer leaves suddenly]]: Handle a key engineer's resignation or sudden absence: the first 48 hours, fast knowledge capture, rota and access changes, morale and the bus-factor fix.
+- [[supporting-an-engineer-through-a-personal-crisis|Supporting an engineer through bereavement, illness or a family crisis]]: Hold the first conversation, say what you can and cannot offer, keep the reason private, agree check-ins and protect the team without naming why.
 - [[protecting-your-own-load-as-a-lead|Protecting your own load as an engineering manager or tech lead]]: spot and cut a lead's hidden overload: IC work on the critical path, role switching and being the on-call of last resort.
 - [[burnout-spotting-and-recovery-on-a-platform-team|Spotting burnout early on a platform team and helping people recover]]: read work-pattern signals on an infra team early, act on load before diagnosis, hold the conversation, change the workload and plan a recovery.
 - [[tech-lead-succession-and-bench|Coaching a first-time tech lead and building a succession bench]]: onboard a first-time tech lead, hand over the lead's work in stages and plan succession so the team never depends on one lead.
@@ -101,6 +102,13 @@ These notes cover the engineering manager's side of a platform or DevOps team. T
 - [[platform-adoption-when-teams-resist|Platform adoption when product teams resist]]: diagnose why teams avoid a golden path or mandated tool, choose between help, incentives and sunset dates, and know when to stop.
 - [[saying-no-and-managing-the-platform-intake-queue|Saying no and managing the platform intake queue]]: handle a flood of requests to a platform team with triage rules, reasoned declines, one visible queue, an arbiter and a plain escalation route.
 - [[sunsetting-a-platform-you-built|Sunsetting a platform you built yourself]]: decide to retire your own service, admit the mistake openly, look after the people who built it and lead the retirement.
+- [[learning-budget-and-growth-time-fairly|Designing a fair learning budget and growth time]]: set money and protected time for learning on a platform team, check where it goes by seniority, measure without surveillance and handle abuse and cuts.
+- [[capacity-decisions-hire-contract-or-automate|Hire, contract, automate or cut: adding capacity to a platform team]]: Choose how to add platform team capacity: hire, contract, automate or cut scope, with lead times, onboarding drag, a worked comparison and a decision record.
+- [[leading-through-shifting-strategy-and-ambiguity|Leading when the direction above keeps changing]]: Translate shifting strategy for your team: fix a small stable core, plan in short bets, batch changes, escalate for a decision and watch your own stress.
+- [[recovering-from-a-failed-platform-launch|Recovering from a failed platform launch]]: Run an honest retrospective after a platform launch or migration flops publicly, decide what to keep, reset customer teams, brief upward, rebuild credibility.
+- [[running-a-hackathon-or-innovation-week-for-a-platform-team|Running a hackathon or innovation week for a platform team]]: Run a hackathon or innovation week on a platform team without derailing operations: scope, on-call cover, picking ideas, triage afterwards and failure modes.
+- [[service-handover-between-teams|Handing a production service to another team]]: Transfer a production service between teams with proof of readiness, a shadow period that ends, signed debt decisions, a joint cutover and a plan for pushback.
+- [[writing-an-exit-plan-for-a-critical-vendor|Writing and rehearsing an exit plan for a critical vendor]]: Turn an exit plan for a critical SaaS or cloud vendor into a tested one: lock-in inventory, triggers, export tests, cost, notice dates and when to leave.
 
 ## Operations
 
