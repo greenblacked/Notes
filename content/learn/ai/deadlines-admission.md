@@ -10,7 +10,7 @@ modified: 2026-12-03
 draft: false
 ---
 
-[[learn/index#AI practice track|Track overview]] · [[learn/ai/replay-safe-retries|Previous: AI 09]]
+[[learn/index#AI practice track|Track overview]] · [[learn/ai/replay-safe-retries|Previous: AI 09]] · [[learn/ai/cost-reconciliation|Next: AI 11]]
 
 > [!info] Level: middle | Time: about 1 h | You need: [[learn/ai/replay-safe-retries|AI 09]] | Lab: Python 3, standard library only
 
@@ -78,7 +78,7 @@ Run the fixture and boundary extension; specify a queue limit, a rejection respo
 
 ## Next steps
 
-See [[ai/inference-batching-and-queueing|inference queueing]] and [[ai/rate-limits-backpressure-and-queue-design|backpressure]]. Continue to the next platform lab when available.
+See [[ai/inference-batching-and-queueing|inference queueing]] and [[ai/rate-limits-backpressure-and-queue-design|backpressure]]. Continue to [[learn/ai/cost-reconciliation|AI 11: Reconcile cost with usage]].
 
 ## Sources
 

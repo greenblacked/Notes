@@ -26,6 +26,7 @@ Use these field exercises to connect a production decision to evidence you can r
 - [[ai/model-calibration-and-abstention|Review the human workload before moving a threshold]]. Practice with [[learn/ai/abstention-coverage|AI 08]].
 - [[ai/llm-retry-timeout-and-circuit-breaker-policy|Reconcile a lost acknowledgement]]. Practice with [[learn/ai/replay-safe-retries|AI 09]].
 - [[ai/rate-limits-backpressure-and-queue-design|Reject work that cannot finish before the caller leaves]]. Practice with [[learn/ai/deadlines-admission|AI 10]].
+- [[ai/token-usage-metering-and-chargeback|Close an invoice period with an explicit residual]]. Practice with [[learn/ai/cost-reconciliation|AI 11]].
 
 ## Adopting AI in a team
 

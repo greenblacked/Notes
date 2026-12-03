@@ -31,6 +31,7 @@ After the foundation, choose a lab by the decision you need to make. Each uses s
 - [[learn/ai/abstention-coverage|AI 08: Measure abstention and coverage]]
 - [[learn/ai/replay-safe-retries|AI 09: Make tool retries replay-safe]]
 - [[learn/ai/deadlines-admission|AI 10: Bound deadlines and queue admission]]
+- [[learn/ai/cost-reconciliation|AI 11: Reconcile estimated cost with usage]]
 
 ## After the track
 

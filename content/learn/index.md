@@ -372,6 +372,7 @@ The five foundation lessons, including the capstone, take an estimated 13 to 16 
 - [[learn/ai/abstention-coverage|AI 08: Measure abstention and coverage]] (after AI 04). Keep: coverage, error and referral counts.
 - [[learn/ai/replay-safe-retries|AI 09: Make tool retries replay-safe]] (after AI 01). Keep: replay trace and effect count.
 - [[learn/ai/deadlines-admission|AI 10: Bound deadlines and queue admission]] (after AI 09). Keep: admission decisions with remaining budgets.
+- [[learn/ai/cost-reconciliation|AI 11: Reconcile estimated cost with usage]] (after AI 04). Keep: usage ledger with reconciled and unmatched amounts.
 
 For advanced production designs after the labs, continue with [[ai/index|AI in DevOps]]. The owner's skills catalogue is at <https://ai.szolotov.com>.
 
