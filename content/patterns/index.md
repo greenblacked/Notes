@@ -5,7 +5,7 @@ tags:
   - patterns
   - meta
 created: 2026-10-10
-modified: 2026-12-02
+modified: 2026-12-03
 draft: false
 ---
 
@@ -89,6 +89,7 @@ A pattern is a repeatable solution to a recurring problem, with enough detail to
 - [[gcp-audit-logs-siem|GCP audit logs and SIEM feeds]]: route Cloud Audit Logs, GKE audit logs and Security Command Center findings to a central project and a SIEM, with locked retention, cost control and detection filters.
 - [[secret-rotation-without-downtime|Rotating application secrets without downtime]]: rotate credentials with overlapping validity: add the new version, roll consumers, then revoke the old one, across Secret Manager and External Secrets.
 - [[honeytokens-and-canary-credentials|Honeytokens and canary credentials: detect a leaked credential at its first use]]: plant decoy service account keys with no permissions and alert on any use, to catch leaks that scanners missed.
+- [[credential-blast-radius-of-dev-machines-and-runners|Shrinking the credential blast radius of developer machines and CI runners]]: list what an install-time payload or a hijacked agent can read on a laptop or runner, then remove standing credentials from those places.
 
 ## Edge
 

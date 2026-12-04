@@ -8,11 +8,11 @@ tags:
   - incident-management
   - security
 created: 2026-10-27
-modified: 2026-11-01
+modified: 2026-12-03
 draft: false
 ---
 
-[[learn/index#AI practice track|Track overview]] · [[learn/ai/evaluation-lab|Previous: AI 04]]
+[[learn/index#AI practice track|Track overview]] · [[learn/ai/evaluation-lab|Previous: AI 04]] · [[learn/ai/retrieval-freshness|Next: AI 06]]
 
 > [!info] Level: middle | Time: about 4 to 6 h | You need: [[learn/ai/introduction|AI 01]] to [[learn/ai/evaluation-lab|AI 04]] and [[learn/on-call-incidents-and-postmortems|Incidents 02: Your first on-call shift, incidents and blameless postmortems]] | Lab: local files, Git and an approved chat tool (see the definition in [[learn/ai/introduction|AI 01]])
 
@@ -85,7 +85,7 @@ A peer can rerun your exact inputs, re-grade the outputs against your key and ve
 
 ## Next steps
 
-[[learn/index#AI practice track|Track overview]] · [[learn/ai/evaluation-lab|Previous: AI 04]]
+[[learn/index#AI practice track|Track overview]] · [[learn/ai/evaluation-lab|Previous: AI 04]] · [[learn/ai/retrieval-freshness|Next: AI 06]]
 
 After completing the pass criteria, keep your evidence log and continue to [[ai/index|the production AI reference notes]] for the boundaries your next project needs. The owner's AI skills catalogue is at [ai.szolotov.com](https://ai.szolotov.com).
 

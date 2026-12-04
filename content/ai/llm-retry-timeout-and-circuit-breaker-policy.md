@@ -7,7 +7,7 @@ tags:
   - reliability
   - runbooks
 created: 2026-10-26
-modified: 2026-11-24
+modified: 2026-12-03
 draft: false
 ---
 
@@ -49,7 +49,23 @@ Load-test transient failures, slow responses, partial streams, quota pressure, a
 
 The policy must be reviewed when provider behavior, client libraries, or streaming contracts change. Do not use retries to conceal persistent capacity or quality failures. See [[llm-observability-tracing-and-slos]] for instrumentation of model and tool calls.
 
+## Reconcile a lost acknowledgement
+
+An assistant creates an incident ticket. The ticket API commits it, but the response never reaches the caller. The next request must identify the same business operation. Bind a stable operation key to the caller scope and normalized, effect-bearing arguments before sending the first attempt. Reject reuse of that key with a different payload. Keep a distinct attempt ID for tracing each transmission.
+
+| After the timeout                                             | Safe next action                                                                       |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Downstream can look up the operation key                      | Query the recorded outcome and reuse the original resource ID.                         |
+| Downstream atomically enforces uniqueness                     | Retry within its documented key-retention window, using the same key and payload.      |
+| The operation may have committed and neither guarantee exists | Mark the outcome unknown. Have the operator reconcile the target before another write. |
+
+A local success ledger updated after a remote write leaves a crash window between the two commits. Exercise that boundary explicitly. Compare logical operations, transport attempts and actual effects. For one ticket request with a lost reply and a successful replay, the expected counts are one, two and one. A deadline limits waiting time; it cannot undo the first write.
+
+Run the offline exercise in [[learn/ai/replay-safe-retries|AI 09: Make tool retries replay-safe]].
+
 ## Sources
+
+- [Cloud Storage retry and idempotency semantics](https://docs.cloud.google.com/storage/docs/retry-strategy).
 
 - [Timeouts, retries, and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/): timeout selection and retry-amplification patterns.
 - [Quotas for Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/quotas.html): provider quota dimensions; retry behavior and limits can change.

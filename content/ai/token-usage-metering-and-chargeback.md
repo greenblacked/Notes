@@ -7,7 +7,7 @@ tags:
   - cost
   - audit
 created: 2026-10-26
-modified: 2026-11-24
+modified: 2026-12-03
 draft: false
 ---
 
@@ -45,7 +45,19 @@ Provide owners with trends, forecast, effective rates, top request classes, and 
 
 Do not expose customer-level prompt data in finance dashboards. Apply retention and access controls to detailed usage records, and aggregate or de-identify reports where possible. Engineering guidance for allocation is not legal or accounting advice.
 
+## Close an invoice period with an explicit residual
+
+Use three ledgers: the estimate at admission, metered usage per provider attempt, and billed lines for the invoice period. A retry that reaches the provider can be separately billable even if only one answer reached the user. Deduplicate repeated delivery of the same usage event by stable event identity. Keep distinct attempts and explicit reversals.
+
+Start with a synthetic period containing 10.00 of metered spend. An invoice has 10.40 in gross charges and a −0.50 credit, giving 9.90 before tax. Gross variance is +0.40. Comparing the invoice net directly with gross usage would give −0.10 and hide both the unexplained gross variance and the credit. Report usage, corrections, credits, tax, currency and unexplained residual on separate lines, using decimal or integer minor units.
+
+Close a window only after the owner checks unmatched accounts, unknown SKUs, price-version changes and late usage. Preserve late adjustments against the original period and distinguish provisional from invoiced figures. If cost allocation changes, replay both mappings against the same ledger before publishing a corrected chargeback.
+
+Run the offline exercise in [[learn/ai/cost-reconciliation|AI 11: Reconcile estimated cost with usage]].
+
 ## Sources
+
+- [Cloud Billing cost table and invoice reconciliation](https://docs.cloud.google.com/billing/docs/how-to/cost-table).
 
 - [Agent Platform Pricing](https://cloud.google.com/vertex-ai/generative-ai/pricing): official example of model-specific pricing; rates and billing units can change.
 - [Generative AI on Agent Platform quotas and system limits](https://cloud.google.com/vertex-ai/generative-ai/docs/quotas): official quota dimensions that may affect metering and service behavior.

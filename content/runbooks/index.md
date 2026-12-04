@@ -5,7 +5,7 @@ tags:
   - runbooks
   - meta
 created: 2026-10-11
-modified: 2026-12-02
+modified: 2026-12-03
 draft: false
 ---
 
@@ -18,6 +18,7 @@ A runbook is a procedure written for the moment you have to do the thing: releas
 - [[tls-certificate-renewal|TLS certificate renewal]]: find certificate expiry, renew with cert-manager, debug Certificate, Order and Challenge objects, handle Google-managed certificates on GKE, and alert before expiry.
 - [[compromised-cloud-cluster-containment|Compromised cloud project or cluster containment]]: contain a suspected compromise of a GCP project, GKE workload, node pool or CI credential while keeping the evidence, then decide between clean-up and rebuild.
 - [[service-account-key-expiry-recovery|Recover from an expired or disabled service account key]]: restore a workload broken by an expired or disabled GCP service account key, then move it to keyless auth and retire the key.
+- [[compromised-package-install-on-dev-machines-and-runners|Runbook: a compromised npm or PyPI package was installed on laptops or CI runners]]: scope which hosts installed a malicious version, contain and rotate what they could read, remove persistence including AI-tool hooks, and recover.
 
 ## Kubernetes and GKE
 

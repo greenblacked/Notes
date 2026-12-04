@@ -15,7 +15,7 @@ This is a structured path for someone who has started a DevOps or platform job, 
 
 It is for people from their first job to middle level: new engineers, developers moving towards operations, and system administrators who want the cloud-native side. It assumes you can use a computer comfortably and have no prior Linux, Kubernetes or cloud knowledge. Where a lesson needs earlier material, it says so in its opening line.
 
-- **Go in order.** Later lessons build on earlier ones. A plan of about 8 to 10 hours a week finishes in about 14 weeks (see the week-by-week map below), or about 31 with the "Going deeper" lessons.
+- **Go in order.** Later lessons build on earlier ones. A plan of about 8 to 10 hours a week finishes in about 14 weeks (see the week-by-week map below), or about 52 with the "Going deeper" lessons.
 - **Or jump in.** Do the self-assessment below. If you score 3 on every row of a stage, skip that stage's lessons and read only the milestone. At 2, do the exercises as a test. Start at the first stage where you score below 3.
 - **Do the exercises.** Reading is not learning. Every lesson has numbered exercises with expected output and an "If you see something else" line for when it goes wrong.
 - **Keep a notes file** with the commands that worked. It becomes your own runbook.
@@ -233,6 +233,44 @@ Each core lesson shows its stage, its number in the path and the previous and ne
 - `junior` [[learn/first-90-days-in-a-new-devops-job|Career 15: Your first 90 days in a new DevOps job]]
 - `junior-middle` [[learn/feedback-one-on-ones-and-owning-your-growth|Career 16: Getting feedback, using your 1:1s and owning your growth]]
 - `junior-middle` [[learn/cost-awareness-for-workloads-ci-and-storage|Career 17: Cost awareness for Kubernetes workloads, CI and storage]]
+- `middle` [[learn/case-file-debugging-a-production-style-failure|Career 18: Debugging a production-style failure as a case file]]
+- `middle` [[learn/designing-for-failure-a-system-design-drill|Career 19: Designing for failure with a system design drill]]
+- `middle` [[learn/capacity-and-load-reasoning-with-measurements|Career 20: Capacity and load reasoning with measurements]]
+- `middle` [[learn/rehearsing-a-zero-downtime-schema-migration|Career 21: Rehearsing a zero-downtime schema migration]]
+- `middle` [[learn/threat-modelling-a-platform-change-in-a-lab|Career 22: Threat modelling a platform change in a lab]]
+- `middle` [[learn/reading-and-writing-an-rfc-for-a-risky-change|Career 23: Reading and writing an RFC for a risky change]]
+- `middle` [[learn/interview-preparation-for-devops-roles|Career 24: Preparing for DevOps and SRE interviews with labs]]
+- `junior-middle` [[learn/evaluating-and-negotiating-a-devops-job-offer|Career 25: Reading an offer and a team before you accept]]
+- `junior-middle` [[learn/learning-an-unfamiliar-platform-or-codebase-fast|Career 26: Learning an unfamiliar platform or codebase fast]]
+- `middle` [[learn/running-an-incident-as-commander-a-tabletop-drill|Career 27: Running an incident as commander in a tabletop drill]]
+- `middle` [[learn/writing-a-postmortem-people-actually-read|Career 28: Writing a postmortem people actually read]]
+- `middle` [[learn/reading-a-terraform-plan-like-a-reviewer|Career 29: Reading a Terraform plan like a reviewer, with local, null and random providers]]
+- `junior-middle` [[learn/git-history-archaeology-for-operators|Career 30: Git history archaeology for operators]]
+- `middle` [[learn/building-a-personal-ops-toolkit-of-scripts-and-aliases|Career 31: Building a small, safe, versioned personal toolkit]]
+- `junior-middle` [[learn/writing-incident-status-updates-under-pressure|Career 32: Writing incident status updates and stakeholder messages]]
+- `middle` [[learn/building-a-business-case-for-a-cost-saving|Career 33: Building a business case for a cost saving]]
+- `junior-middle` [[learn/building-a-searchable-personal-knowledge-base|Career 34: Building a searchable personal engineering knowledge base]]
+- `middle` [[learn/tracing-a-request-through-a-kubernetes-cluster-in-a-lab|Career 35: Tracing one request through a Kubernetes cluster in a lab]]
+- `middle` [[learn/strace-and-lsof-for-operators|Career 36: Diagnosing a misbehaving process with strace, lsof and /proc]]
+- `middle` [[learn/running-a-game-day-in-a-lab|Career 37: Designing and running a small game day in a kind lab]]
+- `middle` [[learn/writing-an-on-call-handover-note-and-shift-routine|Career 38: Writing an on-call handover note and a start and end of shift routine]]
+- `middle` [[learn/metrics-that-lie-averages-percentiles-and-cardinality|Career 39: How averages, windows, percentiles and missing data mislead dashboards]]
+- `middle` [[learn/a-dns-and-tls-casebook-with-dig-curl-and-openssl|Career 40: A casebook of five DNS and TLS failures in a local lab]]
+- `middle` [[learn/automating-a-boring-task-safely|Career 41: Deciding whether to automate a repetitive task, and doing it safely]]
+- `middle` [[learn/a-backup-and-restore-drill-in-a-lab|Career 42: A backup and restore drill in a lab]]
+- `middle` [[learn/cron-and-systemd-timers-failure-casebook|Career 43: A casebook of cron and systemd timer failures]]
+- `middle` [[learn/reading-and-debugging-a-ci-pipeline-casebook|Career 44: A casebook of five CI pipeline failures diagnosed from YAML and logs]]
+- `middle` [[learn/making-an-slo-report-from-raw-request-logs|Career 45: From raw request logs to an SLO report with the Python standard library]]
+- `middle` [[learn/reading-packet-captures-with-tcpdump-in-a-lab|Career 46: Reading packet captures in a lab, line by line]]
+- `middle` [[learn/sql-for-operators-with-sqlite|Career 47: SQL for operators with SQLite: inventory, incidents and drift]]
+- `junior-middle` [[learn/regular-expressions-for-operators-without-footguns|Career 48: Regular expressions for operators without the footguns]]
+- `middle` [[learn/trunk-based-development-and-branching-strategies-in-a-lab|Career 49: Trunk, GitHub flow and release branches in a git lab]]
+- `middle` [[learn/docker-networking-casebook-in-a-lab|Career 50: A casebook of five container networking failures in a local lab]]
+- `middle` [[learn/profiling-a-slow-python-script-in-a-lab|Career 51: Profiling a slow Python script in a lab: cProfile, sampling and a text flame graph]]
+- `middle` [[learn/yaml-pitfalls-and-validation-for-operators|Career 52: YAML traps for operators, and the layers that catch them]]
+- `junior-middle` [[learn/time-zones-and-timestamps-for-operators|Career 53: Timestamps for operators: UTC, epoch, ISO 8601 and clock skew in a lab]]
+- `middle` [[learn/writing-a-small-python-cli-for-ops-with-tests|Career 54: A small Python ops CLI as a tested contract, shipped as one file]]
+- `junior-middle` [[learn/making-a-first-open-source-contribution-in-a-local-fork|Career 55: Making a first open-source contribution as an operator, rehearsed in a local fork]]
 
 ## Self-assessment
 
@@ -301,9 +339,23 @@ After week 14, do P6 (the recovery drill) and repeat the self-assessment. Lesson
 
 **Weeks 29 to 31 (optional, going deeper):** week 29, Career 13 and Career 14; week 30, Career 15 and Career 16; week 31, Career 17 and the self-assessment again. Times are estimates, not measured.
 
+**Weeks 32 to 34 (optional, going deeper):** week 32, Career 18 and Career 19; week 33, Career 20 and Career 21; week 34, Career 22, Career 23 and the self-assessment again. Times are estimates, not measured.
+
+**Weeks 35 to 37 (optional, going deeper):** week 35, Career 24; week 36, Career 25 and Career 26; week 37, Career 27 and the self-assessment again. Times are estimates, not measured.
+
+**Weeks 38 to 40 (optional, going deeper):** week 38, Career 28; week 39, Career 29 and Career 30; week 40, Career 31 and the self-assessment again. Times are estimates, not measured.
+
+**Weeks 41 to 43 (optional, going deeper):** week 41, Career 32 and Career 33; week 42, Career 34 and Career 35; week 43, Career 36, Career 37 and the self-assessment again. Times are estimates, not measured.
+
+**Weeks 44 to 46 (optional, going deeper):** week 44, Career 38 and Career 39; week 45, Career 40 and Career 41; week 46, Career 42, Career 43 and the self-assessment again. Times are estimates, not measured.
+
+**Weeks 47 to 49 (optional, going deeper):** week 47, Career 44 and Career 45; week 48, Career 46 and Career 47; week 49, Career 48, Career 49 and the self-assessment again. Times are estimates, not measured.
+
+**Weeks 50 to 52 (optional, going deeper):** week 50, Career 50 and Career 51; week 51, Career 52 and Career 53; week 52, Career 54, Career 55 and the self-assessment again. Times are estimates, not measured.
+
 ## AI practice track
 
-Five additional lessons teach AI use as an engineering skill: understand the mechanism, verify claims, retrieve evidence and measure whether a change helps. This optional track complements the 80 DevOps lessons above; it does not change their stage numbers or the 14-week core schedule. No GPU, model download, paid API or cloud resources are required. Model exercises use an approved chat tool (defined in [[learn/ai/introduction|AI 01]]) and synthetic data; the Python retrieval lab runs offline without dependencies.
+Five additional lessons teach AI use as an engineering skill: understand the mechanism, verify claims, retrieve evidence and measure whether a change helps. This optional track complements the 118 DevOps lessons above; it does not change their stage numbers or the 14-week core schedule. No GPU, model download, paid API or cloud resources are required. Model exercises use an approved chat tool (defined in [[learn/ai/introduction|AI 01]]) and synthetic data; the Python retrieval lab runs offline without dependencies.
 
 | Lesson                                                                                      | When to take it                             | Artifact you keep                                                             |
 | ------------------------------------------------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------- |
@@ -313,11 +365,23 @@ Five additional lessons teach AI use as an engineering skill: understand the mec
 | [[learn/ai/evaluation-lab\|AI 04: Measure answer quality with a small evaluation set]]      | After AI 03                                 | Fixed cases, 18 baseline results and a regression comparison                  |
 | [[learn/ai/capstone\|AI 05: Deliver a reviewable incident-assistant capstone]]              | After AI 01–04 and Incidents 02             | Reviewed scope, evaluation report, manual baseline and tested prompt rollback |
 
-Allow roughly 13 to 16 additional hours, including review, spread over two to four weeks. These are rough planning estimates. Start AI 01 early; return to the later lessons once their prerequisites are comfortable. Without access to an approved chat tool you can prepare every fixture, but you cannot complete AI 04, AI 05 or the track.
+Allow roughly 13 to 16 additional hours, including review, spread over two to four weeks. These are rough planning estimates. Start AI 01 early; return to the later lessons once their prerequisites are comfortable. Without access to an approved chat tool you can prepare every fixture, but you cannot complete AI 04, AI 05 or the foundation milestone.
 
 **Self-assessment:** can you distinguish a supplied fact from an inference, explain why a retrieved document may not answer a question, refuse an unsupported fix, and show a failed evaluation case? Score each with the scale above (0 I have not done it … 3 I could teach it): fact versus inference (AI 01), retrieved but not answering (AI 03), refusing an unsupported fix (AI 02), showing a failed evaluation case (AI 04). At 0–1 take the lesson; at 2 attempt its exercise first; at 3 show its pass evidence and move on.
 
-**Completion milestone:** a peer can reproduce your synthetic incident evaluation, trace accepted claims to sources and check your prompt rollback. A polished answer without these artifacts does not complete the track. Keep failed runs. Never paste secrets or credentials into any AI tool, approved or not. Keep customer data, internal hostnames and real employer configuration out of any tool your employer has not approved for that data class, and treat generated commands as untrusted until you understand and have tested them in your lab.
+**Foundation completion milestone:** a peer can reproduce your synthetic incident evaluation, trace accepted claims to sources and check your prompt rollback. A polished answer without these artifacts does not complete the track. Keep failed runs. Never paste secrets or credentials into any AI tool, approved or not. Keep customer data, internal hostnames and real employer configuration out of any tool your employer has not approved for that data class, and treat generated commands as untrusted until you understand and have tested them in your lab.
+
+### Offline platform labs
+
+The five foundation lessons, including the capstone, take an estimated 13 to 16 hours. These additional labs can be taken individually with Python 3, including without an approved chat tool. For each one, keep the failed case, the corrected outcome and the operator decision it supports.
+
+- [[learn/ai/retrieval-freshness|AI 06: Retrieve evidence as of a given time]] (after AI 03). Keep: evidence timeline and freshness decision.
+- [[learn/ai/retrieval-revocation|AI 07: Enforce access revocation in retrieval]] (after AI 03). Keep: revocation timeline and denied context trace.
+- [[learn/ai/abstention-coverage|AI 08: Measure abstention and coverage]] (after AI 04). Keep: coverage, error and referral counts.
+- [[learn/ai/replay-safe-retries|AI 09: Make tool retries replay-safe]] (after AI 01). Keep: replay trace and effect count.
+- [[learn/ai/deadlines-admission|AI 10: Bound deadlines and queue admission]] (after AI 09). Keep: admission decisions with remaining budgets.
+- [[learn/ai/cost-reconciliation|AI 11: Reconcile estimated cost with usage]] (after AI 04). Keep: usage ledger with reconciled and unmatched amounts.
+- [[learn/ai/paired-canary-cohorts|AI 12: Decide canary releases by paired cohort]] (after AI 04). Keep: paired cohort decision and rollback record.
 
 For advanced production designs after the labs, continue with [[ai/index|AI in DevOps]]. The owner's skills catalogue is at <https://ai.szolotov.com>.
 

@@ -6,7 +6,7 @@ tags:
   - ai
   - security
 created: 2026-10-26
-modified: 2026-11-24
+modified: 2026-12-03
 draft: false
 ---
 
@@ -47,7 +47,19 @@ Monitor ACL synchronization lag, failed identity lookups, missing policy metadat
 - Are provider-specific prefilter/postfilter semantics checked in current docs and service versions?
 - Does the source link perform a fresh access decision when opened?
 
+## A warm-cache revocation rehearsal
+
+Give a synthetic on-call principal temporary access to a restricted runbook. Warm both the query cache and the citation preview, then remove the grant while leaving the document indexed. Replay the identical query and open the old citation. Check candidate IDs, context assembly, cached answers and preview reads separately. A blank search result is insufficient evidence if the preview still serves text.
+
+Record the decision revision, time the revocation became authoritative, first denied read and last successful read. Use opaque fixture IDs. If the policy source is unavailable, measure how many requests must defer and ensure the assistant offers a manual escalation route. Distinguish an application that rechecks current policy from an upstream identity system still propagating the change.
+
+During containment, disable reuse of affected answers and restrict reads at the evidence service. Query eviction progress separately. Reopen cached reads only after a warm-cache replay and a fresh session both deny the former principal while an authorized control user can still retrieve the same source.
+
+Run the offline exercise in [[learn/ai/retrieval-revocation|AI 07: Enforce access revocation in retrieval]].
+
 ## Sources
+
+- [Google Cloud IAM access-change propagation](https://docs.cloud.google.com/iam/docs/access-change-propagation).
 
 - [Vector Query Filters](https://learn.microsoft.com/en-us/azure/search/vector-search-filters): Microsoft Learn page describing filter expressions and prefilter/postfilter modes (including preview behavior as indicated by the fetched page); use current docs for service-specific semantics.
 - [Zero Trust Architecture, NIST SP 800-207](https://csrc.nist.gov/pubs/sp/800/207/final): NIST publication page dated August 2020; supports per-request resource access decisions, not a RAG-specific implementation.
