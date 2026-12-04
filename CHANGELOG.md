@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-04
+
 ### Added
 
 - **Nine notes on AI security and where AI is heading.** A catalogue of AI developer tooling incidents in 2025-2026, agent and IDE configuration files as an attack surface, local MCP servers and DNS rebinding, what AI-assisted attackers change for defenders, three scenarios to 2030 with a signposts checklist, and a guide to reading AI evidence, plus a pattern on the credential blast radius of developer machines and CI runners and a runbook for a compromised package installed on laptops or runners. The scenario notes are labelled speculation and all notes say what was not verified.
