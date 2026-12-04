@@ -119,7 +119,7 @@ Her proposal had a section the first one lacked. It said when the process would 
 | Renew unless dropped       | Proven practice survives with no effort                            | This is how processes become permanent                    |
 | Shrink to the minimum      | Keeps the core and drops the overhead                              | Needs an agreed list of what the core is                  |
 
-The kill criteria were agreed in advance, in the same spirit as an error-budget policy that fixes the trigger before the numbers arrive. She chose "shrink to the minimum" at the first review and "expire unless renewed" thereafter. At each review the owner had to point to what the process had done in the period, using the measures in the next section, and to what was removable. The mechanics of fixing criteria before you look at data are in [[sunsetting-a-platform-you-built]] and [[decision-journal-and-post-decision-reviews]], and measurable exit conditions are in [[decommissioning-platform-services#Measurable exit criteria]]. The pattern with a dated review trigger written into the record also appears in [[adr/0023-gateway-api-for-north-south-traffic]]. If the approval is a regulatory or audit control (PCI DSS, SOX, a customer contract), check with compliance before softening it, piloting without it or letting it expire.
+The kill criteria were agreed in advance, in the same spirit as an error-budget policy that fixes the trigger before the numbers arrive. She chose "shrink to the minimum" at the first review and "expire unless renewed" thereafter. At each review the owner had to point to what the process had done in the period, using the measures in the next section, and to what was removable. The mechanics of fixing criteria before you look at data are in [[sunsetting-a-platform-you-built]] and [[decision-journal-and-post-decision-reviews]], and measurable exit conditions are in [[decommissioning-platform-services#Measurable exit criteria]]. The pattern with a dated review trigger written into the record also appears in [[adr/0023-gateway-api-for-north-south-traffic]].
 
 ## What to measure so you see the friction
 
@@ -276,8 +276,8 @@ def pct(values: list[float], p: float) -> float:
 def hours(a: str, b: str, row_id: str) -> float:
     try:
         delta = datetime.fromisoformat(b) - datetime.fromisoformat(a)
-    except ValueError:
-        die(f"row {row_id}: bad timestamp ({a!r} or {b!r})")
+    except (ValueError, TypeError):  # TypeError: mixed zone and no-zone timestamps
+        die(f"row {row_id}: bad timestamp, or mixed zone and no-zone timestamps ({a!r} or {b!r})")
     if delta.total_seconds() < 0:
         die(f"row {row_id}: a time runs backwards")
     return delta.total_seconds() / 3600

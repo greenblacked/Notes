@@ -40,13 +40,13 @@ One engineer, who had just moved over from another team, offered to read the who
 
 ### The decisions, and what each cost
 
-| Decision                                       | The options                                                                           | What they chose and why                                                                                                                                                                                                              |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Build a checker or keep reading by hand        | A script of their own, an existing policy tool, or a review checklist only            | A small script plus a checklist. A policy tool was attractive but nobody had time to learn one that week, and the script could be read in ten minutes. They wrote down that this was a stop-gap, not a verdict against policy tools. |
-| Parse YAML or read lines                       | A real YAML parser with node positions, or a scanner that reads indentation           | Lines. No dependency, runs on any machine with Python, but it fails on anchors, flow style and block scalars. They accepted that and wrote the limits at the top of the file.                                                        |
-| Which findings fail the run                    | Everything fails, or only the clear mistakes, with the rest as warnings               | Errors fail, warnings print, and a `--strict` flag promotes warnings. The team reasoned that a checker that fails on everything tends to get switched off.                                                                           |
-| What a finding may print                       | The matched text, or only the location and the rule                                   | Location and rule only. This one was decided after a mistake, described below.                                                                                                                                                       |
-| Generate fixtures or check in a corpus of YAML | Heredocs that write the broken files, or a folder of files kept next to the validator | Heredocs, so that the whole exercise is one script and the broken files are never mistaken for real pipeline files.                                                                                                                  |
+| Decision                                       | The options                                                                           | What they chose and why                                                                                                                                                                                                                                                               |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build a checker or keep reading by hand        | A script of their own, an existing policy tool, or a review checklist only            | A small script plus a checklist. A policy tool was attractive but nobody had time to learn one that week, and the script could be read in ten minutes. They wrote down that this was a stop-gap, not a verdict against policy tools.                                                  |
+| Parse YAML or read lines                       | A real YAML parser with node positions, or a scanner that reads indentation           | Lines. No dependency, runs on any machine with Python, but it fails on anchors, flow style and block scalars. They accepted that and wrote the limits at the top of the file. A clean run therefore never proves the file is valid YAML; CI Lint or yamllint still has to check that. |
+| Which findings fail the run                    | Everything fails, or only the clear mistakes, with the rest as warnings               | Errors fail, warnings print, and a `--strict` flag promotes warnings. The team reasoned that a checker that fails on everything tends to get switched off.                                                                                                                            |
+| What a finding may print                       | The matched text, or only the location and the rule                                   | Location and rule only. This one was decided after a mistake, described below.                                                                                                                                                                                                        |
+| Generate fixtures or check in a corpus of YAML | Heredocs that write the broken files, or a folder of files kept next to the validator | Heredocs, so that the whole exercise is one script and the broken files are never mistaken for real pipeline files.                                                                                                                                                                   |
 
 Two things went wrong in the validator itself, and both are worth keeping in the story. The first version of the log rule printed the line it matched, to make the finding easier to read. The validator ran as a job, so a log line carrying a credential was copied into a second log, with a second set of readers. They changed the rule to print the line number and the rule name and nothing else, and the finding is now slightly less convenient and much safer. The second mistake was a false positive: the retry rule flagged every `retry`, including the block form with a `when:` that was the fix. The fixed pipeline still produced a warning, which is how they noticed. A rule that fires on the fixed file is not finished, so each rule below has a broken fixture and a fixed one, and the exercise ends with both run.
 
@@ -66,7 +66,7 @@ It is not GitLab. It does not resolve `include:`, `extends:`, anchors or `!refer
 | SEC-2      | error       | CI file         | `echo` or `printf` of a secret-named variable, or a bare `env` or `printenv`                                   |
 | SEC-3      | warn        | CI file         | A secret-named variable on a `curl` command line                                                               |
 | SEC-4      | error       | CI file         | A secret-named variable with a literal value in the file                                                       |
-| LOG-SECRET | error       | log             | A line that looks like a credential and does not contain `[MASKED]`                                            |
+| LOG-SECRET | error       | log             | A line that looks like a credential and still looks that way once `[MASKED]` values are removed                |
 | ORDER-1..4 | error       | CI file         | `needs` into a later stage, an unknown `needs` target, an unknown stage, or a deploy stage before a test stage |
 | ORDER-7    | warn        | CI file         | A deploy-like job with a `needs` list that names no test-stage job                                             |
 | LOG-137    | error       | log             | A line saying the process ended with 137                                                                       |
@@ -388,10 +388,9 @@ LOG_RULES = [
 def check_log(path: str, text: str, job: Job | None, stage_of_job: str) -> list[Finding]:
     out: list[Finding] = []
     for no, line in enumerate(text.splitlines(), 1):
-        if "[MASKED]" in line:
-            continue
+        scan = re.sub(r"\S*\[MASKED\]\S*", "", line)
         for rule, sev, rx, msg in LOG_RULES:
-            if rx.search(line):
+            if rx.search(scan if rule == "LOG-SECRET" else line):
                 out.append(Finding(path, no, sev, rule, msg))
         if stage_of_job.startswith(DEPLOYISH) and "Successfully extracted cache" in line:
             out.append(Finding(path, no, "warn", "LOG-CACHE", "a deploy-stage job restored a cache"))
@@ -611,7 +610,7 @@ stages: [deploy]
 push-notes:
   stage: deploy
   script:
-    - [ -n "${REGISTRY_TOKEN:-}" ] && echo "token is set"
+    - 'if [ -n "${REGISTRY_TOKEN:-}" ]; then echo "token is set"; else echo "token is not set"; fi'
     - curl --netrc-file "$NETRC_FILE" https://registry.example.invalid/upload
 EOF
 

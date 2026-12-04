@@ -73,6 +73,7 @@ terraform {
   required_version = ">= 1.5.0"
 
   required_providers {
+    # No version constraints here: see the note below the file, and add them after init.
     local  = { source = "hashicorp/local" }
     random = { source = "hashicorp/random" }
   }
@@ -276,6 +277,7 @@ LAB2="$(mktemp -d)" &&
   cd "$LAB2" && mkdir out && cat > main.tf <<'EOF'
 terraform {
   required_providers {
+    # Same as the first lab: pin a version after init, taken from .terraform.lock.hcl.
     local = { source = "hashicorp/local" }
   }
 }

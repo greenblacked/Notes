@@ -68,7 +68,7 @@ What went wrong: the first knowledge session was a long walk-through where Marek
 
 When Marek could no longer be reached, what the team had was what they had captured, which is why the order mattered. The lead did four things.
 
-First, with HR, the team kept every channel to Marek free of work questions. A person who is unwell, or simply gone, should not receive a stream of "where is the key for X" messages. Anything the team still needed would go through the lead and HR, once, in writing, and the team accepted that the answer might be no.
+First, with HR, the team kept every channel to Marek free of work questions. A person who is away, for whatever reason, should not receive a stream of "where is the key for X" messages. Anything the team still needed would go through the lead and HR, once, in writing, and the team accepted that the answer might be no.
 
 Second, the lead stopped treating Marek's remaining days as a resource. The handover time was gone and that was that. The team moved from capture to recovery: what could be rebuilt, what could be asked of the registrar or the vendor through proper channels, and what had to be accepted as a risk for a while.
 

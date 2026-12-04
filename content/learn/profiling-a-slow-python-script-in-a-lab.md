@@ -146,7 +146,7 @@ Skip profiling for a script that runs once a quarter and finishes in a minute. D
 
 ## Hands-on exercises
 
-Run these in Lab A. They are zsh and Bash compatible, each block after the first stops at once if `$WORK` is empty, none uses `exit`, `return`, `set -e` or `set -u`, and the only loops are inside the Python scripts, each bounded by the input. Outputs are illustrative: your timings, sample counts and shares will differ. The hashes of the events file and the baseline report should match yours if you typed the generator exactly and run the same Python family, but the lesson works if they do not, because every check compares with your own baseline.
+Run these in Lab A. They are zsh and Bash compatible, each block after the first has a guard line, and every path in it is written as `"${WORK:?}/..."` so that an empty `$WORK` makes the command that uses it fail instead of writing into the filesystem root, none uses `exit`, `return`, `set -e` or `set -u`, and the only loops are inside the Python scripts, each bounded by the input. Outputs are illustrative: your timings, sample counts and shares will differ. The hashes of the events file and the baseline report should match yours if you typed the generator exactly and run the same Python family, but the lesson works if they do not, because every check compares with your own baseline.
 
 1. **Make a working directory and check Python.** The directory is a new temporary one, and everything else is written into it.
 
@@ -170,7 +170,7 @@ Run these in Lab A. They are zsh and Bash compatible, each block after the first
 
    ```bash
    : "${WORK:?run step 1 in this shell first}"
-   cat > "$WORK/gen_workload.py" <<'EOF'
+   cat > "${WORK:?}/gen_workload.py" <<'EOF'
    #!/usr/bin/env python3
    """Write a seeded, repeatable events file for the profiling lab."""
    import json
@@ -210,10 +210,10 @@ Run these in Lab A. They are zsh and Bash compatible, each block after the first
        sys.exit(main(sys.argv))
    EOF
 
-   python3 "$WORK/gen_workload.py" "$WORK/data" 300000
-   wc -l "$WORK/data/events.jsonl"
-   head -n 2 "$WORK/data/events.jsonl"
-   python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$WORK/data/events.jsonl"
+   python3 "${WORK:?}/gen_workload.py" "${WORK:?}/data" 300000
+   wc -l "${WORK:?}/data/events.jsonl"
+   head -n 2 "${WORK:?}/data/events.jsonl"
+   python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "${WORK:?}/data/events.jsonl"
    ```
 
    Expected output (illustrative):
@@ -226,13 +226,13 @@ Run these in Lab A. They are zsh and Bash compatible, each block after the first
    3670b7abb52ad05dd1d831193cbd41a7e1c3e47800e7efb83967613246034d67
    ```
 
-   Run the generator a second time and compare the hash: it should not change. If you see something else: the line `run step 1 in this shell first` means `$WORK` is empty because step 1 was run in another shell or failed, and the command stopped before writing anything; rerun step 1 there. Never create these files by hand with an empty `$WORK`: the paths would land in the filesystem root.
+   Run the generator a second time and compare the hash: it should not change. If you see something else: the line `run step 1 in this shell first` means `$WORK` is empty because step 1 was run in another shell or failed, and the command that uses the path refused to run; rerun step 1 there. Never create these files by hand with an empty `$WORK`: the paths would land in the filesystem root.
 
 3. **Write the script under test and time it with `time`.** This is the script with the planted bottleneck. Read it before you run it and guess which function is slow. Write the guess down; the profile will either confirm it or not.
 
    ```bash
    : "${WORK:?run step 1 in this shell first}"
-   cat > "$WORK/reconcile.py" <<'EOF'
+   cat > "${WORK:?}/reconcile.py" <<'EOF'
    #!/usr/bin/env python3
    """Nightly host reconcile: read events, summarise per host, write a report."""
    import json
@@ -290,8 +290,8 @@ Run these in Lab A. They are zsh and Bash compatible, each block after the first
        sys.exit(main(sys.argv))
    EOF
 
-   { time python3 "$WORK/reconcile.py" "$WORK/data/events.jsonl" "$WORK/data/report.txt"; } 2>&1
-   head -n 2 "$WORK/data/report.txt"
+   { time python3 "${WORK:?}/reconcile.py" "${WORK:?}/data/events.jsonl" "${WORK:?}/data/report.txt"; } 2>&1
+   head -n 2 "${WORK:?}/data/report.txt"
    ```
 
    Expected output in Bash (illustrative; zsh prints one line with `user`, `system`, `cpu` and `total` instead):
@@ -312,10 +312,10 @@ Run these in Lab A. They are zsh and Bash compatible, each block after the first
 
    ```bash
    : "${WORK:?run step 1 in this shell first}"
-   ( cd "$WORK" && python3 -m cProfile -o "$WORK/out.prof" reconcile.py data/events.jsonl data/report.txt )
+   ( cd "${WORK:?}" && python3 -m cProfile -o "${WORK:?}/out.prof" reconcile.py data/events.jsonl data/report.txt )
    for KEY in cumtime tottime; do
      echo "== sorted by $KEY"
-     python3 -c 'import pstats,sys; pstats.Stats(sys.argv[1]).strip_dirs().sort_stats(sys.argv[2]).print_stats(6)' "$WORK/out.prof" "$KEY" | sed -n 3,20p
+     python3 -c 'import pstats,sys; pstats.Stats(sys.argv[1]).strip_dirs().sort_stats(sys.argv[2]).print_stats(6)' "${WORK:?}/out.prof" "$KEY" | sed -n 3,20p
    done
    ```
 
@@ -352,7 +352,7 @@ Run these in Lab A. They are zsh and Bash compatible, each block after the first
 
    ```bash
    : "${WORK:?run step 1 in this shell first}"
-   cat > "$WORK/bench.py" <<'EOF'
+   cat > "${WORK:?}/bench.py" <<'EOF'
    #!/usr/bin/env python3
    """Time a script: one warm-up, then RUNS timed runs; print the report hash."""
    import hashlib
@@ -390,7 +390,7 @@ Run these in Lab A. They are zsh and Bash compatible, each block after the first
        sys.exit(main(sys.argv))
    EOF
 
-   python3 "$WORK/bench.py" "$WORK/reconcile.py" "$WORK/data/events.jsonl" "$WORK/data/report.txt"
+   python3 "${WORK:?}/bench.py" "${WORK:?}/reconcile.py" "${WORK:?}/data/events.jsonl" "${WORK:?}/data/report.txt"
    ```
 
    Expected output (illustrative):
@@ -407,7 +407,7 @@ Run these in Lab A. They are zsh and Bash compatible, each block after the first
 
    ```bash
    : "${WORK:?run step 1 in this shell first}"
-   cat > "$WORK/sample_profile.py" <<'EOF'
+   cat > "${WORK:?}/sample_profile.py" <<'EOF'
    #!/usr/bin/env python3
    """Sample the main thread of a script every 10 ms and write folded stacks."""
    import runpy
@@ -469,7 +469,7 @@ Run these in Lab A. They are zsh and Bash compatible, each block after the first
        sys.exit(main(sys.argv))
    EOF
 
-   cat > "$WORK/flame_text.py" <<'EOF'
+   cat > "${WORK:?}/flame_text.py" <<'EOF'
    #!/usr/bin/env python3
    """Print a text flame graph from a folded-stack file."""
    import sys
@@ -517,7 +517,7 @@ Run these in Lab A. They are zsh and Bash compatible, each block after the first
        sys.exit(main(sys.argv))
    EOF
 
-   ( cd "$WORK" && python3 sample_profile.py data/stacks.folded reconcile.py data/events.jsonl data/report.txt && python3 flame_text.py data/stacks.folded )
+   ( cd "${WORK:?}" && python3 sample_profile.py data/stacks.folded reconcile.py data/events.jsonl data/report.txt && python3 flame_text.py data/stacks.folded )
    ```
 
    Expected output (illustrative; the first five lines are the wrapper itself and can be ignored):
@@ -545,7 +545,7 @@ Run these in Lab A. They are zsh and Bash compatible, each block after the first
 
    ```bash
    : "${WORK:?run step 1 in this shell first}"
-   ( cd "$WORK" && sed 's/^SWITCH_INTERVAL = 0.0005/SWITCH_INTERVAL = 0.005/' sample_profile.py > sample_default.py &&
+   ( cd "${WORK:?}" && sed 's/^SWITCH_INTERVAL = 0.0005/SWITCH_INTERVAL = 0.005/' sample_profile.py > sample_default.py &&
      python3 sample_default.py data/stacks_default.folded reconcile.py data/events.jsonl data/report.txt &&
      python3 flame_text.py data/stacks_default.folded | grep -E "summarise|load_events" )
    ```
@@ -559,13 +559,13 @@ Run these in Lab A. They are zsh and Bash compatible, each block after the first
                  #                                          3.0%  reconcile.load_events
    ```
 
-   At the default interval the sampler collected fewer than half as many samples and gave the parsing a few percent. The ranking survived, and the shares did not. That is the reason this lesson uses a sampler to rank and `cProfile` to cross-check, and never quotes a sampler's percentages. If you see something else: your Python may behave differently, which is a result worth recording. The sample count at the default interval should be well below the count you got with the 0.0005 setting; if it is about the same, the effect is not present for you.
+   At the default interval the sampler collected about 40 percent fewer samples (331 against 572, and well under the roughly 700 that a 10 ms interval should give over 7 s) and gave the parsing a few percent. The ranking survived, and the shares did not. That is the reason this lesson uses a sampler to rank and `cProfile` to cross-check, and never quotes a sampler's percentages. If you see something else: your Python may behave differently, which is a result worth recording. The sample count at the default interval should be well below the count you got with the 0.0005 setting; if it is about the same, the effect is not present for you.
 
 7. **Try the tempting fix first, and let the hash catch it.** This is the developer's original change, applied to a copy.
 
    ```bash
    : "${WORK:?run step 1 in this shell first}"
-   cd "$WORK" && sed 's/datetime.strptime(rec\["ts"\], "%Y-%m-%dT%H:%M:%SZ")/datetime.fromisoformat(rec["ts"])/' reconcile.py > reconcile_isoparse.py
+   cd "${WORK:?}" && sed 's/datetime.strptime(rec\["ts"\], "%Y-%m-%dT%H:%M:%SZ")/datetime.fromisoformat(rec["ts"])/' reconcile.py > reconcile_isoparse.py
    diff reconcile.py reconcile_isoparse.py
    python3 bench.py reconcile_isoparse.py data/events.jsonl data/report_isoparse.txt
    head -n 2 data/report_isoparse.txt
@@ -591,7 +591,7 @@ Run these in Lab A. They are zsh and Bash compatible, each block after the first
 
    ```bash
    : "${WORK:?run step 1 in this shell first}"
-   cd "$WORK" && sed 's/if host not in known:/if host not in totals:/; /known: list\[str\] = \[\]/d; /known.append(host)/d' reconcile.py > reconcile_fixed.py
+   cd "${WORK:?}" && sed 's/if host not in known:/if host not in totals:/; /known: list\[str\] = \[\]/d; /known.append(host)/d' reconcile.py > reconcile_fixed.py
    diff reconcile.py reconcile_fixed.py
    python3 bench.py reconcile_fixed.py data/events.jsonl data/report_fixed.txt
    ```
@@ -617,7 +617,7 @@ Run these in Lab A. They are zsh and Bash compatible, each block after the first
 
    ```bash
    : "${WORK:?run step 1 in this shell first}"
-   ( cd "$WORK" && python3 sample_profile.py data/stacks_fixed.folded reconcile_fixed.py data/events.jsonl data/report_fixed.txt &&
+   ( cd "${WORK:?}" && python3 sample_profile.py data/stacks_fixed.folded reconcile_fixed.py data/events.jsonl data/report_fixed.txt &&
      python3 flame_text.py data/stacks_fixed.folded | tail -6 )
    ```
 
@@ -640,7 +640,7 @@ Run these in Lab A. They are zsh and Bash compatible, each block after the first
 
     ```bash
     : "${WORK:?run step 1 in this shell first}"
-    cat > "$WORK/profile-note.md" <<'EOF'
+    cat > "${WORK:?}/profile-note.md" <<'EOF'
     # Profile note: reconcile.py
 
     Date:
@@ -672,7 +672,7 @@ Run these in Lab A. They are zsh and Bash compatible, each block after the first
     - Larger inputs, waiting, other hosts:
     EOF
 
-    cat > "$WORK/profile-checklist.md" <<'EOF'
+    cat > "${WORK:?}/profile-checklist.md" <<'EOF'
     # Before you call it fixed
 
     - [ ] I measured wall, user and sys before choosing a profiler.
@@ -686,7 +686,7 @@ Run these in Lab A. They are zsh and Bash compatible, each block after the first
     - [ ] The profile I share has had paths, hostnames and names read and removed.
     EOF
 
-    ls "$WORK"
+    ls "${WORK:?}"
     ```
 
     Expected output (illustrative):
@@ -714,7 +714,7 @@ Run these in Lab A. They are zsh and Bash compatible, each block after the first
     : "${WORK:?run step 1 in this shell first}"
     cd "$HOME" || echo "cannot leave the work directory; stop here" >&2
     case "$WORK" in
-      /tmp/tmp.*|/var/folders/*/tmp.*) [ -f "$WORK/gen_workload.py" ] && [ -d "$WORK/data" ] && rm -rf "$WORK" && echo "removed $WORK" ;;
+      /tmp/tmp.*|/var/folders/*/tmp.*) [ -f "${WORK:?}/gen_workload.py" ] && [ -d "${WORK:?}/data" ] && rm -rf "$WORK" && echo "removed $WORK" ;;
       *) echo "refusing to remove: $WORK is not a temporary directory" >&2 ;;
     esac
     ```

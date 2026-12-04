@@ -14,7 +14,7 @@ draft: false
 > [!info] Level: middle | Time: about 3 h | You need: [[learn/linux-services-packages-and-scheduled-jobs|Linux 05: Services, packages and scheduled jobs]] and [[learn/safe-bash-scripts|Scripting 02: Safe Bash]] | Lab: Lab A (the VM from [[learn/lab-setup|Start 01: Set up your lab]]) for all exercises, and it is required for exercises 2 and 4 (Linux tools) and the parts marked VM only; exercises 1, 3, 5 and 7 also run on macOS
 
 > [!info] What was run, and what only read
-> Exercises 1 to 7 were run on 2026-12-03 in a Linux sandbox with bash, `flock` from util-linux 2.39.3 and `systemd-analyze` from systemd 255. The outputs below are copied from those runs with process IDs, times and temporary paths replaced, so yours will differ in those places. They were run under bash only. `zsh` was not installed in the sandbox, so the zsh claim rests on the constructs being plain POSIX-style shell, and you should confirm it in Lab A with zsh installed. That sandbox has no systemd as PID 1 and no cron, `crontab` or `anacron`. So **no timer was started and no cron daemon ran anything**. The cron environment is simulated with `env -i`, which is a model of what a daemon does, not the daemon. The systemd parts that need a running manager are listed in the "Not run" table and are for your VM. Not verified: the DST behaviour of your cron implementation, whether it honours `CRON_TZ`, and the `Type=oneshot` re-trigger edge case. There is no `kubectl` or `helm` here, so the `kind-lab` rule does not apply.
+> Exercises 1 to 5 and 7 were run on 2026-12-03 in a Linux sandbox with bash, `flock` from util-linux 2.39.3 and `systemd-analyze` from systemd 255. In exercise 6 only `systemctl is-system-running` was run (it printed `offline`), and the rest is for the VM. The outputs below are copied from those runs with process IDs, times and temporary paths replaced, so yours will differ in those places. They were run under bash only. `zsh` was not installed in the sandbox, so the zsh claim rests on the constructs being plain POSIX-style shell, and you should confirm it in Lab A with zsh installed. That sandbox has no systemd as PID 1 and no cron, `crontab` or `anacron`. So **no timer was started and no cron daemon ran anything**. The cron environment is simulated with `env -i`, which is a model of what a daemon does, not the daemon. The systemd parts that need a running manager are listed in the "Not run" table and are for your VM. Not verified: the DST behaviour of your cron implementation, whether it honours `CRON_TZ`, and the `Type=oneshot` re-trigger edge case. There is no `kubectl` or `helm` here, so the `kind-lab` rule does not apply.
 
 > [!warning] Lab hosts only
 > Exercises touch only a `mktemp` directory and write to the system log through `logger`. Do not install timers or crontabs on a shared or production host to try the VM-only parts. Use the lab VM.
@@ -88,7 +88,7 @@ The stamp is the same idea as the heartbeat in [[learn/linux-services-packages-a
 
 ### Decision 3: timer, cron, or both
 
-With two failures behind them, the team moved the job to a systemd timer for the journal, the restricted service and the catch-up. The cost was two unit files, and a team that knew cron one-liners and had to learn unit syntax. The existing lesson has a comparison table; this is the part it does not cover. A timer fixes the environment problem only partly, because the service has its own small environment too, and a script that works from your shell can still fail as the unit, because the service gets its own small environment. Test with `systemctl start` (or `systemd-run`) rather than by running the script yourself. They kept one rule from the cron days: run it as the scheduler would, then compare.
+With two failures behind them, the team moved the job to a systemd timer for the journal, the restricted service and the catch-up. The cost was two unit files, and a team that knew cron one-liners and had to learn unit syntax. The existing lesson has a comparison table; this is the part it does not cover. A timer fixes the environment problem only partly: the service gets its own small environment, so a script that works from your shell can still fail as the unit. Test with `systemctl start` (or `systemd-run`) rather than by running the script yourself. They kept one rule from the cron days: run it as the scheduler would, then compare.
 
 ### Failure 3: the night that had no 03:30
 
@@ -284,8 +284,11 @@ Run these in Lab A. Exercises 2 and 4 need Linux (`flock` from util-linux, `syst
    #!/bin/bash
    # usage: check-stamp.sh <stamp-file> <max-age-seconds>
    stamp="$1"; max="$2"
+   case "$max" in ''|*[!0-9]*) echo "usage: check-stamp.sh <stamp-file> <max-age-seconds>" >&2; exit 2 ;; esac
    if [ ! -r "$stamp" ]; then echo "STALE: no stamp at $stamp"; exit 2; fi
-   age=$(( $(date +%s) - $(cat "$stamp") ))
+   ts="$(head -n 1 -- "$stamp")"
+   case "$ts" in ''|*[!0-9]*) echo "STALE: stamp at $stamp is not a timestamp"; exit 2 ;; esac
+   age=$(( $(date +%s) - ts ))
    if [ "$age" -gt "$max" ]; then echo "STALE: last success ${age}s ago, limit ${max}s"; exit 2; fi
    echo "FRESH: last success ${age}s ago"
    EOF
@@ -313,7 +316,7 @@ Run these in Lab A. Exercises 2 and 4 need Linux (`flock` from util-linux, `syst
    check exit=2
    ```
 
-   The wrapper exits 3, so anything watching the exit status would see a failure, and the stamp stays missing, so the checker catches the case where nothing ran at all. The 90000 seconds in the example is a day plus a margin; choose your own from the job's interval. If you see something else: on a container with no system log socket `logger` may print an error but the exercise still works. Where `journalctl` exists you can read the lines with `journalctl -t export-demo`; the sandbox had no journal, so that read was not run.
+   The wrapper exits 3, so anything watching the exit status would see a failure, and the stamp stays missing, so the checker catches the case where nothing ran at all. The 90000 seconds in the example is a day plus a margin; choose your own from the job's interval. Treat the stamp as untrusted input when the checker runs as a different user than the job, which is why the checker accepts digits only before any arithmetic. If you see something else: on a container with no system log socket `logger` may print an error but the exercise still works. Where `journalctl` exists you can read the lines with `journalctl -t export-demo`; the sandbox had no journal, so that read was not run.
 
 4. **A time that does not exist, and one that exists twice.** `systemd-analyze calendar` evaluates a zone-qualified expression with a chosen base time and needs no running manager (checked on systemd 255; check `systemd-analyze(1)` for yours).
 

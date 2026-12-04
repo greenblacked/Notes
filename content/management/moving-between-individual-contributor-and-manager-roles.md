@@ -52,7 +52,7 @@ Dalia and Ines agreed the terms in writing before day one. The options they weig
 | Title during the trial | Acting title, same level   | Full change of title              | An acting title eases the return but can read as permanent in the team's minds                              |
 | Pay and level          | Unchanged during the trial | Changed from day one              | Must be decided with HR and written down; policy and local law apply                                        |
 
-They chose six months with a midpoint review, an acting title with level unchanged, and a hybrid scope with a protected calendar, which I come back to. Pay was settled with HR and recorded in the agreement. I will not say what they agreed, since it depends entirely on policy. The length is a judgement and not a rule. Three months can work when the person has already managed informally. Six suits someone starting cold, because the first two weeks say nothing about fit and the first six are still mostly learning noise.
+They chose six months with a midpoint review, an acting title with level unchanged, and a hybrid scope with a protected calendar, which I come back to. Pay was settled with HR and recorded in the agreement. I will not say what they agreed, since it depends entirely on policy. The length is a judgement and not a rule. Three months can work when the person has already managed informally. Six suits someone starting cold, because the first two weeks say nothing about fit and the first six weeks are still mostly learning noise.
 
 Dalia and Ines also wrote the end date and the evidence that would count for each outcome before the trial began. This is the same instinct as writing criteria before an analysis, discussed in [[decision-journal-and-post-decision-reviews]] and applied in [[sunsetting-a-platform-you-built]]: once you are inside the role, your reading of the evidence bends towards whatever you have come to want.
 
@@ -76,7 +76,7 @@ The midpoint review in month three was where it got caught. The log showed what 
 
 At week eight Ines had to tell an engineer that his handling of an incident review had been dismissive and had hurt a junior colleague. It was her first real test, and it went badly: she softened it so much that he did not hear it. She came back to it a week later, with Dalia's help preparing, and said it plainly. [[performance-feedback]] has the structure.
 
-Treat this as normal. In the first six weeks you will be bad at several parts of the job, and that is learning, which is why the first two weeks say nothing about fit and the first six are still mostly noise. What matters is whether you seek the next hard conversation or find a reason to postpone it. The first two weeks of a trial are not a verdict on fit, and reading them that way is another mistake.
+Treat this as normal. In the first six weeks you will be bad at several parts of the job, and that is learning, which is why the first two weeks say nothing about fit and the first six weeks are still mostly noise. What matters is whether you seek the next hard conversation or find a reason to postpone it.
 
 ### Month 6: the review, and what the vacancy did
 
@@ -297,7 +297,7 @@ Before day one of a trial, write two paragraphs: how you would explain the end o
 - Changing pay or title on return without warning.
 - The ex-manager still deciding for the team after the handover.
 - Telling the reports last, or dropping their one-to-ones silently during the gap.
-- Treating the first two weeks as a verdict on fit, or the first six as a clean reading.
+- Treating the first two weeks as a verdict on fit, or the first six weeks as a clean reading.
 - Describing the return publicly as failure, which tells the next person not to try.
 - Using the trial as a substitute for a real hire or for support, without saying so.
 - Reading relief from pressure as proof of fit in either direction.

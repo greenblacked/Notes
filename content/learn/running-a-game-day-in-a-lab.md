@@ -365,7 +365,10 @@ Run these in Lab B. The shell snippets work in zsh and Bash. Files are written u
    [ "$#" -eq 4 ] || { echo "usage: gd-guard.sh <baseline.yaml> <abort-percent> <window-probes> <max-checks>" >&2; exit 2; }
    baseline="$1"; threshold="$2"; window="$3"; checks="$4"
    [ -f "$baseline" ] || { echo "no such baseline: $baseline" >&2; exit 2; }
-   case "$threshold$window$checks" in ''|*[!0-9]*) echo "percent, window and checks must be whole numbers" >&2; exit 2 ;; esac
+   for v in "$threshold" "$window" "$checks"; do
+     case "$v" in ''|*[!0-9]*) echo "percent, window and checks must be whole numbers" >&2; exit 2 ;; esac
+   done
+   [ "$window" -ge 1 ] && [ "$checks" -ge 1 ] || { echo "window and checks must be at least 1" >&2; exit 2; }
    kubectl config get-contexts -o name | grep -qx "$CTX" || { echo "context $CTX not found; refusing to run" >&2; exit 2; }
 
    abort() {

@@ -155,10 +155,10 @@ Run these in Lab A. They are zsh and Bash compatible, the commands you paste int
 
    ```bash
    [ -z "${WORK:-}" ] || echo "WARNING: WORK is already set to $WORK; use a new shell, or unset WORK if it is a leftover" >&2
-   WORK="$(mktemp -d)"
+   WORK="$(mktemp -d)" && [ -d "$WORK" ] || { echo "mktemp failed; do not continue" >&2; unset WORK; }
    export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 
-   cat > "$WORK/gen-sample-repo.sh" <<'GENEOF'
+   cat > "${WORK:?}/gen-sample-repo.sh" <<'GENEOF'
    #!/usr/bin/env bash
    # Usage: bash gen-sample-repo.sh <new-or-empty-directory>
    if [ -z "${1:-}" ]; then
@@ -277,7 +277,7 @@ Run these in Lab A. They are zsh and Bash compatible, the commands you paste int
    echo "generated $(git rev-list --count HEAD) commits in $DEST"
    GENEOF
 
-   cat > "$WORK/check-hooks-timeout.sh" <<'CHECKEOF'
+   cat > "${WORK:?}/check-hooks-timeout.sh" <<'CHECKEOF'
    #!/bin/sh
    # Run from the repository root. Judges only the top-level partner_hooks: layout; the older nested layout in app.yaml gives 125. 0 = good (timeout is 5 or more), 1 = bad, 125 = cannot judge this commit.
    f="$(grep -rl '^partner_hooks:' config 2>/dev/null | head -n 1)"
@@ -287,7 +287,7 @@ Run these in Lab A. They are zsh and Bash compatible, the commands you paste int
    [ "$t" -ge 5 ]
    CHECKEOF
 
-   bash "$WORK/gen-sample-repo.sh" "$WORK/repo" && cd "$WORK/repo" && git log --graph --format='%h %s%d'
+   bash "${WORK:?}/gen-sample-repo.sh" "${WORK:?}/repo" && cd "${WORK:?}/repo" && git log --graph --format='%h %s%d'
    ```
 
    Expected output (hashes illustrative):
@@ -315,7 +315,7 @@ Run these in Lab A. They are zsh and Bash compatible, the commands you paste int
 2. **Read the release range.** The question is what shipped in `v1.5.0`. Start cheap: the commit list, the mainline view, and the diff with whitespace ignored.
 
    ```bash
-   cd "$WORK/repo"
+   cd "${WORK:?}/repo"
    git log --oneline v1.4.0..v1.5.0
    echo "--- mainline only"
    git log --oneline --first-parent v1.4.0..v1.5.0
@@ -348,7 +348,7 @@ Run these in Lab A. They are zsh and Bash compatible, the commands you paste int
 3. **Pickaxe, and the search that misses.** Run the three searches and read the lists critically.
 
    ```bash
-   cd "$WORK/repo"
+   cd "${WORK:?}/repo"
    echo "--- -S 'timeout: 3'"
    git log -S'timeout: 3' --oneline -- config/
    echo "--- -G 'timeout: 3\$'"
@@ -384,7 +384,7 @@ Run these in Lab A. They are zsh and Bash compatible, the commands you paste int
 4. **Blame, then see through the formatter.** Four runs of the same file.
 
    ```bash
-   cd "$WORK/repo"
+   cd "${WORK:?}/repo"
    echo "--- plain"
    git blame -s config/upstreams/hooks.yaml
    git log --format='%H  # %s' --grep='Format config files' > .git-blame-ignore-revs
@@ -428,7 +428,7 @@ Run these in Lab A. They are zsh and Bash compatible, the commands you paste int
    To make the ignore file the default for this clone, set the config and run blame without the flag:
 
    ```bash
-   git config blame.ignoreRevsFile .git-blame-ignore-revs
+   cd "${WORK:?}/repo" && git config blame.ignoreRevsFile .git-blame-ignore-revs
    git blame -s -L4,5 config/upstreams/hooks.yaml
    ```
 
@@ -444,7 +444,7 @@ Run these in Lab A. They are zsh and Bash compatible, the commands you paste int
 5. **Range history with `git log -L`.** Follow the block through every change, across the rename.
 
    ```bash
-   cd "$WORK/repo"
+   cd "${WORK:?}/repo"
    git log --oneline -s -L '/^partner_hooks:/,+4:config/upstreams/hooks.yaml'
    echo "--- which merge brought the fix commit onto main"
    git log --merges --ancestry-path --oneline 04f2d53..main | tail -n 1
@@ -467,12 +467,12 @@ Run these in Lab A. They are zsh and Bash compatible, the commands you paste int
 6. **Bisect with a skip, then the mainline.** The check script lives in `$WORK`, outside the repository, so it never shows up as an untracked file.
 
    ```bash
-   cd "$WORK/repo"
+   cd "${WORK:?}/repo"
    if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
      echo "WARNING: the tree has uncommitted changes; clean it before bisecting" >&2
    else
      git bisect start v1.5.0 v1.3.0 > /dev/null
-     git bisect run sh "$WORK/check-hooks-timeout.sh" 2>&1 | grep -v -e '^running' -e '^Bisecting'
+     git bisect run sh "${WORK:?}/check-hooks-timeout.sh" 2>&1 | grep -v -e '^running' -e '^Bisecting'
      git bisect reset
    fi
    ```
@@ -493,9 +493,10 @@ Run these in Lab A. They are zsh and Bash compatible, the commands you paste int
    The commit `635ab97` has no `partner_hooks:` line with a colon, so the check exits 125 for it, and it sits next to the first bad commit, so Git cannot separate them. The message is the tool being honest. Resolve it by reading the difference, then run it again on the mainline only:
 
    ```bash
+   cd "${WORK:?}/repo"
    git diff 635ab97 04f2d53 -- config
    git bisect start --first-parent v1.5.0 v1.3.0 > /dev/null
-   git bisect run sh "$WORK/check-hooks-timeout.sh" 2>&1 | grep -e 'first bad commit' -e '^Merge:'
+   git bisect run sh "${WORK:?}/check-hooks-timeout.sh" 2>&1 | grep -e 'first bad commit' -e '^Merge:'
    git bisect reset
    ```
 
@@ -504,8 +505,8 @@ Run these in Lab A. They are zsh and Bash compatible, the commands you paste int
 7. **Reflog: a reset that eats a commit.** The guard confirms that the current directory is the repository's top level and that its `v1.3.0` tag carries the generator's first commit before anything is reset.
 
    ```bash
-   cd "$WORK/repo"
-   if [ "$(git rev-parse --show-toplevel)" = "$(cd "$WORK/repo" && pwd -P)" ] && [ "$(git log -1 --format=%s 'v1.3.0^{commit}' 2>/dev/null)" = "Add notify-gateway config" ]; then
+   cd "${WORK:?}/repo"
+   if [ "$(git rev-parse --show-toplevel)" = "$(cd "${WORK:?}/repo" && pwd -P)" ] && [ "$(git log -1 --format=%s 'v1.3.0^{commit}' 2>/dev/null)" = "Add notify-gateway config" ]; then
      git reset --hard v1.4.0
      git log --oneline -n 2
      echo "--- the reflog for main still knows"
@@ -539,8 +540,8 @@ Run these in Lab A. They are zsh and Bash compatible, the commands you paste int
    Labelling the commit with a branch before resetting is the habit to build: the branch makes the rescue permanent, where `main@{1}` is a position that moves with every operation. The reflog is local, so another clone cannot do this for you. Prove it with a fresh clone:
 
    ```bash
-   git clone -q "file://$WORK/repo" "$WORK/clone"
-   git -C "$WORK/clone" reflog | cut -c1-40
+   git clone -q "file://${WORK:?}/repo" "${WORK:?}/clone"
+   git -C "${WORK:?}/clone" reflog | cut -c1-40
    ```
 
    Expected: one line, the clone itself, and no trace of any earlier moves. If you see something else: `main@{1}` pointing at the wrong commit means something moved `main` after the reset, so read `git reflog show main` again before you label anything. The expiry defaults and a caveat to check them are in [[learn/git-merge-rebase-and-undo|Git 02]]; do not treat the reflog as a backup.
@@ -548,8 +549,8 @@ Run these in Lab A. They are zsh and Bash compatible, the commands you paste int
 8. **A shallow clone breaks blame.** CI often clones to a fixed depth for speed.
 
    ```bash
-   git clone -q --depth 1 "file://$WORK/repo" "$WORK/shallow"
-   cd "$WORK/shallow"
+   git clone -q --depth 1 "file://${WORK:?}/repo" "${WORK:?}/shallow"
+   cd "${WORK:?}/shallow"
    git rev-list --count HEAD
    git blame -s -L4,4 config/upstreams/hooks.yaml
    git fetch -q --unshallow
@@ -571,7 +572,7 @@ Run these in Lab A. They are zsh and Bash compatible, the commands you paste int
 9. **Write the finding, then clean up.** A template to fill from what you found, kept in the change ticket in real life.
 
    ```bash
-   cat > "$WORK/finding.md" <<'EOF'
+   cat > "${WORK:?}/finding.md" <<'EOF'
    # Finding: partner hook timeout
 
    Symptom: (what failed, for whom, since when, from logs and metrics)
@@ -590,7 +591,7 @@ Run these in Lab A. They are zsh and Bash compatible, the commands you paste int
    Fix: (revert or forward fix, and the commit)
    Follow-ups: (owner and date for each)
    EOF
-   head -n 4 "$WORK/finding.md"
+   head -n 4 "${WORK:?}/finding.md"
 
    unset GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM
    cd "$HOME"
