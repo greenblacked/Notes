@@ -127,6 +127,14 @@ Design agent instructions, context, tools, state and handoffs as explicit, testa
 - [[human-approval-state-machine|Human approval state machine]]: make human approval an authenticated, expiring decision over an exact action and evidence revision, not a generic prompt confirmation.
 - [[choosing-prompting-rag-or-fine-tuning|Choosing prompting, RAG, tool use or fine-tuning]]: classify the failure, try the cheapest reversible lever first, and test the choice on a frozen eval set before committing.
 
+## Where AI is heading
+
+Scenario analysis, signposts to track and how to weigh the evidence, so planning does not rest on hype or on a single forecast.
+
+- [[ai-futures-scenarios-for-devsecops|The future of AI for DevSecOps, three scenarios to 2030]]: slow, base and fast scenarios for AI capability to 2030, labelled as speculation, with assumptions, falsifiers and what each means for DevSecOps work.
+- [[ai-progress-signposts-to-watch|Signposts for AI progress, what to watch and what it changes]]: a quarterly checklist of indicators that move AI toward the slow, base or fast scenario, with where to look and the DevSecOps action each one triggers.
+- [[reading-ai-evidence-benchmarks-and-vendor-studies|Reading AI evidence, benchmarks, vendor studies, surveys and forecasts]]: how an engineer weighs AI claims: benchmark contamination, vendor statistics, self-reported speedups, forecast wording and what counts as evidence.
+
 ## AI security
 
 Threat-model AI applications and constrain identity, tools, execution, network access, data and model supply chains.
@@ -149,6 +157,10 @@ Threat-model AI applications and constrain identity, tools, execution, network a
 - [[ai-red-team-exercise-planning|Planning defensive AI red-team exercises]]: scope authorized AI security exercises around realistic assets, controlled test cases, safety limits, and measurable defensive outcomes.
 - [[ai-agent-security-incident-evidence|Evidence collection for AI agent security incidents]]: preserve enough AI workflow evidence to reconstruct decisions and actions while minimizing sensitive content and protecting chain of custody.
 - [[output-guardrails-and-content-filtering|Output guardrails and content filtering]]: layer deterministic validators, classifiers and egress scanning with per-check fail-open or fail-closed policy, latency budgets, content-free logs and an adversarial test set.
+- [[ai-dev-tooling-incidents-2025-2026|AI developer tooling incidents in 2025-2026]]: a dated catalogue of real advisories hitting coding agents, MCP servers and developer packages, grouped by attack pattern and mapped to controls.
+- [[ai-agent-config-files-as-attack-surface|Agent and IDE configuration files as an attack surface]]: treat agent hooks, MCP configs, IDE tasks and instruction files as executable code, with review owners, a CI gate, workstation sweeps and self-edit denial.
+- [[local-mcp-servers-dns-rebinding-and-caller-auth|Local MCP servers, DNS rebinding and caller authentication]]: why a loopback MCP server is reachable from any web page, and the stdio, Host, Origin and bearer-token choices that close the gap.
+- [[ai-assisted-attackers-what-defenders-change|AI-assisted attackers, what the evidence shows and what defenders change]]: what vendor threat reports document about attackers using AI, where the evidence stops, and the detection, patching and identity changes that follow.
 
 ## RAG and knowledge systems
 
