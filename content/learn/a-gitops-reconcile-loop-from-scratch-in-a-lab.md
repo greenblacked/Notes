@@ -14,7 +14,7 @@ draft: false
 > [!info] Level: middle | Time: about 4 h | You need: [[learn/automating-a-boring-task-safely|Career 41: Deciding whether to automate a repetitive task, and doing it safely]] and [[learn/git-merge-rebase-and-undo|Git 02: Merge, rebase, conflicts and undoing mistakes]] | Lab: any Linux or macOS machine with Python 3.11 or newer and git; standard library only, no cluster, no cloud, no network, no packages
 
 > [!info] What was run, and what only read
-> The script and the unit tests on this page were run on 2026-12-03 in a Linux sandbox with Python 3.13, git 2.43.0 and GNU diffutils 3.10. The shell blocks of exercises 1 to 12 were extracted from this page and run in order under bash, and the outputs below are copied from those runs with temporary paths shortened to `/tmp/tmp.XXXXXX`. Commit hashes depend on your clock and will differ, so treat them as illustrative; the sha256 values of the file contents will match if you type the files exactly. Not run: any zsh session (zsh was not installed, and the shell lines are plain POSIX-style constructs, so confirm in your own terminal), macOS, and Python 3.11 or 3.12 specifically. Not verified: how `fcntl.flock` behaves on a network filesystem, what your filesystem does after a power cut, and how any real controller schedules its work. There is no `kubectl` or `helm` here, so the `kind-lab` context rule does not apply.
+> The script and the unit tests on this page were run on 2026-12-03 in a Linux sandbox with Python 3.13, git 2.43.0 and GNU diffutils 3.10. The shell blocks of exercises 1 to 12 were extracted from this page and run in order under bash, and the outputs below are copied from those runs with temporary paths shortened to `/tmp/tmp.XXXXXX`. The ninth test and the symlink guard in `remove_file` were added and re-run on 2026-12-04 after a review caught the prune bug; the exercise outputs were not re-copied after that change. Commit hashes depend on your clock and will differ, so treat them as illustrative; the sha256 values of the file contents will match if you type the files exactly. Not run: any zsh session (zsh was not installed, and the shell lines are plain POSIX-style constructs, so confirm in your own terminal), macOS, and Python 3.11 or 3.12 specifically. Not verified: how `fcntl.flock` behaves on a network filesystem, what your filesystem does after a power cut, and how any real controller schedules its work. There is no `kubectl` or `helm` here, so the `kind-lab` context rule does not apply.
 
 > [!warning] Scratch directory only
 > The lab lives under one `mktemp -d` directory and the tool refuses to start unless three environment variables name existing directories, with no defaults. Never point `RECONCILE_ACTUAL` at a real configuration directory. The prune step deletes files, and the only protection is the ownership record you build in this lesson.
@@ -148,6 +148,8 @@ The code below is the whole tool. Read it before you run it; it is the lesson's 
 `write_file` creates the parent directories, checks that the parent resolves inside the target directory and that the file itself is not a symlink, then writes to a temporary file in the same directory, fsyncs it, sets mode `0644` and calls `os.replace`. Python documents `os.replace` as an atomic rename on POSIX when it succeeds, and the temporary file must be in the same directory because a rename across filesystems fails (the cross-device error). A crash leaves either the old file or the new one, never half of each, and at worst a stray `.reconcile-*` temporary file, which the next plan will list as unmanaged. If a write fails, the helper also removes the empty directories it created, so a failed apply leaves nothing behind.
 
 `build_plan` rejects any desired path that sits at or beneath a symlink in the actual directory. A symlink there could point anywhere, and writing through it would leave the managed directory. The desired side is checked too: `safe_rel` refuses an absolute path, a `..` component or an empty one, and `desired_at` refuses anything in git that is not a regular file, such as a symlink or a submodule.
+
+`remove_file` applies the same guard to prune candidates, because a directory that was managed yesterday can be a symlink to somewhere else today. It walks every ancestor below the actual root and refuses if any of them is a symlink, then checks that the resolved parent is still inside the root, and only then unlinks. Checking just the last path component is not enough: `actual/dir/b.txt` is a plain file name even when `dir` points at another directory, and the unlink would delete that other directory's `b.txt`. A refusal counts as a failed prune, so the run exits `1` and the log names the file.
 
 `cmd_apply` runs in this order, and the order matters. It takes the lock. It builds the plan from the commit. It writes creates and updates. It prunes last, and only if nothing failed, so a half-finished apply never removes anything. It writes the ownership record with the files that succeeded and, only if everything succeeded, the new revision. Any failure exits `1`, and the log says which item failed.
 
@@ -352,6 +354,13 @@ Run these in Lab A, in one terminal, in order. Everything is bounded: no step lo
 
    def remove_file(root: Path, rel: str) -> None:
        target = root / rel
+       cur = root
+       for part in PurePosixPath(rel).parts[:-1]:  # every ancestor below the root
+           cur = cur / part
+           if cur.is_symlink():
+               raise Refused(f"{rel} sits below a symlink in the target directory")
+       if not target.parent.resolve().is_relative_to(root):
+           raise Refused(f"{rel} resolves outside the target directory")
        if target.is_symlink():
            raise Refused(f"{rel} is a symlink in the target directory")
        target.unlink(missing_ok=True)
@@ -579,6 +588,20 @@ Run these in Lab A, in one terminal, in order. Everything is bounded: no step lo
            self.assertEqual(self.run_cmd("apply", "--rev", rev), reconcile.EX_REFUSED)
            self.assertEqual(outside.read_text(), "keep\n")
 
+       def test_prune_refuses_to_follow_a_symlinked_directory(self) -> None:
+           rev1 = self.commit({"dir/b.txt": "b\n"})
+           self.run_cmd("apply", "--rev", rev1)
+           other = Path(self._tmp.name) / "other"
+           other.mkdir()
+           (other / "b.txt").write_text("keep\n")
+           (self.actual / "dir" / "b.txt").unlink()
+           (self.actual / "dir").rmdir()
+           (self.actual / "dir").symlink_to(other)
+           rev2 = self.commit({"dir/b.txt": None, "keep.txt": "k\n"})
+           self.assertEqual(self.run_cmd("apply", "--rev", rev2, "--prune"), reconcile.EX_FAIL)
+           self.assertEqual((other / "b.txt").read_text(), "keep\n")
+           self.assertTrue((self.actual / "dir").is_symlink())
+
        def test_path_traversal_is_rejected(self) -> None:
            with self.assertRaises(reconcile.Refused):
                reconcile.safe_rel("../escape.txt")
@@ -611,7 +634,7 @@ Run these in Lab A, in one terminal, in order. Everything is bounded: no step lo
 
    ```text
    ----------------------------------------------------------------------
-   Ran 8 tests in 0.653s
+   Ran 9 tests in 0.653s
 
    OK
    ```
