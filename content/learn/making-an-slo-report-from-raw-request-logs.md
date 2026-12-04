@@ -588,7 +588,7 @@ wc -l < day.jsonl
 grep -c '"/healthz"' day.jsonl
 python3 -I genlogs.py --seed 11 --out "${WORK:?WORK is not set}/again.jsonl" --unlogged-rate 0 2>/dev/null
 cmp day.jsonl again.jsonl && echo identical
-python3 -I genlogs.py --seed 11 --out "${WORK:?WORK is not set}/day.jsonl" --unlogged-rate 0 2>&1 | tail -n 1
+python3 -I genlogs.py --seed 11 --out day.jsonl --unlogged-rate 0 2>&1 | tail -n 1
 ```
 
 Expected output:

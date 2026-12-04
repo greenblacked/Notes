@@ -161,7 +161,7 @@ Evidence:           links to the raw results
 Run exercises 1 to 5 and 7 in Lab A (Docker) and exercise 6 in Lab B (the kind cluster `lab`, context `kind-lab`). Every `kubectl` command pins `--context kind-lab`. Numbers in expected output are illustrative, with a cost per request near 20 ms; yours will differ. All load stays on your laptop and goes to `127.0.0.1`.
 
 > [!warning] Exercises are not verified
-> The commands and outputs were written from the tools' documentation and were not run for this page. Install `hey` or `k6` yourself from the official pages in Sources and record the tool and date: `k6 version` prints a version, and as far as I know `hey` has no version flag, so note where and when you installed it. The Python client in exercise 2 is a fallback that needs neither.
+> The Python app, `client.py` and the bench/bisect in exercise 7 were run once on a Linux host without Docker; the Docker, `hey`, `k6` and kind commands and outputs were written from the tools' documentation and were not run for this page. Install `hey` or `k6` yourself from the official pages in Sources and record the tool and date: `k6 version` prints a version, and as far as I know `hey` has no version flag, so note where and when you installed it. The Python client in exercise 2 is a fallback that needs neither.
 
 1. Set up the toy service. `WORK_ITERS` sets how much arithmetic each `/work` request does; you tune it in exercise 2. The service binds all interfaces inside the container, and Docker publishes it only on `127.0.0.1`.
 

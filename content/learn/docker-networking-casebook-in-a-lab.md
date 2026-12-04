@@ -18,7 +18,7 @@ draft: false
 > Docker was not available where this page was written: the engine socket was absent and `docker info` failed. `iproute2` (`ip`) was missing too. So no Docker command and no namespace script here was run, and every output below is illustrative. What was run: one Python check of how the kernel treats two listeners on one port (the behaviour behind exercise 9, whose output is copied from that run), and `unshare -n`, which created an empty namespace as root. Docker behaviour follows the Docker documentation as remembered and needs checking against your engine: exact error text, whether the default bridge takes its MTU from the host, how the embedded DNS forwards when `--dns` is set, and the `host-gateway` requirement. The namespace scripts follow the `ip-netns(8)`, `ip-link(8)` and `nft` manual pages. Not verified: your firewall backend, Docker Desktop (which runs the engine in a VM and differs), and unprivileged user namespaces on your kernel, so the fallback uses `sudo`.
 
 > [!warning] Lab only
-> Published ports bind to `127.0.0.1` only, and addresses come from `192.0.2.0/24`, the range RFC 5737 reserves for documentation. A port published without a host address binds every interface, and Docker's own firewall rules can sidestep `ufw` and `firewalld`, so test from a second machine before you call any port private. Do not run this on a shared host. Every object the lab creates starts with `nc50-`, and exercise 11 removes only those.
+> Published ports bind to `127.0.0.1` only. Two deliberate exceptions: exercise 5 starts one listener on the Docker bridge gateway address (reachable from containers on the default bridge) and exercise 11 stops it, and exercise 9 briefly binds `0.0.0.0` on an ephemeral port. Addresses come from `192.0.2.0/24`, the range RFC 5737 reserves for documentation. A port published without a host address binds every interface, and Docker's own firewall rules can sidestep `ufw` and `firewalld`, so test from a second machine before you call any port private. Do not run this on a shared host. Every object the lab creates starts with `nc50-`, and exercise 11 removes only those.
 
 A container that cannot be reached produces a very small set of symptoms: refused, reset, empty reply, timeout, or one slow name. Different faults produce the same symptom, and the usual mistake is to stop at the first fault that fits. The five cases here are the ones where the first plausible explanation was wrong, or where fixing it uncovered the next.
 
@@ -291,8 +291,12 @@ The host answers locally and refuses the container. Now find the gateway and reb
 GW="$(docker network inspect bridge --format '{{(index .IPAM.Config 0).Gateway}}')"
 echo "gateway=$GW"
 kill "$AGENT_PID" 2>/dev/null
-[ -n "$GW" ] && python3 -I -m http.server 58090 --bind "$GW" --directory "$WORK/web" >/dev/null 2>&1 &
-AGENT_PID=$!
+if [ -n "$GW" ]; then
+  python3 -I -m http.server 58090 --bind "$GW" --directory "$WORK/web" >/dev/null 2>&1 &
+  AGENT_PID=$!
+else
+  echo "empty GW; not starting the listener" >&2
+fi
 sleep 1
 docker run --rm --add-host host.docker.internal:host-gateway alpine:3.20 wget -q -T 3 -O - http://host.docker.internal:58090/small.txt
 ```
@@ -536,6 +540,8 @@ Fill one in for each case from your own output. If you see something else: an em
 docker rm -f nc50-quote nc50-loop nc50-api nc50-client nc50-control 2>/dev/null
 docker network rm nc50-net nc50-mtu 2>/dev/null
 [ -n "${AGENT_PID:-}" ] && kill "$AGENT_PID" 2>/dev/null
+sleep 1
+curl -s -m 2 -o /dev/null "http://${GW:-127.0.0.1}:58090/" && echo "listener on 58090 still up; find it with: ss -ltnp | grep ':58090 '" >&2
 pair_down
 mtu_down
 T="${TMPDIR:-/tmp}"; T="${T%/}"

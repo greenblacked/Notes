@@ -166,7 +166,7 @@ For a single repository with a handful of YAML files that nobody edits often, a 
 
 Run these in Lab A. They are zsh and Bash compatible, none uses `exit`, `return`, `set -e` or `set -u` at the top level, and loops are bounded. The scripts in exercises 2, 6 and 8 are complete. Outputs from the scripts are what they printed with Python 3.13 and PyYAML 6.0.3, on fixtures with no secrets. Exercises 9 and 10 are optional and their output is illustrative.
 
-1. **Make a workspace and a pinned venv.** The venv holds the one third-party package. Exercises 2 to 5, 8 and the last command of exercise 6 need it; the rest run on the standard library. The `pip` pin fixes the version but has no `--require-hashes`, which is acceptable in a lab and not in a pipeline. Exercises 2 to 11 use relative paths, so each block that writes a file starts by checking that the shell is still in `$WORK`.
+1. **Make a workspace and a pinned venv.** The venv holds the one third-party package. Exercises 2 to 5, 8 and the last command of exercise 6 need it; the rest run on the standard library. The `pip` pin fixes the version but has no `--require-hashes`, which is acceptable in a lab and not in a pipeline. Exercises 2 to 11 use relative paths, so the first write in each block checks that the shell is still in `$WORK`, and later writes in the same block go to `"${WORK:?}/name"`, which refuses to expand when `WORK` is empty.
 
    ```bash
    WORK="$(mktemp -d)" && [ -n "$WORK" ] && [ -d "$WORK" ] || echo "mktemp failed; stop here" >&2
@@ -202,7 +202,7 @@ Run these in Lab A. They are zsh and Bash compatible, none uses `exit`, `return`
    released: 2026-12-03
    EOF
 
-   cat > types_dump.py <<'EOF'
+   cat > "${WORK:?}/types_dump.py" <<'EOF'
    #!/usr/bin/env python3
    """Print the type the parser chose for every leaf, and refuse duplicate keys.
 
@@ -291,7 +291,7 @@ Run these in Lab A. They are zsh and Bash compatible, none uses `exit`, `return`
 
    ```bash
    [ "$PWD" = "$WORK" ] || { echo "not in WORK" >&2; false; } && printf 'service: notifier\nlimits:\n\tretries: 3\n' > tab.yaml
-   printf 'a: x # c\nb: x#c\n' > comment.yaml
+   printf 'a: x # c\nb: x#c\n' > "${WORK:?}/comment.yaml"
    "$VPY" -I types_dump.py tab.yaml; echo "exit=$?"
    "$VPY" -I types_dump.py comment.yaml
    ```
@@ -315,7 +315,7 @@ Run these in Lab A. They are zsh and Bash compatible, none uses `exit`, `return`
 
    ```bash
    [ "$PWD" = "$WORK" ] || { echo "not in WORK" >&2; false; } && printf 'service: notifier\nreplicas: 2\nreplicas: 3\n' > dup.yaml
-   cat > merge.yaml <<'EOF'
+   cat > "${WORK:?}/merge.yaml" <<'EOF'
    defaults: &defaults
      retries: 3
      timeout: 10
@@ -372,7 +372,7 @@ Run these in Lab A. They are zsh and Bash compatible, none uses `exit`, `return`
    joined                   str        'apt-get update && apt-get install -y curl\n'
    ```
 
-   `folded.script` is one command line that tells `echo` to print four words, which is the failure to remember. `joined` is the legitimate use of `>`: one long command written over several lines.
+   `folded.script` is one command line that tells `echo` to print three words (`one echo two`), which is the failure to remember. `joined` is the legitimate use of `>`: one long command written over several lines.
 
 6. **The scalar audit, and a miss on purpose.** The script is stdlib only. Read its limits in the docstring before you run it.
 
@@ -489,7 +489,7 @@ Run these in Lab A. They are zsh and Bash compatible, none uses `exit`, `return`
        sys.exit(main())
    EOF
 
-   cat > audit-fixture.yaml <<'EOF'
+   cat > "${WORK:?}/audit-fixture.yaml" <<'EOF'
    service: notifier
    quiet_from: 22:30
    quiet_to: 06:00
@@ -662,7 +662,7 @@ Run these in Lab A. They are zsh and Bash compatible, none uses `exit`, `return`
        sys.exit(main(sys.argv))
    EOF
 
-   cat > good.yaml <<'EOF'
+   cat > "${WORK:?}/good.yaml" <<'EOF'
    service: notifier
    quiet_from: "22:30"
    quiet_to: "06:00"
@@ -671,7 +671,7 @@ Run these in Lab A. They are zsh and Bash compatible, none uses `exit`, `return`
    country: "NO"
    released: 2026-12-03
    EOF
-   sed 's/"22:30"/"2230"/' good.yaml > shortform.yaml
+   sed 's/"22:30"/"2230"/' "${WORK:?}/good.yaml" > "${WORK:?}/shortform.yaml"
 
    "$VPY" -I schema_check.py cfg.yaml good.yaml shortform.yaml; echo "exit=$?"
    ```
@@ -702,6 +702,7 @@ Run these in Lab A. They are zsh and Bash compatible, none uses `exit`, `return`
    rules:
      truthy:
        allowed-values: ["true", "false"]
+       level: error
        check-keys: false
      octal-values:
        forbid-implicit-octal: true
@@ -732,7 +733,7 @@ Run these in Lab A. They are zsh and Bash compatible, none uses `exit`, `return`
    exit=1
    ```
 
-   Look at `audit-fixture.yaml` line 7. The `truthy` rule checks plain scalars inside flow collections, so it should report the `[NO, SE]` value that the stdlib audit missed on purpose, which is a good reason to run both. Not verified: that your pinned version does the same, so check its rule documentation. The rule list does not appear to include a check for a base-60 time or a trailing-zero float, so `22:30` and `1.10` should still pass `yamllint`. If they do, that is the gap the audit, the type dump and the exercise 8 check fill. If you see something else: rule names in the config that your version does not know make `yamllint` stop with a configuration error, so remove the one it names. A `No module named yamllint` means the install did not run.
+   The config sets `level: error` on `truthy` because the default config uses `warning`, and a warning does not fail the run unless you pass `--strict`. Look at `audit-fixture.yaml` line 7. The `truthy` rule checks plain scalars inside flow collections, so it should report the `[NO, SE]` value that the stdlib audit missed on purpose, which is a good reason to run both. Not verified: that your pinned version does the same, so check its rule documentation. The rule list does not appear to include a check for a base-60 time or a trailing-zero float, so `22:30` and `1.10` should still pass `yamllint`. If they do, that is the gap the audit, the type dump and the exercise 8 check fill. If you see something else: rule names in the config that your version does not know make `yamllint` stop with a configuration error, so remove the one it names. A `No module named yamllint` means the install did not run.
 
 10. **Optional: let the consumer have the last word.** A Deployment with a number in a string slot and a misspelt field. This needs `kubeconform` and a `kind-lab` cluster. The commands fail loudly when either is missing, and the cluster call is a server-side dry run pinned to the lab context.
 

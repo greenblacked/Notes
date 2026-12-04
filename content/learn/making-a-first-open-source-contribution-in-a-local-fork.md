@@ -635,7 +635,7 @@ Run these in Lab A, in one shell session, because each step relies on variables 
 
 ## Next steps
 
-This is an optional Going deeper lesson of Stage 11. Previous optional lesson: [[learn/writing-a-small-python-cli-for-ops-with-tests|Career 54: A small Python ops CLI as a tested contract, shipped as one file]]. This is the last optional lesson of the path.
+This is an optional Going deeper lesson of Stage 11. Previous optional lesson: [[learn/writing-a-small-python-cli-for-ops-with-tests|Career 54: A small Python ops CLI as a tested contract, shipped as one file]]. Next optional lesson: [[learn/a-gitops-reconcile-loop-from-scratch-in-a-lab|Career 56: A GitOps-style reconcile loop from scratch, over local files]].
 
 When you are ready for a real one, pick a tool you run, fill in the worksheet from its CONTRIBUTING file, settle the identity question with your employer, and send a docs fix. Then keep a log. Senior reading: [[learn/reading-and-writing-an-rfc-for-a-risky-change|Career 23]] for proposing a larger change before writing it, [[learn/writing-runbooks-and-technical-docs|Career 04]] for what makes a docs change good, [[learn/reading-official-docs-release-notes-and-source|Career 03]] for checking the version a doc describes, [[learn/finding-and-working-with-a-mentor|Career 14]] for finding someone to ask, and [[learn/portfolio-and-homelab-evidence-habit|Career 12]] for recording the outcome. Back to [[learn/index|the learning path]].
 

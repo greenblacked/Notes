@@ -263,7 +263,7 @@ Run these in a zsh or Bash shell. The `kubectl` steps are for Lab B and pin `--c
 
    Replace the example row with your own sessions as you go; it is shown so you see the shape. If you see something else: `logrow needs 9 fields` means a value with spaces was not quoted, so quote the last field. Keep this shell open, because later steps use `$WORK`, `$LOG` and `logrow`.
 
-2. **Seal a blind fault in the lab.** The script below plants one of three faults at random in a practice namespace and writes the answer to a file you do not open. Create the namespace, write the script, run it and do not read the file or the script body after writing it. The script refuses any context other than `kind-lab`, never defaults to one, and hides every `kubectl` message so the output does not reveal the fault.
+2. **Seal a blind fault in the lab.** The script below plants one of three faults at random in a practice namespace and writes the answer to a file you do not open. Create the namespace, write the script, run it and do not read the file or the script body after writing it. The script refuses any context other than `kind-lab`, never defaults to one, and hides every `kubectl` message so the output does not reveal the fault. Every fault takes the same time to plant (the script always waits the same 20 seconds at the end), so the run time gives nothing away either.
 
    ```bash
    kubectl --context kind-lab create namespace iv-lab
@@ -337,11 +337,11 @@ Run these in a zsh or Bash shell. The `kubectl` steps are for Lab B and pin `--c
      0) NAME=selector
         k -n "$NS" patch svc shop -p '{"spec":{"selector":{"app":"shopp"}}}' > /dev/null ;;
      1) NAME=probe-path
-        k -n "$NS" patch deploy shop --type=json -p '[{"op":"replace","path":"/spec/template/spec/containers/0/readinessProbe/httpGet/path","value":"/healthz"}]' > /dev/null
-        sleep 20 ;;
+        k -n "$NS" patch deploy shop --type=json -p '[{"op":"replace","path":"/spec/template/spec/containers/0/readinessProbe/httpGet/path","value":"/healthz"}]' > /dev/null ;;
      *) NAME=target-port
         k -n "$NS" patch svc shop --type=json -p '[{"op":"replace","path":"/spec/ports/0/targetPort","value":8081}]' > /dev/null ;;
    esac
+   sleep 20
    printf '%s\n' "$NAME" > "$SEAL/answer.txt"
    chmod 600 "$SEAL/answer.txt"
    echo "planted. Symptom: http://shop.$NS.svc is not answering. Open nothing else; start your timer."
@@ -432,11 +432,15 @@ Run these in a zsh or Bash shell. The `kubectl` steps are for Lab B and pin `--c
 
    while IFS= read -r line; do
      img="${line#*image:}"; img="${img//[[:space:]\"\']/}"; img="${img%%#*}"
+     last="${img##*/}"
      case "$img" in
+       "") bad "unpinned image: empty" ;;
        *@sha256:*) ;;
-       *:latest|"") bad "unpinned image: ${img:-empty}" ;;
-       *:*) ;;
-       *) bad "image without a tag: $img" ;;
+       *) case "$last" in
+            *:latest) bad "unpinned image: $img" ;;
+            *:*) ;;
+            *) bad "image without a tag: $img" ;;
+          esac ;;
      esac
    done < <(grep -rhE --include='*.yaml' --include='*.yml' --include='*.tpl' '^[[:space:]-]*image:[[:space:]]*[^[:space:]]' . 2>/dev/null || true)
 

@@ -11,7 +11,7 @@ modified: 2026-12-03
 draft: false
 ---
 
-It is 16:40 on a Thursday. A director stops at your desk, or sends a chat message that reads like stopping at your desk, and says the sentence that starts this whole note: "We need this by Friday week, can your team make it work?" There is a silence of about two seconds. You can feel every possible answer pulling at you. "Let me look" sounds weak, "no" sounds hostile, and "I'll see what we can do" sounds like a polite delay. The director hears it as a yes, goes away happy and tells three other people.
+It is a little after ten on a Thursday morning, and you are halfway through a coffee. A director stops at your desk, or sends a chat message that reads like stopping at your desk, and says the sentence that starts this whole note: "We need this by Friday week, can your team make it work?" There is a silence of about two seconds. You can feel every possible answer pulling at you. "Let me look" sounds weak, "no" sounds hostile, and "I'll see what we can do" sounds like a polite delay. The director hears it as a yes, goes away happy and tells three other people.
 
 That two-second gap is where most of the damage in an urgent request is done, and it is done by the person with the most to lose, which is you. This note is about the first few days after such a request, before any date has been accepted. [[managing-a-migration-deadline-that-is-slipping]] covers what to do when a committed date starts to slip, and I do not repeat its options table or its telling order. The note here comes earlier: how to find out what is actually needed, how to build options that are honest, how to write the outcome down, how to keep the team out of the blast radius and when the right answer is no.
 
@@ -457,7 +457,6 @@ Take a real request from the last quarter that came with a date. Without looking
 - Making heroics and weekend work the default answer, with no recorded decision, end date or payback.
 - Promising pay or time off you cannot give.
 - Describing to the customer a property the build does not have.
-- Presenting a fictional case as real experience.
 
 ## Sources
 

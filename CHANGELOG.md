@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ## [Unreleased]
 
+### Added
+
+- **Eight more management notes for senior and staff situations.** Stopping a project with kill criteria, performance conversations when the team are friends, an engineer who goes around the process, the probation decision after a bad hire, building a writing culture, an open source usage and licence policy, telling an engineer their project was cancelled, and protecting focus time. They are unrated.
+- **Six more optional Career lessons (Career 56 to 61).** A GitOps reconcile loop from scratch, a secret leak response drill, a tiny CI runner in Bash, HTTP caching and CDN basics, reading and writing SSH config safely, and Terraform state surgery, all in local labs. The learn path now has 43 core and 81 optional lessons.
+
+### Changed
+
+- **Review fixes across the leading and learning notes.** Corrects the capability dismissal stages, the git scope of the leaver inventory script, shell portability claims, record-retention advice and several unverifiable or country-specific lines.
+
 ## [0.17.0] - 2026-12-04
 
 ### Added

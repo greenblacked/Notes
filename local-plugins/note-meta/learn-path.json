@@ -176,7 +176,13 @@
         "yaml-pitfalls-and-validation-for-operators",
         "time-zones-and-timestamps-for-operators",
         "writing-a-small-python-cli-for-ops-with-tests",
-        "making-a-first-open-source-contribution-in-a-local-fork"
+        "making-a-first-open-source-contribution-in-a-local-fork",
+        "a-gitops-reconcile-loop-from-scratch-in-a-lab",
+        "a-secret-leak-response-drill",
+        "building-a-tiny-ci-runner-in-bash-to-understand-ci",
+        "http-caching-and-cdn-basics-in-a-lab",
+        "reading-and-writing-ssh-config-safely",
+        "terraform-state-surgery-in-a-local-lab"
       ]
     }
   ]
