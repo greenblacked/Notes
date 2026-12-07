@@ -7,6 +7,8 @@ tags:
   - ai
   - audit
   - security
+  - gke
+  - gitlab-ci
 created: 2026-12-07
 modified: 2026-12-07
 draft: false
@@ -33,17 +35,17 @@ For the engineering side of assessment, start from [[ai-system-risk-classificati
 
 ## The documents, and what to check before citing
 
-| Document        | What it is                                                                     | Status as understood on 2026-12-07                                                                                                                     |
-| --------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| NIST AI 100-1   | AI RMF 1.0, the framework itself                                               | Published 26 January 2023 (confirm on nist.gov). NIST says a revision is in progress; no published revised draft was found.                            |
-| NIST AI 600-1   | Generative AI Profile, a companion to the AI RMF                               | Final version released 26 July 2024. An initial public draft (April 2024) also exists; its wording and numbering may differ from the final.            |
-| AI RMF Playbook | Suggested actions per subcategory, plus transparency and documentation prompts | Online and as PDF. NIST says it will be updated after AI RMF 1.0 is revised.                                                                           |
-| NIST IR 8596    | Cybersecurity Framework Profile for AI (Cyber AI Profile)                      | Initial preliminary draft, 16 December 2025; comment period closed 30 January 2026. No later draft found. Check csrc.nist.gov/pubs/ir/8596 before use. |
+| Document        | What it is                                                                     | Status as understood on 2026-12-07                                                                                                                                              |
+| --------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| NIST AI 100-1   | AI RMF 1.0, the framework itself                                               | Published 26 January 2023 (unverified; confirm on nist.gov). A revision is reported as in progress; no published revised draft was found.                                       |
+| NIST AI 600-1   | Generative AI Profile, a companion to the AI RMF                               | Final version reported as released 26 July 2024 (unverified). An initial public draft (April 2024) is reported; its wording and numbering may differ.                           |
+| AI RMF Playbook | Suggested actions per subcategory, plus transparency and documentation prompts | Online and as PDF. Reported that NIST will update it after AI RMF 1.0 is revised (unverified).                                                                                  |
+| NIST IR 8596    | Cybersecurity Framework Profile for AI (Cyber AI Profile)                      | Initial preliminary draft, 16 December 2025; comment period closed 30 January 2026 (both unverified). Check [NIST IR 8596](https://csrc.nist.gov/pubs/ir/8596/iprd) before use. |
 
 Treat three things as open until you confirm them on the official source:
 
-- **Revision.** NIST has said AI RMF 1.0 is being revised in connection with the White House AI Action Plan (dated 23 July 2025). NIST's AI RMF FAQ says the plan tasks NIST with revising the framework, including removing references to misinformation, diversity, equity and inclusion, and climate change (from a search summary of the FAQ; confirm on nist.gov). The revised document's number is not known yet.
-- **Review cycle.** AI RMF 1.0 says it will be reviewed regularly, with formal community input expected no later than 2028. Do not assume a specific revision date.
+- **Revision.** Search summaries report that NIST is revising AI RMF 1.0 in connection with the White House AI Action Plan (dated 23 July 2025). NIST's AI RMF FAQ says the plan tasks NIST with revising the framework, including removing references to misinformation, diversity, equity and inclusion, and climate change (from a search summary of the FAQ; confirm on nist.gov). The revised document's number is not known yet.
+- **Review cycle.** AI RMF 1.0 is summarised as saying it will be reviewed regularly, with formal community input expected no later than 2028 (not checked in the document text). Do not assume a specific revision date.
 - **Counts.** The final AI 600-1 is widely summarised as covering 12 generative AI risks; counts of suggested actions vary between secondary sources (the initial draft and the final differ). Count actions in the final PDF before you quote a number.
 
 Cite documents by number and date ("NIST AI 600-1, July 2024"), never as "the latest AI RMF". That keeps your evidence valid when the revision lands. For the NIST to ISO/IEC 42001 crosswalk, see [[iso-iec-42001-for-engineering-teams]].
@@ -108,30 +110,51 @@ The `PLT-AI-*` IDs are defined in [[ai-services-control-mapping]]. The right-han
 
 For the full per-control export (IAM, logging, hashing) and CI publishing, use [[ai-audit-evidence-pack]]; this section adds only the NIST-specific checks. Set the variables at the top; nothing here should contain a secret.
 
-```bash title="collect-ai-rmf-evidence.sh"
+```bash title="scripts/collect-ai-rmf-evidence.sh"
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
 PROJECT_ID="${PROJECT_ID:?set PROJECT_ID to the project hosting the AI workloads}"
 CLUSTER="${CLUSTER:?set CLUSTER to the GKE cluster name}"
-REGION="${REGION:?set REGION to the cluster region}"
+REGION="${REGION:?set REGION to the cluster location (region or zone)}"
+# Only these namespaces are checked. On a shared cluster, --all-namespaces would
+# report kube-system and every non-AI workload as a gap.
+AI_NAMESPACES="${AI_NAMESPACES:?set AI_NAMESPACES to the space-separated namespaces that hold AI workloads}"
+read -r -a namespaces <<< "$AI_NAMESPACES"
 OUT="evidence/$(date -u +%Y-%m-%d)"
 mkdir -p "$OUT"
 
-# Point kubectl at the cluster; without this a CI job has no credentials
-gcloud container clusters get-credentials "$CLUSTER" --region="$REGION" --project="$PROJECT_ID"
+# Use a throwaway kubeconfig so ~/.kube/config and its current context are not changed.
+KUBECONFIG="$(mktemp)"
+export KUBECONFIG
+trap 'rm -f "$KUBECONFIG"' EXIT
+
+# Write a kubeconfig for the cluster. gcloud must already be authenticated (see the CI job) and the image needs gke-gcloud-auth-plugin.
+gcloud container clusters get-credentials "$CLUSTER" --location="$REGION" --project="$PROJECT_ID"
 
 # GOVERN / PLT-AI-01: workloads that lack a risk-class or an owner label.
+# Namespace, kind and name, so each line identifies one workload.
 # No "|| true": a kubectl failure must fail the job, not look like "no gaps".
-kubectl get deploy,statefulset --all-namespaces \
-  -l '!ai.example.com/risk-class' -o name > "$OUT/missing-risk-class.txt"
-kubectl get deploy,statefulset --all-namespaces \
-  -l '!ai.example.com/owner' -o name > "$OUT/missing-owner.txt"
+fields='NAMESPACE:.metadata.namespace,KIND:.kind,NAME:.metadata.name'
+: > "$OUT/missing-risk-class.txt"
+: > "$OUT/missing-owner.txt"
+for ns in "${namespaces[@]}"; do
+  kubectl get deploy,statefulset -n "$ns" -l '!ai.example.com/risk-class' \
+    -o custom-columns="$fields" --no-headers >> "$OUT/missing-risk-class.txt"
+  kubectl get deploy,statefulset -n "$ns" -l '!ai.example.com/owner' \
+    -o custom-columns="$fields" --no-headers >> "$OUT/missing-owner.txt"
+done
 
-shasum -a 256 "$OUT"/* > "$OUT/SHA256SUMS"   # works on Linux and macOS
+# Provenance: where and when the evidence was taken.
+printf 'project=%s\ncluster=%s\nlocation=%s\nnamespaces=%s\ncollected_utc=%s\n' \
+  "$PROJECT_ID" "$CLUSTER" "$REGION" "$AI_NAMESPACES" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+  > "$OUT/collection-meta.txt"
+
+# Hash the evidence files only; a same-day re-run replaces the old checksum file.
+( cd "$OUT" && rm -f SHA256SUMS && sha256sum -- *.txt > SHA256SUMS )
 ```
 
-Validation: the script exits 0, and `missing-risk-class.txt` and `missing-owner.txt` list only workloads you know are out of scope. Replace `ai.example.com` with your own label domain.
+Validation: the script exits 0, `collection-meta.txt` names the right project, cluster and namespaces, and `missing-risk-class.txt` and `missing-owner.txt` list only workloads in `AI_NAMESPACES` that you know are out of scope. Replace `ai.example.com` with your own label domain. `sha256sum` is part of GNU coreutils; on macOS install coreutils (`brew install coreutils`) or replace it with `shasum -a 256`.
 
 Require the labels at admission rather than finding gaps afterwards. A minimal Deployment and StatefulSet metadata convention (the queries above read workload labels, not pod labels):
 
@@ -144,23 +167,45 @@ metadata:
 
 Enforce it with whichever admission policy engine you already run; the label key is yours to choose, not a NIST requirement.
 
-A scheduled GitLab CI job keeps the evidence fresh. Add `audit` to `stages:` in your pipeline, and use an image that contains gcloud, kubectl and jq.
+A scheduled GitLab CI job keeps the evidence fresh. Add `audit` to `stages:` in your pipeline, and use an image that contains gcloud, kubectl, gke-gcloud-auth-plugin and sha256sum.
 
 ```yaml title=".gitlab-ci.yml"
 collect-ai-evidence:
   stage: audit
-  image: ${CLOUD_SDK_IMAGE} # set in CI/CD variables; pin by digest in production
+  # change: take the current tag and digest of the Cloud SDK image from its registry and pin both here, in reviewed YAML
+  image: gcr.io/google.com/cloudsdktool/google-cloud-cli:TAG@sha256:DIGEST
+  timeout: 10 minutes
   rules:
-    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_REF_PROTECTED == "true"
+  variables:
+    WIF_PROVIDER: projects/123456789/locations/global/workloadIdentityPools/gitlab/providers/gitlab # change: the full resource name of your pool provider
+    WIF_SERVICE_ACCOUNT: ai-evidence-reader@example-platform.iam.gserviceaccount.com # change: the read-only service account for this job
+  id_tokens:
+    GCP_ID_TOKEN:
+      aud: https://iam.googleapis.com/projects/123456789/locations/global/workloadIdentityPools/gitlab/providers/gitlab # change: the audience of your Workload Identity Pool provider
+  before_script:
+    # Authenticate with Workload Identity Federation: no key file. Build the credential config from the ID token.
+    - echo "$GCP_ID_TOKEN" > "$CI_PROJECT_DIR/.gcp-id-token"
+    - gcloud iam workload-identity-pools create-cred-config "$WIF_PROVIDER" --service-account="$WIF_SERVICE_ACCOUNT" --credential-source-file="$CI_PROJECT_DIR/.gcp-id-token" --output-file="$CI_PROJECT_DIR/.gcp-cred.json"
+    - gcloud auth login --cred-file="$CI_PROJECT_DIR/.gcp-cred.json" --quiet
   script:
     - bash scripts/collect-ai-rmf-evidence.sh
   artifacts:
+    access: developer
     paths:
       - evidence/
     expire_in: 400 days
 ```
 
-Use workload identity or another short-lived credential for the job rather than a key file, and keep retention in line with [[audit-evidence-collection-and-retention]]. Replace `400 days` with the period your policy sets. These commands were not run for this note; see Not verified.
+Notes on this job:
+
+- `PROJECT_ID`, `CLUSTER`, `REGION` and `AI_NAMESPACES` are plain CI/CD variables, not secrets. The image is a literal in the YAML, not a variable, so nobody can swap it without a reviewed change.
+- The `id_tokens` block and the `gcloud iam workload-identity-pools create-cred-config` step are how the job authenticates without a key file; the audience, provider and service account values are yours and the exact flags are not verified, so check the GitLab and Google Cloud Workload Identity Federation documentation for your versions. Bind the provider's attribute condition to this project's path and to protected refs (`ref_protected`), so a pipeline on an unprotected branch cannot get the credential.
+- Least privilege: in Google Cloud IAM the service account gets only what `get-credentials` needs on the cluster (for example `roles/container.clusterViewer` on the cluster's project), not a project-wide viewer role. In the cluster, bind that identity to a ClusterRole with only `get` and `list` on `deployments` and `statefulsets` in the `apps` API group, and no access to Secrets.
+- `access: developer` keeps the workload inventory away from everyone who can only view pipelines. The keyword needs a recent GitLab version; check the current documentation for yours. Alternatively publish to the evidence store described in [[ai-audit-evidence-pack]].
+- Keep retention in line with [[audit-evidence-collection-and-retention]]. Replace `400 days` with the period your policy sets.
+
+These commands were not run for this note; see Not verified.
 
 ## Checklist
 
@@ -188,7 +233,7 @@ Use workload identity or another short-lived credential for the job rather than 
 ## Troubleshooting
 
 - **The assessor asks which NIST version you used.** The note or register should name the document number and date. If it does not, add them and re-date the mapping.
-- **`gcloud` returns permission denied.** The identity running the job lacks a read role on the project. Grant the smallest read role that covers the call, not an owner role.
+- **`gcloud` returns permission denied.** The identity running the job lacks what `get-credentials` needs. Grant only that (for example `roles/container.clusterViewer`), not a project-wide viewer or owner role. If `kubectl` is the one denied, bind a ClusterRole with only `get` and `list` on `deployments` and `statefulsets` in `apps`, with no access to Secrets.
 - **A label query returns every workload.** The label key is wrong or admission is not enforcing it. Check with `kubectl get deploy -A --show-labels`.
 - **Evidence artifacts are missing.** The schedule is disabled or the artifacts expired; check the pipeline schedule and `expire_in`.
 
@@ -207,11 +252,17 @@ This note is unrated: it declares no evidence level, because no primary NIST pag
 ### Not verified
 
 - Every NIST statement above rests on search summaries. The primary NIST pages and PDFs were unreachable from the research session, so none was read directly.
-- The exact AI RMF 1.0 publication day and the AI 600-1 release day.
-- The number of risks and suggested actions in AI 600-1 and the full list of risk names.
+- A re-check on 2026-12-07 tried the primary sources again: the AI 100-1 and AI 600-1 PDFs on nvlpubs.nist.gov, the AI RMF overview and FAQ pages on www.nist.gov, the Playbook on airc.nist.gov and the NIST IR 8596 page on csrc.nist.gov. None could be reached (name resolution failed), so no claim in this note was confirmed or corrected.
+- The exact AI RMF 1.0 publication day (26 January 2023) and the AI 600-1 release day (26 July 2024); confirm the cover dates on the PDFs before citing.
+- That an April 2024 initial public draft of AI 600-1 exists and how its wording and numbering differ from the final.
+- The Core structure as described here (GOVERN, MAP, MEASURE and MANAGE, each split into categories and subcategories) and the review cadence statement (formal community input no later than 2028); neither was checked against the AI 100-1 text.
+- The AI 600-1 action ID format (`GV-1.6-001`, with prefixes `GV`, `MP`, `MS` and `MG`) and the example actions.
+- The number of risks (summarised as 12) and suggested actions in AI 600-1 and the full list of risk names.
+- That the Playbook is offered online and as PDF, gives suggested actions per subcategory with transparency and documentation prompts, and will be updated after the revision.
+- The NIST IR 8596 dates (initial preliminary draft 16 December 2025, comment period closed 30 January 2026) and whether a later draft exists.
 - Whether a revised AI RMF draft has been published, its number, and what it changes. The AI Action Plan wording was not read in the plan itself.
 - The wording of Playbook guidance, and any subcategory IDs or titles; none are quoted here.
-- The content of NIST IR 8596, a NIST documentation draft dated 29 July 2026 (date unconfirmed) and the AI RMF critical infrastructure profile concept note of 7 April 2026. None was read, and none is used in the mapping.
+- The content of NIST IR 8596. It was not read and is not used in the mapping.
 - The `gcloud`, `kubectl` and GitLab CI snippets were written from knowledge of the tools and were not run or checked against current documentation; confirm flags and behaviour before you rely on them.
 - The mapping from RMF functions to `PLT-AI-*` controls is an engineering judgement, not a NIST-published crosswalk.
 
@@ -235,7 +286,9 @@ This note is unrated: it declares no evidence level, because no primary NIST pag
 ## Sources
 
 - [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework): overview and revision notice.
+- [NIST AI RMF FAQs](https://www.nist.gov/artificial-intelligence/ai-risk-management-framework-faqs): revision status and the AI Action Plan tasking.
 - [NIST AI 100-1](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf): AI RMF 1.0.
 - [NIST AI 600-1](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf): Generative AI Profile, final version.
 - [NIST AI RMF Playbook](https://airc.nist.gov/airmf-resources/playbook/): suggested actions per function.
 - [NIST AI Resource Center](https://airc.nist.gov/): the framework's resource hub; the place to check revision status.
+- [NIST IR 8596 initial preliminary draft](https://csrc.nist.gov/pubs/ir/8596/iprd): Cybersecurity Framework Profile for AI.

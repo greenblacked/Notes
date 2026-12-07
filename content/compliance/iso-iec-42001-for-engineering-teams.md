@@ -20,13 +20,13 @@ ISO/IEC 42001 is a management-system standard for AI, not a technical specificat
 > This is general engineering guidance. Your certification body, auditor or counsel decides what satisfies the standard. Clause and control numbers below come from secondary sources, not from the standard text. Verify them against the purchased standard before putting them in a statement of applicability or an audit response.
 
 > [!info] Scope and verification
-> Checked 2026-12-07 from search results only. No ISO, BSI, NIST, UKAS or ANAB page could be fetched in that session, so nothing here is confirmed on a primary page. See the Sources section for the list. Standards status and accreditation change; check the official source for anything dated.
+> Checked 2026-12-07 from search results only. No ISO, BSI, NIST, UKAS, ANAB, CEN-CENELEC or European Commission page could be fetched, so nothing here is confirmed on a primary page. See the Sources section for the list. Standards status and accreditation change; check the official source for anything dated.
 
 ## Short answer
 
 - It is a certifiable framework for an AI management system (AIMS), built on Plan-Do-Check-Act, for organisations of any size and sector. Edition 1 is listed as published in December 2023 (ISO listing seen in search results; confirm on iso.org).
 - It uses the same harmonised main-clause structure as ISO/IEC 27001, so one integrated management system can cover both.
-- Annex A holds reference controls. Secondary sources describe nine control objectives and 38 controls (one vendor says 39); treat the count as unconfirmed.
+- Annex A holds reference controls. Secondary sources consistently describe 38 controls under nine control objectives (A.2 to A.10); confirm in the text.
 - A recognised third-party certificate comes from a certification body accredited for ISO/IEC 42001; self-declaration and certificates from unaccredited bodies carry far less weight.
 - Engineering owns the evidence for operation, monitoring and change. Leadership owns policy, objectives, risk acceptance and management review.
 
@@ -50,68 +50,91 @@ Secondary sources place the AI risk assessment at 6.1.2, AI risk treatment at 6.
 
 According to secondary sources, an organisation need not use every Annex A control and may design its own, but AI risk treatment (6.1.3) requires comparing the chosen controls with Annex A and producing a statement of applicability that justifies inclusions and exclusions. Area names below come from secondary sources and the exact control titles were not verified, so treat them as working labels.
 
-| Annex A area (working label)           | Engineering evidence                                                                 | Existing notes                                                                                                                            |
-| -------------------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| A.2 Policies                           | Policy documents versioned in Git, approval via merge request                        | Example of a versioned AI-related policy: [[ai-generated-code-policy-and-provenance]] (the AIMS-level AI policy is a leadership document) |
-| A.3 Internal organization              | Named owner per AI system, a route for raising AI concerns (on-call or ticket queue) | [[model-inventory-and-owner-registration]], [[ai-agent-security-incident-evidence]]                                                       |
-| A.4 Resources                          | Inventory of models, data, tooling, compute and owners                               | [[model-inventory-and-owner-registration]]                                                                                                |
-| A.5 AI system impact assessment        | Dated assessment per system, reassessed on material change                           | [[ai-impact-assessment-for-engineering-systems]]                                                                                          |
-| A.6 AI system lifecycle                | Design notes, eval results, release approvals, rollback and decommission records     | [[llm-change-management-and-release-gates]], [[model-version-pinning-and-upgrade-evals]], [[decommissioning-ai-model-integrations]]       |
-| A.7 Data for AI systems                | Data sources, retention and deletion, golden dataset lineage                         | [[data-retention-and-deletion-in-llm-systems]], [[golden-dataset-management-for-llms]]                                                    |
-| A.8 Information for interested parties | User-facing disclosures, incident communication, documentation of limits             | Release checklist, [[ai-agent-security-incident-evidence]]                                                                                |
-| A.9 Use of AI systems                  | Human oversight, approval records, access limits                                     | [[human-approval-state-machine]], [[kubernetes-rbac-for-ai-agents]], [[gcp-iam-guardrails-for-agent-service-accounts]]                    |
-| A.10 Third parties and customers       | Supplier assessments (A.10.3 per secondary sources), customer requirements (A.10.4)  | [[model-provider-due-diligence]], [[model-data-use-contract-review]], [[model-supply-chain-verification]]                                 |
+| Annex A area (working label)           | Engineering evidence                                                                                                                               | Existing notes                                                                                                                            |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| A.2 Policies                           | Policy documents versioned in Git, approval via merge request                                                                                      | Example of a versioned AI-related policy: [[ai-generated-code-policy-and-provenance]] (the AIMS-level AI policy is a leadership document) |
+| A.3 Internal organization              | Named owner per AI system, a route for raising AI concerns (on-call or ticket queue)                                                               | [[model-inventory-and-owner-registration]], [[ai-agent-security-incident-evidence]]                                                       |
+| A.4 Resources                          | Inventory of models, data, tooling, compute and owners                                                                                             | [[model-inventory-and-owner-registration]]                                                                                                |
+| A.5 AI system impact assessment        | Dated assessment per system, reassessed on material change                                                                                         | [[ai-impact-assessment-for-engineering-systems]]                                                                                          |
+| A.6 AI system lifecycle                | Design notes, eval results, release approvals, rollback and decommission records                                                                   | [[llm-change-management-and-release-gates]], [[model-version-pinning-and-upgrade-evals]], [[decommissioning-ai-model-integrations]]       |
+| A.7 Data for AI systems                | Data sources, retention and deletion, golden dataset lineage                                                                                       | [[data-retention-and-deletion-in-llm-systems]], [[golden-dataset-management-for-llms]]                                                    |
+| A.8 Information for interested parties | User-facing disclosures, incident communication, documentation of limits                                                                           | Release checklist, [[ai-agent-security-incident-evidence]]                                                                                |
+| A.9 Use of AI systems                  | Intended-use and responsible-use records, human oversight and approval records; access limits as supporting evidence (primary home: ISO/IEC 27001) | [[human-approval-state-machine]], [[kubernetes-rbac-for-ai-agents]], [[gcp-iam-guardrails-for-agent-service-accounts]]                    |
+| A.10 Third parties and customers       | Supplier assessments (A.10.3 per secondary sources), customer requirements (A.10.4)                                                                | [[model-provider-due-diligence]], [[model-data-use-contract-review]], [[model-supply-chain-verification]]                                 |
 
-Annex B gives implementation guidance per Annex A control, and Annex C lists potential AI objectives and risk sources, according to secondary sources. Annex D covers use with other management-system standards, including ISO/IEC 27001. Sources disagree on which annexes are normative; read the text before relying on the distinction.
+Annex B gives implementation guidance per Annex A control, and Annex C lists potential AI objectives and risk sources, according to secondary sources. Annex D covers use with other management-system standards, including ISO/IEC 27001. Annexes A and B are described as normative and C and D as informative; confirm in the text.
 
 ## Relationship to ISO/IEC 27001 and other frameworks
 
 - Shared main clauses mean one document-control process, one internal audit programme and one management review can serve both standards. Secondary guidance recommends a common risk process.
 - There is no one-to-one control mapping. The AI system impact assessment has no 27001 counterpart according to the same sources. The infrastructure controls in [[iso-27001-annex-a-for-platform-teams]] still apply to the gateway, clusters and pipelines.
 - NIST AI RMF 1.0 is voluntary guidance organised as GOVERN, MAP, MEASURE and MANAGE; see [[nist-ai-rmf-and-genai-profile-mapping]]. NIST publishes a crosswalk to ISO/IEC 42001, but search results indicate it was built against a draft (FDIS) version. Use it as a navigation aid, not as a mapping of record.
-- The EU AI Act is law and 42001 is a voluntary standard. Certification does not by itself show legal compliance, and ISO/IEC 42001 is not by itself a harmonised standard giving presumption of conformity under the AI Act (check the current list of harmonised standards); see [[ai-services-control-mapping]] for dates and where a platform team sits.
+- The EU AI Act is law and 42001 is a voluntary standard. Certification does not by itself show legal compliance, and ISO/IEC 42001 is not by itself a harmonised standard giving presumption of conformity under the AI Act; search snippets of the Commission's standardisation FAQ and of TÜV commentary agree. Check the current list of harmonised standards in the Official Journal.
+- prEN 18286, a European quality-management standard for the AI Act, reportedly entered public enquiry on 30 October 2025 with publication targeted for Q4 2026 (both unverified); see [[ai-services-control-mapping]] for dates and where a platform team sits.
 - Platform-wide control IDs live in [[common-control-framework-for-platform-teams]]. Add AIMS references to existing controls instead of creating a parallel set.
 
 ## Collecting the evidence from the platform
 
-The aim is the same as in [[audit-evidence-collection-and-retention]]: system output, timestamped and stored once. For the full pack layout, hashing and archive bucket, see [[ai-audit-evidence-pack]]; the commands below are only the AIMS-specific additions. The examples assume a GCP project, GKE and GitLab. Replace `PROJECT_ID`, the label keys and the CI job names with your own; they are conventions of this example, not standard fields.
+The aim is the same as in [[audit-evidence-collection-and-retention]]: system output, timestamped and stored once. For the full pack layout, hashing and archive bucket, see [[ai-audit-evidence-pack]]; the commands below are only the AIMS-specific additions. The examples assume a GCP project, GKE and GitLab. Set `PROJECT_ID`, and replace the label keys and the CI job names with your own; they are conventions of this example, not standard fields.
+
+These exports contain identities and IP addresses. Do not commit them to Git; write them to the access-controlled evidence store in [[ai-audit-evidence-pack]]. Read-only access is enough to collect them: `roles/iam.securityReviewer` for the IAM policy, `roles/logging.privateLogViewer` for Data Access logs, and the Kubernetes `view` ClusterRole (plus list on namespaces) for the inventory. Check these role names against current documentation.
 
 ### Tag AI workloads so an inventory can be generated
 
-```bash
-# Label namespaces that run AI workloads (convention: ai-system, ai-owner)
-kubectl label namespace llm-gateway ai-system=true ai-owner=platform-team --overwrite
+Set the labels declaratively in the namespace manifest in Git, so GitOps does not drift or revert them (convention: `ai-system`, `ai-owner`):
 
-# Export the inventory for the audit folder
+```yaml title="namespace.yaml (fragment)"
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: llm-gateway
+  labels:
+    ai-system: "true"
+    ai-owner: platform-team
+```
+
+```bash
+umask 077
+
+# One-off, lab only: check existing labels first, then add them without overwriting
+kubectl get namespace llm-gateway --show-labels
+kubectl label namespace llm-gateway ai-system=true ai-owner=platform-team
+
+# Export the inventory for the evidence store
 kubectl get namespaces -l ai-system=true \
   -o custom-columns=NAME:.metadata.name,OWNER:.metadata.labels.ai-owner \
   > "ai-inventory-$(date -u +%F).txt"
 ```
 
-### Prove who can call the model API
+### Export direct grants of the model API role
 
 ```bash
-# Who is allowed to use the Vertex AI user role (adjust the role to what you use)
-gcloud projects get-iam-policy PROJECT_ID \
+umask 077
+PROJECT_ID="$(gcloud config get-value project)"  # or set it explicitly
+
+# Direct project-level grants of the Vertex AI user role (adjust the role to what you use)
+gcloud projects get-iam-policy "${PROJECT_ID}" \
   --flatten="bindings[].members" \
-  --filter="bindings.role:roles/aiplatform.user" \
+  --filter="bindings.role=roles/aiplatform.user" \
   --format="table(bindings.members)" \
   > "ai-iam-$(date -u +%F).txt"
 
-# Recent admin and data-access activity on the AI API (data-access logs must be enabled)
+# The 50 most recent audit-log entries for the AI API in the last 7 days
 gcloud logging read \
-  'protoPayload.serviceName="aiplatform.googleapis.com"' \
-  --project=PROJECT_ID --freshness=7d --limit=50 --format=json \
+  'protoPayload.serviceName="aiplatform.googleapis.com" AND logName:"cloudaudit.googleapis.com"' \
+  --project="${PROJECT_ID}" --freshness=7d --limit=50 --format=json \
   > "ai-audit-sample-$(date -u +%F).json"
 ```
 
-Data Access audit logs for Vertex AI must be enabled first; without them the query returns only Admin Activity entries (to be confirmed in the Cloud Audit Logs documentation). Check the current gcloud reference for flag names before you rely on these.
+The IAM export lists only direct project-level bindings of one role. It misses bindings inherited from folder and organisation, members reached through groups, other roles that carry the same permission (`roles/aiplatform.admin`, `roles/editor`, `roles/owner`, custom roles) and resource-level IAM. For the effective answer use Policy Analyzer, for example `gcloud asset analyze-iam-policy --project="${PROJECT_ID}" --full-resource-name="//cloudresourcemanager.googleapis.com/projects/${PROJECT_ID}" --permissions="aiplatform.endpoints.predict"`; check the current gcloud reference for these flags.
+
+Data Access audit logs for Vertex AI must be enabled first; without them the query returns only Admin Activity entries (to be confirmed in the Cloud Audit Logs documentation). The `logName:` substring filter is an unverified form. Check the current gcloud reference for flag names before you rely on these.
 
 ### Make release gates produce a record
 
 ```yaml title=".gitlab-ci.yml (fragment)"
 ai-release-gate:
-  stage: verify
+  stage: test
   image: python:3.12-slim
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
@@ -124,12 +147,21 @@ ai-release-gate:
     - python scripts/check_impact_assessment.py --system "$AI_SYSTEM_ID" --max-age-days 365
   artifacts:
     when: always
+    access: developer
     paths:
       - eval-report.json
     expire_in: 3 years
 ```
 
-`scripts/run_evals.py` and `scripts/check_impact_assessment.py` are placeholders for your own tooling. The point is the artifact: an eval report and an assessment-age check attached to every change, retained for the audit window. Set `AI_SYSTEM_ID` as a project CI/CD variable matching the inventory ID. Pin the image by digest for production. CI artifacts can be deleted with the job or project, so copy the report to the retained evidence store described in [[audit-evidence-collection-and-retention]], and confirm the retention period with your auditor.
+`scripts/run_evals.py` and `scripts/check_impact_assessment.py` are placeholders for your own tooling. The point is the artifact: an eval report and an assessment-age check attached to every merge request that touches the listed paths, retained for the audit window. The gate binds only when Pipelines must succeed is enabled and the default branch is protected; extend the `changes:` list to every path that can alter model behaviour.
+
+Protect the gate itself: put `.gitlab-ci.yml` and `scripts/` under CODEOWNERS with required approval from a different team, or include the job from a separate protected project (compliance pipeline or pipeline execution policy), so a change cannot edit its own gate.
+
+Give the eval job a short-lived credential through workload identity federation (`id_tokens:` with your federation audience; see [[0026-keyless-ci-auth-with-workload-identity-federation]]), scoped to an eval-only identity that can call the model endpoint and nothing else; never a service-account key in the repository or an unmasked variable. Protected variables are not exposed to merge request pipelines on unprotected branches, and fork merge requests must not receive this credential.
+
+`access: developer` keeps the report away from anyone below the Developer role (on older GitLab, `public: false`; check the current GitLab docs for the keyword and its availability). Keep raw prompts and personal data out of the report; store scores, dataset version and hashes.
+
+Set `AI_SYSTEM_ID` as a project CI/CD variable matching the inventory ID. Pin the image by digest for production. CI artifacts can be deleted with the job or project, so copy the report to the retained evidence store described in [[audit-evidence-collection-and-retention]], and confirm the retention period with your auditor.
 
 ### Control-to-evidence table
 
@@ -151,8 +183,8 @@ Related practices: [[llm-observability-tracing-and-slos]], [[llm-tracing-with-se
 
 - Certification is by an accredited certification body. Secondary sources describe a three-year cycle: initial audit, annual surveillance audits, recertification in year three, with suspension or withdrawal possible after major nonconformities. Confirm the cycle with your chosen body.
 - ISO/IEC 42006:2025 sets AI-specific requirements for bodies that audit and certify AI management systems, on top of ISO/IEC 17021-1, according to ISO listings seen in search results.
-- Accreditation of bodies is still developing. Companies have announced UKAS, RvA and ANAB accreditation (company statements seen in search results, 2025 to 2026, not checked against accreditation directories). Do not rely on a count of accredited bodies; check the ANAB and UKAS directories directly.
-- Revision status is time-sensitive. The standard is reported as Edition 1 with no amendment found. European and UK adoptions reportedly carry a 2026 label and, per search results attributed to BSI, no technical differences from the 2023 text (not confirmed on a BSI page). Check the national body and ISO before citing an edition.
+- BSI has announced UKAS and RvA accreditation (November 2025, per its press-release URL) and ANAB accreditation (March 2026, per its press-release URL); it is an example, not the only accredited body. Other bodies hold accreditation too, and the list changes. Neither press release could be read. Check the ANAB, UKAS and IAF CertSearch directories for the current list and for your chosen body's scope.
+- Revision status is time-sensitive. The standard is reported as Edition 1 with no amendment found. European and UK adoptions reportedly carry a 2026 label (BS EN ISO/IEC 42001:2026) and, per a search snippet of the BSI product page, no technical differences from the 2023 text; the same snippet mentions a corrigendum dated 31 March 2026. Neither is confirmed on the BSI page itself, and no separate ISO 2026 revision was found. Check the national body and ISO before citing an edition.
 
 ## Checklist
 
@@ -190,21 +222,25 @@ This note is unrated: it declares no evidence level. All items below were seen o
 - [NIST AI RMF to ISO/IEC 42001 crosswalk](https://airc.nist.gov/docs/NIST_AI_RMF_to_ISO_IEC_42001_Crosswalk.pdf): crosswalk exists and is built against a draft text; seen 2026-12-07 in search results only.
 - [Advisera on integrating ISO 42001 and ISO 27001](https://advisera.com/articles/how-to-integrate-iso-42001-iso-27001/): shared clause structure, no one-to-one control mapping; seen 2026-12-07 in search results only.
 - [Cloud Security Alliance on the ISO 42001 certification process](https://cloudsecurityalliance.org/articles/what-to-expect-in-the-iso-42001-certification-process): three-year certification cycle; seen 2026-12-07 in search results only.
+- [BSI press release on UKAS and RvA accreditation](https://www.bsigroup.com/en-GB/insights-and-media/media-centre/press-releases/2025/november/bsi-becomes-the-first-certification-body-accredited-by-ukas-and-rva-to-deliver-certification-for-isoiec-42001/): BSI accredited by UKAS and RvA for ISO/IEC 42001, November 2025 per the URL; seen 2026-12-07 in search results only, page unreachable.
+- [BSI press release on ANAB accreditation](https://www.bsigroup.com/en-GB/insights-and-media/media-centre/press-releases/2026/march/bsi-secures-anab-accreditation-to-certify-isoiec-42001/): BSI accredited by ANAB for ISO/IEC 42001, March 2026 per the URL; seen 2026-12-07 in search results only, page unreachable.
+- [BSI product page for ISO/IEC 42001](https://knowledge.bsigroup.com/products/information-technology-artificial-intelligence-management-system-1): no technical differences between BS ISO/IEC 42001:2023 and BS EN ISO/IEC 42001:2026, corrigendum of 31 March 2026; seen 2026-12-07 as a search snippet only, page unreachable.
+- [European Commission FAQ on AI Act standardisation](https://digital-strategy.ec.europa.eu/en/faqs/understanding-standardisation-ai-act): ISO/IEC 42001 goals and definitions not aligned with the AI Act quality management system; seen 2026-12-07 as a search snippet only, page unreachable.
 
 ### Not verified
 
-- Every clause and Annex A number and title, including 6.1.2, 6.1.4, 9.2, 9.3 and A.10.3 and A.10.4, and the count of 38 or 39 controls.
-- Whether Annexes A to D are normative or informative; sources disagree.
+- Every clause and Annex A number and title, including 6.1.2, 6.1.4, 9.2, 9.3 and A.10.3 and A.10.4, the count of 38 controls and nine objectives. Search snippets match the topics of A.2 (AI policy), A.10 (third-party and customer relationships) and A.10.4 (customer information needs); A.10.3 was not found in any snippet.
+- Whether Annexes A and B are normative and C and D informative.
 - That Annex A controls need not all be used, and that risk treatment (6.1.3) requires a statement of applicability, as described by secondary sources.
 - The clause 8 content (8.1 to 8.4), taken from secondary sources and the author's background knowledge of the 2023 structure.
-- The BSI statement on the 2026 adoptions, the UKAS, RvA and ANAB accreditation announcements, and the ISO/IEC 17021-1 relationship of 42006, none of which has a page listed above.
-- That ISO/IEC 42001 is not a harmonised standard under the EU AI Act; check the current official list.
+- The BSI statement on the 2026 adoptions and the 31 March 2026 corrigendum, and BSI's UKAS, RvA and ANAB accreditation announcements: the BSI pages listed above could not be read. The ISO/IEC 17021-1 relationship of 42006, which has no page listed above.
+- That ISO/IEC 42001 is not a harmonised standard under the EU AI Act (consistent across search snippets, not read on the Commission page); check the current official list. The prEN 18286 public enquiry date (30 October 2025) and its Q4 2026 target, from a TÜV snippet.
 - Area names A.2, A.3, A.7 and A.9 from several vendor documentation pages; the exact control titles were not verified.
 - The three-year certification cycle and suspension rules, which come from certification-body and consultancy material.
 - Current accreditation status of any certification body, and the number of accredited bodies.
 - Whether the 2026 European and UK editions differ technically from the 2023 text.
 - The NIST crosswalk contents against the final text.
-- The gcloud and kubectl commands and the CI fragment were not run; flag names, role names and audit-log availability should be checked against current documentation, and the scripts named in the CI fragment are placeholders.
+- The gcloud and kubectl commands and the CI fragment were not run; flag names, role names and audit-log availability should be checked against current documentation, and the scripts named in the CI fragment are placeholders. This includes the `gcloud asset analyze-iam-policy` flags, the `logName:` substring filter, the collector roles (`roles/iam.securityReviewer`, `roles/logging.privateLogViewer`, Kubernetes `view`), the GitLab `artifacts:access` keyword (and `public: false` on older versions) and the `id_tokens:` audience behaviour; docs.cloud.google.com and docs.gitlab.com were unreachable.
 
 ## Related
 

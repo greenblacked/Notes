@@ -1,6 +1,6 @@
 ---
 title: GDPR for LLM systems and AI pipelines
-description: Engineering view of GDPR for LLM gateways, RAG, fine-tuning and agents, with a control-to-evidence table and GCP, GitLab CI and Kubernetes examples.
+description: "GDPR for LLM gateways, RAG, fine-tuning and agents: control-to-evidence table with GCP, GitLab CI and Kubernetes examples."
 type: guide
 tags:
   - compliance
@@ -52,57 +52,65 @@ Related notes for each stage: [[redacting-sensitive-data-before-llm-calls]], [[d
 
 ## Regulator positions to know
 
-None of the items below was confirmed against the primary text in this review (see Sources and limits). Treat them as pointers to read, not as settled facts.
+The primary texts were not opened in this review (2026-12-07), because the EDPB, CNIL, CURIA, EUR-Lex and ICO sites were not reachable. Some dates and holdings were confirmed through official search listings and secondary commentary. Items marked unconfirmed were not found in any source consulted: treat them as pointers to read, not as settled facts.
 
 ### EDPB Opinion 28/2024 on AI models
 
-- It was requested by the Irish supervisory authority under Article 64(2) GDPR. It was adopted on 17 December 2024 and announced on 18 December 2024; check the official PDF.
+- It was requested by the Irish Data Protection Commission under Article 64(2) GDPR. It was adopted on 17 December 2024, and the EDPB press release is dated 18 December 2024. Check the cover page of the official PDF before citing the dates.
 - It is non-binding guidance for supervisory authorities, and commentary calls parts of it vague.
-- Anonymity of a model is assessed case by case. As reported, a model counts as anonymous only if the likelihood of extracting personal data used in training from the model, directly or probabilistically, and of obtaining such data through queries, intentionally or not, is insignificant, taking into account all the means reasonably likely to be used. A bare claim of anonymity is not enough. A model built to output data about its training subjects, such as one fine-tuned on a single person's voice, cannot be anonymous.
-- On legitimate interest (Article 6(1)(f)) it lists factors for reasonable expectations, such as whether the data was public, the relationship with the controller, collection context and source, further uses of the model, and whether people know their data is online. It also says the necessity test is not met if the same aim is reachable with a model that uses no personal data.
-- It covers three scenarios where the model was developed with unlawfully processed data: the same controller keeps using it, a different deployer uses it, or the data was anonymised before further use. A deployer that is a separate controller should consider whether it took reasonable steps to confirm that no unlawfully processed data went into development.
+- Anonymity of a model is assessed case by case, and a bare claim of anonymity is not enough. The exact threshold is unconfirmed, because secondary sources word it differently: commentary reads the Opinion as requiring that both the likelihood of extracting training personal data and the likelihood of obtaining it through queries be insignificant, one law firm summary uses "negligible" for extraction, and EDPB material says "very unlikely". Quote the Opinion's own sentence before relying on the threshold.
+- Unconfirmed: that a model fine-tuned to output data about its training subjects, such as one fine-tuned on a single person's voice, cannot be anonymous. No source consulted here said this.
+- On legitimate interest (Article 6(1)(f)), a summary says it can justify processing only if a three-step balancing test is met. Unconfirmed: the list of reasonable-expectation factors (whether the data was public, the relationship with the controller, collection context, further uses of the model, whether people know their data is online) and the point that necessity fails if the same aim is reachable with a model that uses no personal data.
+- For a model developed with unlawfully processed data, commentary says supervisory authorities can order corrective measures such as fines, erasure of the unlawfully processed part of the dataset, or retraining. Unconfirmed: the split into three scenarios (the same controller keeps using the model, a different deployer uses it, or the data was anonymised before further use) and the duty of a separate deployer to take reasonable steps to confirm the model was lawfully developed.
 
 Engineering consequence: the supplier evidence you collect in [[model-provider-due-diligence]] is also accountability evidence for your own lawful processing, so file it where an auditor can find it.
 
 ### Legitimate interest guidelines
 
-- EDPB Guidelines 1/2024 on Article 6(1)(f) were adopted on 8 October 2024 for public consultation. A later final version may exist; confirm which version is current on the EDPB site.
-- The test has three parts: a legitimate interest, necessity, and no overriding rights and freedoms of the data subject. The assessment should be documented before processing starts.
+- EDPB Guidelines 1/2024 on Article 6(1)(f), version 1.0, were adopted on 8 October 2024 according to commentary (confirm on the EDPB page) and went to public consultation, with comments due 20 November 2024. The [EDPB document page](https://www.edpb.europa.eu/documents/guideline/guidelines-12024-on-processing-of-personal-data-based-on-article-61f-gdpr_en) lists a Version 2.0 with the date 10 November 2026 and a tracked-changes comparison (search listing, not read); whether that is the adoption date was not confirmed.
+- Unconfirmed: the guidelines' own wording of the three-part test (a legitimate interest, necessity, and no overriding rights and freedoms of the data subject) and the expectation that the assessment is documented before processing starts. Read the current version before quoting either.
 
 ### CNIL (France) recommendations
 
-- Recommends a DPIA when developing an AI system, especially when two of the high-risk criteria apply. It says a DPIA is presumed necessary for high-risk AI Act systems processing personal data and for general-purpose models processing personal data, because future uses cannot be listed exhaustively. It suggests publishing the DPIA at least in part.
-- For legitimate interest in AI development it points to safeguards such as timely anonymisation, or pseudonymisation plus measures that reduce memorisation.
-- For LLMs it names memorisation, extraction and regurgitation risks and suggests deduplicating training data and differential privacy. It suggests output filtering for data subject rights where effective, and says current technical solutions are not always satisfactory.
-- A development checklist dated January 2026 exists on the CNIL site; read it directly.
+- For systems that are high-risk under the AI Act, [CNIL](https://www.cnil.fr/en/ai-system-development-cnils-recommendations-to-comply-gdpr) presumes a DPIA necessary when development or deployment involves personal data. For foundation or general-purpose models it says a DPIA is required when personal data is processed, because their uses cannot be listed exhaustively. That second point is framed as a requirement, not a presumption.
+- Its July 2025 update, citing Opinion 28/2024, names memorisation and extraction of training data as risks for models.
+- The recommendations were first published in June 2024 and finalised in July 2025, and the English version is dated 5 January 2026. They cover development, not deployment. A [development checklist](https://www.cnil.fr/sites/default/files/2026-01/ai_checklist.pdf) dated January 2026 is on the CNIL site; read it directly.
+- Unconfirmed (not found in any source consulted): that CNIL recommends a DPIA especially when two of the high-risk criteria apply, suggests publishing the DPIA at least in part, points to timely anonymisation or pseudonymisation plus memorisation-reducing measures as legitimate-interest safeguards, suggests output filtering for data subject rights, or suggests deduplicating training data. No result mentioned differential privacy.
 
 ### ICO (UK) positions
 
-- AI use involving personal data will usually meet the threshold for a DPIA, assessed case by case. Do it before processing starts, and if the DPIA shows high risk that you cannot mitigate, you must consult the ICO before processing (UK GDPR Article 36).
+The ICO site was not reachable in this review, so every point in this subsection except the last is unconfirmed.
+
+- AI use involving personal data will usually meet the threshold for a DPIA, assessed case by case. Do it before processing starts, and if the DPIA shows high risk that you cannot mitigate, consult the ICO before processing (UK GDPR Article 36; the prior-consultation duty itself is confirmed below under Other items).
 - When a third party supplies the AI, identify controller and processor roles. For AI that supports human decisions, record the degree of human involvement in the DPIA.
 - For generative AI, training and deployment need separate, explicit and specific purposes.
 - ICO AI guidance pages date partly from before 2025; check for current versions. No regulator guidance specific to RAG (index scope, access control on retrieved documents) was found in this review. That is a gap, so rely on general GDPR principles and document your reasoning.
+- A search listing of the [ICO automated decision-making guidance](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/automated-decision-making-and-profiling/when-can-we-carry-out-this-type-of-processing) says it is under review because of the Data (Use and Access) Act 2025. The Act received Royal Assent on 19 June 2025 and is being commenced in stages; once commenced, it replaces UK GDPR Article 22 with new Articles 22A to 22D (check legislation.gov.uk for the commencement status). Check for updated UK guidance before relying on the ICO's automated decision-making pages.
 
 ### Enforcement and taskforce signals
 
-- On 20 December 2024 the Italian authority announced a fine of EUR 15 million on an AI chatbot provider for training on personal data without an adequate legal basis, transparency breaches and weak age verification, and ordered an information campaign (six months, reported). It reportedly said the provider's DPIA and legitimate interest assessment were not decisive for the legal basis. The provider appealed, and later reports on the appeal's outcome need checking before you cite this as a lesson. Takeaway, if the decision stands: having the paperwork is not the same as passing the test.
-- The EDPB taskforce report on a chatbot service (adopted 23 May 2024) gave preliminary views only: technical impossibility is no excuse, the controller carries the burden of proving that measures work, outputs are probabilistic so users need to be told, and transparency alone does not satisfy the accuracy principle.
+- On 20 December 2024 the Italian authority (Garante) announced a fine of EUR 15 million on an AI chatbot provider for training on personal data without an adequate legal basis and for transparency breaches, and ordered a six-month information campaign. This is confirmed through the [Garante press release](https://www.garanteprivacy.it/web/guest/home/docweb/-/docweb-display/print/10085432) and press coverage; the decision itself, a separate document, was not read.
+- Unconfirmed: that the decision also cited weak age verification, and that it said the provider's DPIA and legitimate interest assessment were not decisive for the legal basis. Do not cite either point until the decision is read.
+- According to press and legal commentary (judgment not read), the Rome court annulled the fine on 18 March 2026 on the provider's appeal, on the ground that the Italian authority lacked competence under the one-stop-shop mechanism; it did not rule on the GDPR findings. The court had already suspended the fine in March 2025. Check whether a further appeal is pending. Read the case as a signal of what an authority examined (legal basis for training, transparency, information to users), not as a standing sanction.
+- The EDPB taskforce report on a chatbot service was adopted on 23 May 2024 according to its file name and most coverage (the EDPB listing and one outlet show 24 May). It gives interim results and does not bind national authorities. Its view that transparency measures help but do not on their own satisfy the accuracy principle is confirmed through coverage. Unconfirmed: that technical impossibility is no excuse, that the controller carries the burden of proving measures work, and that users must be told outputs are probabilistic.
 
 ### Court rulings on automated decisions
 
-| Case                                                     | Reported point                                                                                                                                                                                                                                                                                                                                                         |
-| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| C-634/21 SCHUFA Holding, 7 December 2023                 | Generating a score can itself be an automated individual decision under Article 22(1) where a third party relies on it heavily. Such a decision is allowed only under an Article 22(2) exception (contract, Union or Member State law with safeguards, or explicit consent); the Court left it to the national court to decide whether the German provision qualifies. |
-| C-203/22 CK v Dun & Bradstreet Austria, 27 February 2025 | For Article 15(1)(h), the person may receive an explanation of the procedure and principles actually applied. Disclosing only the algorithm is not enough. Trade-secret claims go to the authority or court to balance.                                                                                                                                                |
+| Case                                                     | Point                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| C-634/21 SCHUFA Holding, 7 December 2023                 | Confirmed: generating a score can itself be an automated individual decision under Article 22(1) where a third party draws strongly on it. Such a decision is allowed only under an Article 22(2) exception (contract, Union or Member State law with safeguards, or explicit consent). Per commentary (not confirmed on the judgment): Member State law under Article 22(2)(b) cannot pre-empt the Article 6(1)(f) balancing (para. 70), and the Court expressed doubts about the German provision (Paragraph 31 BDSG) and left it to the referring court to decide whether it qualifies. |
+| C-203/22 CK v Dun & Bradstreet Austria, 27 February 2025 | Confirmed: for Article 15(1)(h), the person may receive an explanation of the procedure and principles actually applied, and disclosing only the algorithm is not enough. Unconfirmed: how trade-secret claims are handled; one summary describes the information being given to the authority or court for balancing in camera.                                                                                                                                                                                                                                                           |
 
-Engineering consequence: if a model output feeds a decision about a person (hiring, credit, access, moderation), a token "human clicks approve" step is unlikely to take the decision outside Article 22; regulator guidance (Article 29 Working Party guidelines on automated decision-making, WP251 rev.01, endorsed by the EDPB) expects review by someone with the authority and competence to change the outcome. Confirm with your DPO. See [[human-approval-state-machine]] and the recourse questions in [[ai-impact-assessment-for-engineering-systems]]. Keep enough decision logging to explain which inputs and rules applied.
+Engineering consequence: if a model output feeds a decision about a person (hiring, credit, access, moderation), a token "human clicks approve" step is unlikely to take the decision outside Article 22. Article 22(2) lists only three exceptions (contract necessity, Union or Member State law with safeguards, explicit consent), so legitimate interest is not among them and will not authorise a solely automated decision on its own. Regulator guidance (Article 29 Working Party guidelines on automated decision-making, WP251 rev.01, endorsed by the EDPB; not checked in this review) is commonly cited as expecting review by someone with the authority and competence to change the outcome. Confirm with your DPO. See [[human-approval-state-machine]] and the recourse questions in [[ai-impact-assessment-for-engineering-systems]]. Keep enough decision logging to explain which inputs and rules applied.
 
 ### Other items that affect design
 
-- EDPB Guidelines 01/2025 on pseudonymisation (adopted 16 January 2025 for public consultation; confirm whether a final version exists): pseudonymised data is still personal data, even if another party holds the additional information. Tokenising before an LLM call reduces risk but does not take the data out of scope.
-- EDPB Opinion 22/2024 on processors and sub-processors (adopted 7 October 2024 at the Danish authority's request under Article 64(2)): the controller's verification duties apply whatever the risk, though their extent varies, and the decision to use a sub-processor stays with the controller. It is not AI-specific but fits model API vendors.
-- EU-US Data Privacy Framework: the General Court dismissed the Latombe challenge (T-553/23) on 3 September 2025 and an appeal (C-703/25 P) was reported lodged. Check CURIA for the current status before relying on it for a transfer.
-- Digital Omnibus (GDPR part): proposed by the Commission on 19 November 2025 and, as of this review, still a proposal, not law. Council and Parliament positions on the AI-training provisions differ and are moving. Treat any statement about it as perishable and check the Council and Parliament pages.
+- EDPB Guidelines 01/2025 on pseudonymisation were adopted on 16 January 2025 and published for consultation on 17 January 2025, with comments due 14 March 2025 ([EDPB consultation page](https://www.edpb.europa.eu/our-work-tools/documents/public-consultations/2025/guidelines-012025-pseudonymisation_en)). No final adopted version was found. Unconfirmed: the guidelines' wording that pseudonymised data remains personal data even if another party holds the additional information.
+- The Court of Justice ruled on 4 September 2025 (C-413/23 P, EDPS v SRB; not read here) on when pseudonymised data is personal data for a recipient. Commentary reads it as holding that pseudonymised data is not necessarily personal data for a recipient that cannot reasonably re-identify the person, while the sender's transparency duties are judged from the sender's side. Whether a model provider that receives tokenised prompts falls outside GDPR is a legal question for your DPO; as a design default keep treating tokenised data as in scope.
+- EDPB Opinion 22/2024 on processors and sub-processors was adopted on 7 October 2024 at the Danish authority's request under Article 64(2) and announced on 9 October 2024. Confirmed: the decision to use a sub-processor, and final responsibility for it, stay with the controller, which must have the identities of processors and sub-processors ready. Unconfirmed: that the controller's verification duties apply whatever the risk. It is not AI-specific but fits model API vendors.
+- Prior consultation (Article 36): where a DPIA shows high risk that cannot be mitigated, the controller must consult the supervisory authority before processing. The Irish DPC says it aims to respond within up to eight weeks, and the UK retained text allows the statutory periods to be suspended while requested information is awaited. Both come from search snippets ([UK retained text](https://www.legislation.gov.uk/eur/2016/679/article/36/data.html), [Irish DPC](https://www.dataprotection.ie/en/organisations/know-your-obligations/data-protection-impact-assessments/prior-consultation)).
+- EU-US Data Privacy Framework: the General Court dismissed the Latombe challenge (T-553/23, ECLI:EU:T:2025:831) on 3 September 2025. The applicant lodged an appeal (C-703/25 P) on 31 October 2025, and its notice was published in the Official Journal as C/2025/6610 on 22 December 2025 ([EUR-Lex notice](https://eur-lex.europa.eu/eli/C/2025/6610/oj/eng)). No hearing or decision date was found, so treat it as pending and check CURIA before relying on the framework for a transfer.
+- Digital Omnibus (GDPR part): proposed by the Commission on 19 November 2025. The Council adopted a negotiating position ([Council document](https://data.consilium.europa.eu/doc/document/ST-6406-2026-INIT/en/pdf), listed but not read). The provision in question is the legitimate interest for AI development and operation (Article 88c in the Commission proposal, Article 88bis in the Council text). Reports on both sides mention a recital saying AI development is not in itself a legitimate interest; they differ on whether the article itself stays. Status not verified as of 2026-12-07: reports from mid-2026 describe trilogue agreements (one dated 7 May 2026, on the AI omnibus) and a compromise that drops the AI legitimate-interest provision. Check the Council register for file 2025/0360 (COD) and the Official Journal before stating whether anything is in force.
 
 ## Control-to-evidence table
 
@@ -125,7 +133,7 @@ Proposed IDs follow the `PLT-AI-*` style from [[ai-services-control-mapping]]. A
 
 ### Set retention on a dedicated trace log bucket
 
-Keep LLM traces in their own log bucket so the retention can be short and the access narrow. The bucket name and region below are examples; use your own.
+Keep LLM traces in their own log bucket so the retention can be short and the access narrow. The bucket name and region below are examples; use your own. If the bucket already exists, lowering its retention deletes entries older than the new value, so announce the change first.
 
 ```bash title="trace-retention.sh"
 #!/usr/bin/env bash
@@ -136,13 +144,17 @@ LOCATION="europe-west1"
 BUCKET_ID="llm-traces"
 RETENTION_DAYS=30
 
-gcloud logging buckets create "$BUCKET_ID" \
-  --project="$PROJECT_ID" --location="$LOCATION" \
-  --retention-days="$RETENTION_DAYS" \
-  --description="LLM gateway traces, short retention" \
-  || gcloud logging buckets update "$BUCKET_ID" \
-       --project="$PROJECT_ID" --location="$LOCATION" \
-       --retention-days="$RETENTION_DAYS"
+if gcloud logging buckets describe "$BUCKET_ID" \
+     --project="$PROJECT_ID" --location="$LOCATION" >/dev/null 2>&1; then
+  gcloud logging buckets update "$BUCKET_ID" \
+    --project="$PROJECT_ID" --location="$LOCATION" \
+    --retention-days="$RETENTION_DAYS"
+else
+  gcloud logging buckets create "$BUCKET_ID" \
+    --project="$PROJECT_ID" --location="$LOCATION" \
+    --retention-days="$RETENTION_DAYS" \
+    --description="LLM gateway traces, short retention"
+fi
 
 # Evidence: print the effective settings
 gcloud logging buckets describe "$BUCKET_ID" \
@@ -150,38 +162,48 @@ gcloud logging buckets describe "$BUCKET_ID" \
   --format='yaml(name,retentionDays,locked)'
 ```
 
-Route the gateway's logs there with a sink filter, and remove them from the default bucket with an exclusion, so a second copy does not live on under the default retention.
+Route the gateway's logs there with a sink filter, and remove them from the default bucket with an exclusion, so a second copy does not live on under the default retention. For narrow access, grant readers the Logs View Accessor role (`roles/logging.viewAccessor`) with an IAM condition on a log view of this bucket, for example `resource.name == "projects/PROJECT_ID/locations/europe-west1/buckets/llm-traces/views/_AllLogs"` with `PROJECT_ID` replaced by your project ID, instead of project-wide Logs Viewer.
 
 ### Expire raw conversation exports and verify the bucket location
 
-> [!warning] Deletes existing data
-> The first lifecycle run deletes every object older than 30 days. Copy anything under legal hold out first ([[legal-hold-for-logs-and-artifacts]]). To undo, replace the rule or clear it with `gcloud storage buckets update "$BUCKET" --clear-lifecycle`; deleted objects are not restored.
+> [!warning] Deletes existing data and replaces existing rules
+> Objects older than 30 days are deleted from the first lifecycle run (allow up to 24 hours). With soft delete they stay restorable for the soft-delete window (7 days by default on new buckets), and with Object Versioning they become noncurrent versions, so add both to the longest-survival time you record. `--lifecycle-file` replaces the bucket's whole lifecycle configuration rather than adding to it, so existing rules such as storage-class transitions are dropped; the script saves the current configuration first. Copy anything under legal hold out first ([[legal-hold-for-logs-and-artifacts]]).
 
 ```bash title="exports-lifecycle.sh"
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
 BUCKET="gs://${EXPORT_BUCKET:?set EXPORT_BUCKET}"
+BACKUP="lifecycle-before-$(date -u +%Y%m%dT%H%M%SZ).json"
 
 tmp="$(mktemp)"
 trap 'rm -f "$tmp"' EXIT
 
+# Save the current lifecycle configuration for rollback
+gcloud storage buckets describe "$BUCKET" --format='json(lifecycle_config)' > "$BACKUP"
+echo "Saved current lifecycle configuration to $BACKUP"
+
+# Rule 1: delete live objects after 30 days.
+# Rule 2: delete noncurrent versions 7 days after they become noncurrent (only matters with Object Versioning).
 cat > "$tmp" <<'JSON'
-{"rule": [{"action": {"type": "Delete"}, "condition": {"age": 30}}]}
+{"rule": [
+  {"action": {"type": "Delete"}, "condition": {"age": 30}},
+  {"action": {"type": "Delete"}, "condition": {"daysSinceNoncurrentTime": 7}}
+]}
 JSON
 
 gcloud storage buckets update "$BUCKET" --lifecycle-file="$tmp"
 
-# Evidence for retention and residency
+# Evidence for retention and residency, including soft delete and versioning
 gcloud storage buckets describe "$BUCKET" \
-  --format='yaml(name,location,lifecycle_config)'
+  --format='yaml(name,location,lifecycle_config,soft_delete_policy,versioning_enabled)'
 ```
 
-Check the field names against `gcloud storage buckets describe --help` in your installed version, because output keys differ between releases.
+Check the field names against `gcloud storage buckets describe --help` in your installed version, because output keys differ between releases. To roll back, re-apply the saved rules: the backup wraps them in a `lifecycle_config` key, so extract that object and pass it to `--lifecycle-file`, or run `gcloud storage buckets update "$BUCKET" --clear-lifecycle` if the backup shows no earlier configuration. Objects already deleted come back only while they are inside the soft-delete window.
 
 ### CI gate: a DPIA reference must exist for each AI system
 
-This assumes each AI system keeps an `ai-system.yaml` next to its code with a `dpia` field that points to a file in the repository. Both the file name and the field are your convention, not a standard. The `docs/dpia/**/*` path in `changes:` must match where your DPIA files live, so that deleting or moving one still runs the gate.
+This assumes one `ai-system.yaml` at the repository root, with a `dpia` field that points to a non-empty file under `docs/dpia/`, plus the DPIA approver and an ISO date (`YYYY-MM-DD`). The file name and the fields are your convention, not a standard. The `docs/dpia/**/*` path in `changes:` must match where your DPIA files live, so that deleting or moving one still runs the gate. A repository with several AI systems needs one file per system and a loop over `**/ai-system.yaml`.
 
 ```yaml title=".gitlab-ci.yml"
 variables:
@@ -197,23 +219,50 @@ ai-privacy-gate:
         - prompts/**/*
         - rag/**/*
         - docs/dpia/**/*
+        - .gitlab-ci.yml
+        - ci/requirements.txt
   script:
-    - pip install --quiet "pyyaml==6.0.2"
+    - pip install --quiet --no-cache-dir --require-hashes -r ci/requirements.txt
     - |
       python - <<'PY'
-      import sys, pathlib, yaml
-      meta = yaml.safe_load(pathlib.Path("ai-system.yaml").read_text())
-      missing = [k for k in ("owner", "purpose", "legal_basis", "dpia", "retention_days")
-                 if not meta.get(k)]
-      if missing:
-          sys.exit(f"ai-system.yaml is missing: {', '.join(missing)}")
-      if not pathlib.Path(meta["dpia"]).is_file():
-          sys.exit(f"DPIA file not found: {meta['dpia']}")
+      import datetime, pathlib, re, sys
+      import yaml
+
+      root = pathlib.Path.cwd().resolve()
+      base = (root / "docs" / "dpia").resolve()
+      meta = yaml.safe_load((root / "ai-system.yaml").read_text())
+      if not isinstance(meta, dict):
+          sys.exit("ai-system.yaml must be a mapping")
+
+      text_keys = ("owner", "purpose", "legal_basis", "dpia", "dpia_approver")
+      bad = [k for k in text_keys if not isinstance(meta.get(k), str) or not meta[k].strip()]
+      if bad:
+          sys.exit(f"ai-system.yaml needs non-empty text for: {', '.join(bad)}")
+
+      days = meta.get("retention_days")
+      if isinstance(days, bool) or not isinstance(days, int) or days <= 0:
+          sys.exit("retention_days must be an integer greater than 0")
+
+      raw = meta.get("dpia_date")
+      if isinstance(raw, datetime.date) and not isinstance(raw, datetime.datetime):
+          dpia_date = raw
+      elif isinstance(raw, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", raw):
+          dpia_date = datetime.date.fromisoformat(raw)
+      else:
+          sys.exit("dpia_date must be an ISO date (YYYY-MM-DD)")
+      if dpia_date > datetime.date.today():
+          sys.exit("dpia_date is in the future")
+
+      p = (root / meta["dpia"]).resolve()
+      if not p.is_relative_to(base) or not p.is_file() or p.stat().st_size == 0:
+          sys.exit(f"DPIA must be a non-empty file under docs/dpia/: {meta['dpia']}")
       print("privacy metadata present")
       PY
 ```
 
-Replace `<digest>` in `PY_IMAGE` before use (the snippet fails with the placeholder). Look it up with `docker buildx imagetools inspect python:3.12-slim --format '{{json .Manifest.Digest}}'`; a floating tag defeats the point of pinning. The gate only proves the paperwork exists. It does not judge whether the DPIA is good.
+Replace `<digest>` in `PY_IMAGE` before use (the snippet fails with the placeholder). Look it up with `docker buildx imagetools inspect python:3.12-slim --format '{{json .Manifest.Digest}}'`; a floating tag defeats the point of pinning. `ci/requirements.txt` holds one line, `pyyaml==6.0.2 --hash=sha256:<wheel hash>`; get the hash for the wheel your image installs with `docker run --rm "python:3.12-slim@sha256:<digest>" sh -c 'pip download --quiet --no-deps pyyaml==6.0.2 -d /tmp/w && pip hash /tmp/w/*'`, or use an internal image with PyYAML already installed and pulled through your registry proxy.
+
+The gate only proves the paperwork exists. It does not judge whether the DPIA is good. It also counts as a control only if the merge request cannot remove it: merge request pipelines run the `.gitlab-ci.yml` from the source branch, and a direct push to the default branch never triggers a `merge_request_event` rule. So protect the default branch with no direct push, enable "Pipelines must succeed", and either cover `.gitlab-ci.yml`, `ci/` and `docs/dpia/` with CODEOWNERS and required code owner approval, or inject the job through a pipeline execution policy or an include from a separate protected project.
 
 ### Keep model traffic to an approved endpoint
 
@@ -240,27 +289,49 @@ spec:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
       ports:
         - protocol: UDP
           port: 53
         - protocol: TCP
           port: 53
+    # GKE metadata server, needed for Workload Identity Federation credentials.
+    # Check the GKE authentication troubleshooting page for the current addresses.
+    - to:
+        - ipBlock:
+            cidr: 169.254.169.252/32
+      ports:
+        - protocol: TCP
+          port: 988
+    - to:
+        - ipBlock:
+            cidr: 169.254.169.254/32
+      ports:
+        - protocol: TCP
+          port: 80
 ```
 
 Caveats:
 
+- The policy selects every pod in `ai-apps`. List the namespace's existing egress (databases, object storage, telemetry) before applying it, or apply it to a labelled subset of pods first.
 - Port 8443 must be the gateway pod's container port, not only the Service port, because NetworkPolicy matches after Service translation.
-- On GKE with NodeLocal DNSCache, DNS goes to a node-local address, so add an `ipBlock` rule for it or DNS will break.
+- The DNS rule lists the namespace and pod selectors in one item, so both must match: only the `kube-dns` pods in `kube-system` are reachable on port 53.
+- On GKE with Workload Identity Federation, pods lose their Google credentials if egress to the metadata server is blocked. Per the GKE authentication troubleshooting page that is `169.254.169.252/32` on TCP 988, and on Dataplane V2 also `169.254.169.254/32` on TCP 80; check the current page. Drop both rules if the pods need no Google credentials.
+- With NodeLocal DNSCache (on by default on recent GKE Standard clusters, per search results), DNS goes to a node-local address and may need an extra `ipBlock` rule. Check the GKE NodeLocal DNSCache page for the exact rule on your dataplane.
 - Policies are enforced only where the cluster runs a CNI that enforces them (for example GKE Dataplane V2 or network policy enforcement enabled). Check the current GKE docs.
 
-Validate with two probes. Substitute your gateway Service name for `<gateway-service>`:
+Validate with two probes. Set `GATEWAY_HOST` to your gateway Service's cluster DNS name first:
 
 ```bash
-kubectl -n ai-apps run probe --rm -it --image=busybox:1.36 --restart=Never -- nc -zv -w 3 example.com 443
-kubectl -n ai-apps run probe --rm -it --image=busybox:1.36 --restart=Never -- nc -zv -w 3 <gateway-service>.ai-gateway.svc.cluster.local 8443
+NS="ai-apps"
+GATEWAY_HOST="${GATEWAY_HOST:?set GATEWAY_HOST, e.g. llm-gateway.ai-gateway.svc.cluster.local}"
+kubectl -n "$NS" run probe-deny --rm -it --image=busybox:1.36 --restart=Never -- nc -zv -w 3 example.com 443
+kubectl -n "$NS" run probe-allow --rm -it --image=busybox:1.36 --restart=Never -- nc -zv -w 3 "$GATEWAY_HOST" 8443
 ```
 
-The first should time out and the second should connect. Rollback by deleting the policy: `kubectl -n ai-apps delete networkpolicy llm-egress-gateway-only`.
+The first should exit non-zero with a timeout and the second should print `open`. Rollback by deleting the policy: `kubectl -n ai-apps delete networkpolicy llm-egress-gateway-only`.
 
 ## Handling data subject requests
 
@@ -269,7 +340,7 @@ An access or deletion request is hard when personal data is spread over traces, 
 1. Keep a list of every AI data store with the identifier used to find a person in it (user ID, email hash, tenant plus document ID).
 2. Store a source document ID on every chunk so a deleted source removes its chunks and embeddings. See [[document-ingestion-for-enterprise-rag]] and [[vector-index-capacity-and-lifecycle]].
 3. Decide per store whether deletion is by key, by crypto-shredding ([[data-deletion-and-crypto-shredding-gcp]]) or by expiry, and write down the longest time a copy can survive. Verifiable deletion is covered in [[data-retention-and-deletion-in-llm-systems]].
-4. For a model that was trained or fine-tuned on personal data, deleting a record from the dataset does not remove it from weights already trained. CNIL suggests output filtering as a measure where it is effective, and also says current technical solutions are not always satisfactory; no regulator position found here says filtering alone satisfies an erasure request. Decide with your DPO, and avoid training on personal data you cannot justify.
+4. For a model that was trained or fine-tuned on personal data, deleting a record from the dataset does not remove it from weights already trained. Output filtering is sometimes suggested as a measure where it is effective, but the CNIL recommendation to that effect was not confirmed in this review, and no regulator position found here says filtering alone satisfies an erasure request. Decide with your DPO, and avoid training on personal data you cannot justify.
 5. Apply legal holds where they exist ([[legal-hold-for-logs-and-artifacts]]) and record the exception.
 
 ## Checklist
@@ -290,43 +361,62 @@ An access or deletion request is hard when personal data is spread over traces, 
 - Validate retention settings by printing them (`describe` commands above) and attaching the output to the evidence store ([[audit-evidence-collection-and-retention]]).
 - Test the data subject process with a synthetic person (method in [[data-retention-and-deletion-in-llm-systems]], retention and erasure duties for logs in [[pci-dss-and-gdpr-for-devops-logs-and-data]]) and confirm every copy is gone or recorded as an exception.
 - Roll back a retention change by restoring the earlier value, but note that shortened retention may already have deleted data; announce it before applying.
-- A policy gate in CI can be bypassed only through the exception process in [[policy-exception-and-waiver-process]].
+- A policy gate in CI should be bypassable only through the exception process in [[policy-exception-and-waiver-process]]; that holds only with the branch protection, required approvals and pipeline requirement described under the CI gate.
 
 ## Pitfalls
 
 - Treating a provider's "no training on your data" clause as the whole GDPR answer. It says nothing about your own legal basis, retention or deletion.
-- Assuming pseudonymised or tokenised data is out of scope.
+- Assuming pseudonymised or tokenised data is out of scope without a documented legal assessment.
 - Claiming a self-hosted fine-tuned model is anonymous without testing extraction, and without regulator-grade reasoning.
 - Reusing production conversations for training or evals with no purpose check.
 - A vector index with no way to find and delete a person's chunks.
 - Logging full prompts "for debugging" with no retention, then answering an access request with a shrug.
 - A DPIA written once and never updated when the model, data sources or autonomy change.
-- Citing a proposal (such as the Digital Omnibus) as if it were law.
+- Citing the Digital Omnibus or any other legislative change without checking its current status in the Official Journal.
 - Relying on "human in the loop" where the reviewer cannot realistically disagree.
 
 ## Sources and limits
 
-Reviewed 2026-12-07. This note is unrated: it is a desk review of regulator and court material, no primary text was opened and nothing was run. Dates and positions above come from search snippets and secondary commentary, so check them before relying on them.
+Reviewed 2026-12-07. This note is unrated: it is a desk review of regulator and court material, no primary text was opened and nothing was run. The EDPB, CNIL, CURIA, EUR-Lex and ICO sites were not reachable in this review, so "confirmed" below means confirmed through official search listings, regulator snippets or secondary commentary, not through the primary text. Check each item before relying on it.
 
 ### Sources consulted
 
-- [EDPB news page on Opinion 28/2024](https://www.edpb.europa.eu/news/news/2024/edpb-opinion-ai-models-gdpr-principles-support-responsible-ai_en): anonymity, legitimate interest and unlawfully processed data scenarios; search snippet only, 2026-12-07.
-- [EDPB Opinion 28/2024 PDF](https://edpb.europa.eu/system/files/2024-12/edpb_opinion_202428_ai-models_en.pdf): adoption date and anonymity wording, snippet only, 2026-12-07.
-- [EDPB Guidelines 1/2024 on legitimate interest](https://www.edpb.europa.eu/system/files/2024-10/edpb_guidelines_202401_legitimateinterest_en.pdf): three-part test and documentation before processing, snippet only, 2026-12-07.
-- [CNIL, AI system development recommendations](https://www.cnil.fr/en/ai-system-development-cnils-recommendations-to-comply-gdpr): DPIA recommendation, memorisation risks, snippet only, 2026-12-07.
-- [ICO, when do we need a DPIA](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/accountability-and-governance/data-protection-impact-assessments-dpias/when-do-we-need-to-do-a-dpia/): DPIA threshold and prior consultation, snippet only, 2026-12-07.
-- [ICO, purpose limitation in the generative AI lifecycle](https://ico.org.uk/about-the-ico/what-we-do/our-work-on-artificial-intelligence/response-to-the-consultation-series-on-generative-ai/purpose-limitation-in-the-generative-ai-lifecycle/): separate purposes for training and deployment, snippet only, 2026-12-07.
-- [EDPB Opinion 22/2024 on processors and sub-processors](https://www.edpb.europa.eu/system/files/documents/2024-10/edpb_opinion_202422_relianceonprocessors-sub-processors_en.pdf): controller verification duties, snippet only, 2026-12-07.
-- [CJEU press release for C-203/22](https://curia.europa.eu/jcms/upload/docs/application/pdf/2025-02/cp250022en.pdf): explanation of automated decisions, snippet only, 2026-12-07.
-- [Council document on the Digital Omnibus](https://data.consilium.europa.eu/doc/document/ST-6406-2026-INIT/en/pdf): negotiating position, snippet only, 2026-12-07.
+All accessed 2026-12-07.
+
+- [Irish DPC statement on Opinion 28/2024](https://www.dataprotection.ie/irish-data-protection-commission-welcomes-edpb-opinion-use-personal-data-development-and-deployment) and [EDPB news item](https://www.edpb.europa.eu/node/8396_en): the request by the Irish DPC, adoption on 17 December 2024 and the 18 December press release; search snippets only.
+- [EDPB Opinion 28/2024 PDF](https://edpb.europa.eu/system/files/2024-12/edpb_opinion_202428_ai-models_en.pdf): listed, not fetched.
+- [CMS summary of Opinion 28/2024](https://cms.law/en/bel/legal-updates/edpb-opinion-28-2024-key-takeaways-on-processing-personal-data-in-the-context-of-ai-models) and [EDPB secretariat and ENISA webinar slides](https://www.enisa.europa.eu/sites/default/files/2025-04/EDPBSecretariat-ENISA_Webinar.pdf): the differing anonymity wording and the three-step legitimate interest test; search snippets only.
+- [EDPB Guidelines 1/2024 document page](https://www.edpb.europa.eu/documents/guideline/guidelines-12024-on-processing-of-personal-data-based-on-article-61f-gdpr_en) and [Version 2.0 PDF](https://www.edpb.europa.eu/system/files/2026-11/edpb_guidelines_202401_legitimateinterest_v2_en.pdf): consultation deadline of 20 November 2024 and a Version 2.0 listed with the date 10 November 2026; search listings, not read. The 8 October 2024 version 1 adoption date comes from commentary.
+- [CNIL, AI system development recommendations](https://www.cnil.fr/en/ai-system-development-cnils-recommendations-to-comply-gdpr): DPIA presumption for high-risk systems, DPIA requirement for general-purpose models, publication history and the memorisation risk; search snippets only.
+- [CNIL AI development checklist](https://www.cnil.fr/sites/default/files/2026-01/ai_checklist.pdf): existence and January 2026 date; listed, not fetched.
+- [ICO, when do we need a DPIA](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/accountability-and-governance/data-protection-impact-assessments-dpias/when-do-we-need-to-do-a-dpia/) and [ICO, purpose limitation in the generative AI lifecycle](https://ico.org.uk/about-the-ico/what-we-do/our-work-on-artificial-intelligence/response-to-the-consultation-series-on-generative-ai/purpose-limitation-in-the-generative-ai-lifecycle/): read as snippets only and not reachable in this review, so their points stay unconfirmed.
+- [ICO automated decision-making guidance](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/automated-decision-making-and-profiling/when-can-we-carry-out-this-type-of-processing): guidance under review after the Data (Use and Access) Act 2025 (Royal Assent 19 June 2025, commenced in stages); search snippet only.
+- [Garante press release](https://www.garanteprivacy.it/web/guest/home/docweb/-/docweb-display/print/10085432) and press coverage: the EUR 15 million fine, its grounds on legal basis and transparency and the information campaign; search listings only. Italian press and legal commentary: the Rome court's annulment of the fine on 18 March 2026 (R.G. 4785/2025) on competence grounds and the earlier suspension; secondary, judgment not read.
+- EDPB taskforce report of May 2024 (listed on the EDPB site under 23 May 2024): adoption date, interim status and the accuracy point; the PDF was listed but not fetched, and coverage was read as snippets.
+- [CJEU, C-634/21](https://curia.europa.eu/jcms/jcms/p1_4213242/en) and [Official Journal entry](https://eur-lex.europa.eu/eli/C/2024/913/oj/eng): the SCHUFA holdings on Article 22(1) and 22(2), and commentary on Article 6(1)(f) and the German provision; listed, not fetched, with commentary as snippets.
+- [CJEU press release for C-203/22](https://curia.europa.eu/jcms/upload/docs/application/pdf/2025-02/cp250022en.pdf) and [FRA case entry](https://fra.europa.eu/en/node/46254): explanation of automated decisions under Article 15(1)(h); listed, not fetched.
+- [UK GDPR Article 22](https://www.legislation.gov.uk/eur/2016/679/article/22/adopted/data.html), [UK GDPR Article 36](https://www.legislation.gov.uk/eur/2016/679/article/36/data.html), [Irish DPC on automated decisions](https://www.dataprotection.ie/en/individuals/know-your-rights/your-rights-relation-automated-decision-making-including-profiling) and [Irish DPC on prior consultation](https://www.dataprotection.ie/en/organisations/know-your-obligations/data-protection-impact-assessments/prior-consultation): Article 22 and Article 36 substance, with the UK retained text as a proxy for the EU text; search snippets only. The linked UK Article 22 is the as-adopted text and is no longer a reliable proxy for current UK law once the Data (Use and Access) Act's Articles 22A to 22D are commenced.
+- [EDPB Opinion 22/2024, Danish version](https://www.edpb.europa.eu/system/files/2025-05/edpb_opinion_202422_relianceonprocessors-sub-processors_da.pdf): adoption on 7 October 2024 at the Danish authority's request and the controller's sub-processor decision; listed, with commentary as snippets. The English copy's path was not seen; find it on the EDPB site.
+- [Hunton summary of the pseudonymisation guidelines](https://www.hunton.com/insights/publications/edpb-advises-on-pseudonymisation-for-gdpr-compliance) and [EDPB consultation page](https://www.edpb.europa.eu/our-work-tools/documents/public-consultations/2025/guidelines-012025-pseudonymisation_en): adoption, publication and consultation dates; search snippets only.
+- CJEU judgment of 4 September 2025 in C-413/23 P, EDPS v SRB: pseudonymised data from the recipient's and the sender's perspective; known from commentary, not read.
+- [Lewis Silkin on T-553/23](https://www.lewissilkin.com/insights/2025/09/03/transatlantic-trouble-not-this-time-latombes-challenge-to-eu-us-data-transfers-fails) and [Skadden on T-553/23](https://www.skadden.com/insights/publications/2025/09/eu-court-upholds-eu-us-data-flows): the 3 September 2025 dismissal; secondary.
+- [EUR-Lex notice of appeal C-703/25 P](https://eur-lex.europa.eu/eli/C/2025/6610/oj/eng): appeal date and publication; listed, not fetched.
+- [Addleshaw Goddard on the Council position](https://www.addleshawgoddard.com/en/insights/insights-briefings/2026/data-protection/eu-digital-omnibus-european-council-adopts-its-position/), [Cuatrecasas on the Council position](https://www.cuatrecasas.com/en/global/intellectual-property/art/digital-omnibus-eu-council-establishes-position), [EDRi on the Council deal](https://edri.org/our-work/eu-governments-call-it-simplification-but-their-data-omnibus-deal-considerably-weakens-our-rights/) and the [Council document](https://data.consilium.europa.eu/doc/document/ST-6406-2026-INIT/en/pdf): the 19 November 2025 proposal date, the Council negotiating position and the reports on the AI legitimate-interest provision; secondary, and the Council document was not read. A June 2026 commentary found by search (not read in full) reported the 7 May 2026 provisional agreement and the later compromise.
 
 ### Not verified
 
-- No primary source was opened. Every regulator, court and legislative statement above comes from search snippets, secondary commentary or recall.
-- Adoption and announcement dates of Opinion 28/2024, Opinion 22/2024, Guidelines 1/2024 and the pseudonymisation guidelines, the final status of those guidelines, and the Commission date for the Digital Omnibus.
-- The Opinion 28/2024 anonymity wording and whether it addresses Article 9 special category data.
-- GDPR article text (Articles 6, 15, 22, 28, 35, 36 and 44 to 49) was not read on EUR-Lex.
-- The SCHUFA judgment (C-634/21), the Italian decision and its appeal, the May 2024 taskforce report, Guidelines 01/2025, the T-553/23 judgment and the C-703/25 P appeal status, the CNIL January 2026 checklist, the ICO AI guidance pages and the WP251 rev.01 guidelines were not opened and have no source link above.
+- No primary source was opened. Every regulator, court and legislative statement above comes from search listings, snippets or secondary commentary.
+- Opinion 28/2024: the anonymity threshold wording, the single-voice fine-tuning example, the legitimate-interest factor list and necessity wording, the three unlawful-processing scenarios and the deployer's reasonable-steps duty, and whether it addresses Article 9 special category data.
+- Guidelines 1/2024: the version 1 adoption date (8 October 2024 per commentary), whether 10 November 2026 is the Version 2.0 adoption date, and the wording of the three-part test and of documentation before processing.
+- CNIL: the two-criteria DPIA trigger, publishing the DPIA, the legitimate-interest safeguards, output filtering, deduplication and differential privacy.
+- ICO: all positions in the ICO subsection except the review of the automated decision-making guidance.
+- Garante decision: the age verification ground and the DPIA and legitimate interest assessment point. The Rome court judgment of 18 March 2026 annulling the fine was not read, and whether a further appeal is pending was not checked.
+- Taskforce report: the views on technical impossibility, the burden of proof and probabilistic outputs.
+- SCHUFA: the paragraph 70 point on Article 6(1)(f) and the treatment of the German provision, both from commentary only. Dun & Bradstreet: the trade-secret handling.
+- Opinion 22/2024: that verification duties apply whatever the risk. Guidelines 01/2025: the final status and the wording on pseudonymised data remaining personal data. C-413/23 P: the holding and its reasoning.
+- Digital Omnibus: the trilogue agreements and compromise reported in mid-2026, the Parliament's position, the final text, and whether the AI legitimate-interest provision survived.
+- GDPR article text: Articles 5, 6, 15, 17, 28, 30, 35 (including Article 35(3)) and 44 to 49 were not checked; Articles 22 and 36 were checked only through UK retained text and regulator summaries, not the EU Official Journal text.
+- The WP251 rev.01 guidelines were not searched or read.
 - Any regulator guidance specific to RAG: none was found.
 - The `gcloud` and `kubectl` examples were not run, and the gcloud logging, gcloud storage and Kubernetes NetworkPolicy documentation was not opened. Flag names follow the documented CLI as recalled; check them against the installed version.
 
