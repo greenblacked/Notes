@@ -5,7 +5,7 @@ tags:
   - compliance
   - meta
 created: 2026-10-17
-modified: 2026-11-24
+modified: 2026-12-07
 draft: false
 ---
 
@@ -64,6 +64,11 @@ These notes cover how a DevOps platform produces evidence for the controls it is
 - [[nis2-basics-for-engineering-teams|NIS2 basics for engineering teams]]: what the NIS2 Directive asks of engineering teams: Article 21 risk measures and Article 23 reporting, mapped to evidence a platform already has.
 - [[dora-eu-operational-resilience-for-engineers|DORA (EU regulation) for engineering teams: ICT operational resilience]]: what the EU DORA regulation asks of ICT engineering at financial entities and their ICT providers, kept separate from DORA delivery metrics.
 - [[ai-services-control-mapping|Control mapping for AI services - EU AI Act, SOC 2 and ISO 27001]]: map model gateways and agents to platform controls with stable IDs, the SOC 2 and ISO 27001 areas they evidence, and the EU AI Act dates and duties that apply to them.
+- [[iso-iec-42001-for-engineering-teams|ISO/IEC 42001 for engineering teams]]: what the AI management system standard asks of engineering teams, which platform evidence supports it, and what to verify against the official text.
+- [[nist-ai-rmf-and-genai-profile-mapping|NIST AI RMF and Generative AI Profile mapping for platform teams]]: map the NIST AI RMF functions and Generative AI Profile to PLT-AI controls, pipeline evidence and an audit checklist.
+- [[eu-ai-act-logging-oversight-and-transparency-for-engineers|EU AI Act logging, human oversight and transparency for engineers]]: turn the AI Act's logging, oversight and transparency duties into platform evidence, with GCP, GitLab CI and Kubernetes examples.
+- [[gdpr-for-llm-systems-and-ai-pipelines|GDPR for LLM systems and AI pipelines]]: engineering view of GDPR for LLM gateways, RAG, fine-tuning and agents, with a control-to-evidence table.
+- [[ai-audit-evidence-pack|Audit evidence pack for AI systems]]: build a repeatable evidence pack for AI services across SOC 2, ISO/IEC 42001 and the CSA AI Controls Matrix, with a CI job and a checklist.
 
 ## Related elsewhere
 
