@@ -187,7 +187,7 @@ echo "Saved current lifecycle configuration to $BACKUP"
 # Rule 2: delete noncurrent versions 7 days after they become noncurrent (only matters with Object Versioning).
 cat > "$tmp" <<'JSON'
 {"rule": [
-  {"action": {"type": "Delete"}, "condition": {"age": 30}},
+  {"action": {"type": "Delete"}, "condition": {"age": 30, "isLive": true}},
   {"action": {"type": "Delete"}, "condition": {"daysSinceNoncurrentTime": 7}}
 ]}
 JSON
@@ -198,6 +198,8 @@ gcloud storage buckets update "$BUCKET" --lifecycle-file="$tmp"
 gcloud storage buckets describe "$BUCKET" \
   --format='yaml(name,location,lifecycle_config,soft_delete_policy,versioning_enabled)'
 ```
+
+The `isLive` condition is what keeps rule 2's seven-day noncurrent window effective: without it, rule 1 would also match noncurrent versions by age and delete them immediately. Check the current Cloud Storage lifecycle docs to confirm how `age` and `isLive` combine.
 
 Check the field names against `gcloud storage buckets describe --help` in your installed version, because output keys differ between releases. To roll back, re-apply the saved rules: the backup wraps them in a `lifecycle_config` key, so extract that object and pass it to `--lifecycle-file`, or run `gcloud storage buckets update "$BUCKET" --clear-lifecycle` if the backup shows no earlier configuration. Objects already deleted come back only while they are inside the soft-delete window.
 

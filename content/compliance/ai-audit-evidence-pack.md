@@ -148,18 +148,13 @@ kubectl --context "${CLUSTER_CONTEXT}" -n "${AGENT_NAMESPACE}" \
   get serviceaccounts,rolebindings,roles -o json \
   > "${OUT}/PLT-AI-04-access/namespace-rbac.json"
 
-# PLT-AI-04: cluster-scoped bindings that reach the agent namespace, including
-# Group subjects (groups carry no namespace field)
+# PLT-AI-04: all ClusterRoleBindings. They apply to every namespace, including the
+# agent namespace, so keep them all and filter by subject during review
 kubectl --context "${CLUSTER_CONTEXT}" get clusterrolebindings -o json \
-  | jq --arg ns "${AGENT_NAMESPACE}" '[.items[] | select(any(.subjects[]?;
-      .namespace == $ns
-      or .name == ("system:serviceaccounts:" + $ns)
-      or .name == "system:serviceaccounts"
-      or .name == "system:authenticated"))]' \
   > "${OUT}/PLT-AI-04-access/cluster-rbac.json"
 
 # PLT-AI-04: the ClusterRoles those bindings reference, so each binding's permissions are in the pack
-jq -r -s '[.[0].items[]?, .[1][]? | select(.roleRef.kind == "ClusterRole") | .roleRef.name] | unique | .[]' \
+jq -r -s '[.[0].items[]?, .[1].items[]? | select(.roleRef.kind == "ClusterRole") | .roleRef.name] | unique | .[]' \
   "${OUT}/PLT-AI-04-access/namespace-rbac.json" "${OUT}/PLT-AI-04-access/cluster-rbac.json" \
   | while IFS= read -r role; do
       kubectl --context "${CLUSTER_CONTEXT}" get clusterrole "${role}" -o json
@@ -182,6 +177,7 @@ Notes on the excerpt:
 
 - `LOG_BUCKET` is the bucket your gateway log sink writes to, as set up in [[audit-evidence-collection-and-retention]]. Its retention says nothing about `iam-changes.json`: Admin Activity audit logs are stored in the `_Required` log bucket, not `_Default` or your gateway bucket, unless a sink also copies them elsewhere (stated from product knowledge; the Logging docs were unreachable). If you read audit logs from a central bucket in another project, `gcloud logging read` needs `--bucket`, `--location` and `--view`.
 - The filter uses the exact `logName=` form. It is stricter and cheaper than a substring match (`logName:`); either form is scoped to one project by `--project`. Check the Logging query language reference before relying on it.
+- The ClusterRoleBinding export (`cluster-rbac.json`) holds every binding in the cluster, because a ClusterRoleBinding grants access in all namespaces, including the agent namespace. It can be large on a big cluster. Reviewers narrow it by subject, for example with a jq filter on `.subjects`, rather than the export dropping bindings.
 - `SetIamPolicy` covers Google Cloud IAM changes only. Kubernetes RBAC changes are in the GKE audit log and are not in this export.
 - The project IAM policy and the service-account policies show direct bindings only. Bindings inherited from folders and the organisation are not in this export; add `gcloud projects get-ancestors-iam-policy` or a Policy Analyzer export if your auditor needs effective access.
 - Admin Activity logs record changes. Reads of data are Data Access logs and are often not enabled; whether you need them is a control decision, see [[continuous-control-monitoring-gcp-and-gke]].
