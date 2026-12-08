@@ -8,7 +8,7 @@ tags:
   - audit
   - security
 created: 2026-12-07
-modified: 2026-12-07
+modified: 2026-12-08
 draft: false
 ---
 
@@ -20,7 +20,7 @@ ISO/IEC 42001 is a management-system standard for AI, not a technical specificat
 > This is general engineering guidance. Your certification body, auditor or counsel decides what satisfies the standard. Clause and control numbers below come from secondary sources, not from the standard text. Verify them against the purchased standard before putting them in a statement of applicability or an audit response.
 
 > [!info] Scope and verification
-> Checked 2026-12-07 from search results only. No ISO, BSI, NIST, UKAS, ANAB, CEN-CENELEC or European Commission page could be fetched, so nothing here is confirmed on a primary page. See the Sources section for the list. Standards status and accreditation change; check the official source for anything dated.
+> Checked 2026-12-07 from search results, and again on 2026-12-08. On 2026-12-08 only two primary pages were reachable and read: the [Commission's FAQ on AI Act standardisation](https://digital-strategy.ec.europa.eu/en/faqs/understanding-standardisation-ai-act) and the GitLab CI reference. The ISO (`iso.org` and `www.iso.org`), BSI, NIST, UKAS, ANAB and CEN-CENELEC pages were still blocked, so the standard's own clause and Annex A numbering, dates and certification facts are confirmed on no primary page. See the Sources section for the list. Standards status and accreditation change; check the official source for anything dated.
 
 ## Short answer
 
@@ -69,8 +69,8 @@ Annex B gives implementation guidance per Annex A control, and Annex C lists pot
 - Shared main clauses mean one document-control process, one internal audit programme and one management review can serve both standards. Secondary guidance recommends a common risk process.
 - There is no one-to-one control mapping. The AI system impact assessment has no 27001 counterpart according to the same sources. The infrastructure controls in [[iso-27001-annex-a-for-platform-teams]] still apply to the gateway, clusters and pipelines.
 - NIST AI RMF 1.0 is voluntary guidance organised as GOVERN, MAP, MEASURE and MANAGE; see [[nist-ai-rmf-and-genai-profile-mapping]]. NIST publishes a crosswalk to ISO/IEC 42001, but search results indicate it was built against a draft (FDIS) version. Use it as a navigation aid, not as a mapping of record.
-- The EU AI Act is law and 42001 is a voluntary standard. Certification does not by itself show legal compliance, and ISO/IEC 42001 is not by itself a harmonised standard giving presumption of conformity under the AI Act; search snippets of the Commission's standardisation FAQ and of TÜV commentary agree. Check the current list of harmonised standards in the Official Journal.
-- prEN 18286, a European quality-management standard for the AI Act, reportedly entered public enquiry on 30 October 2025 with publication targeted for Q4 2026 (both unverified); see [[ai-services-control-mapping]] for dates and where a platform team sits.
+- The EU AI Act is law and 42001 is a voluntary standard. Certification does not by itself show legal compliance. The [Commission's standardisation FAQ](https://digital-strategy.ec.europa.eu/en/faqs/understanding-standardisation-ai-act) (page dated 10 March 2026, read 2026-12-08) says harmonised standards give a presumption of conformity only once referenced in the Official Journal, and that although ISO/IEC 42001:2023 helps to set up an AI management system, its goals and definitions are not aligned with the quality management system the AI Act requires, which is why the Commission requested a new standard for it. It does not name 42001 as a harmonised standard. Check the current list of harmonised standards in the Official Journal.
+- The Commission has requested a new European standard for a quality management system focused on AI Act compliance (FAQ above, which also says the first harmonised standards are expected from CEN and CENELEC in 2026). prEN 18286 is reportedly that standard, with a public enquiry on 30 October 2025 and publication targeted for Q4 2026; the number and both dates are unverified because the FAQ does not give them. See [[ai-services-control-mapping]] for dates and where a platform team sits.
 - Platform-wide control IDs live in [[common-control-framework-for-platform-teams]]. Add AIMS references to existing controls instead of creating a parallel set.
 
 ## Collecting the evidence from the platform
@@ -150,16 +150,16 @@ ai-release-gate:
     access: developer
     paths:
       - eval-report.json
-    expire_in: 3 years
+    expire_in: 3 yrs
 ```
 
 `scripts/run_evals.py` and `scripts/check_impact_assessment.py` are placeholders for your own tooling. The point is the artifact: an eval report and an assessment-age check attached to every merge request that touches the listed paths, retained for the audit window. The gate binds only when Pipelines must succeed is enabled and the default branch is protected; extend the `changes:` list to every path that can alter model behaviour.
 
 Protect the gate itself: put `.gitlab-ci.yml` and `scripts/` under CODEOWNERS with required approval from a different team, or include the job from a separate protected project (compliance pipeline or pipeline execution policy), so a change cannot edit its own gate.
 
-Give the eval job a short-lived credential through workload identity federation (`id_tokens:` with your federation audience; see [[0026-keyless-ci-auth-with-workload-identity-federation]]), scoped to an eval-only identity that can call the model endpoint and nothing else; never a service-account key in the repository or an unmasked variable. Protected variables are not exposed to merge request pipelines on unprotected branches, and fork merge requests must not receive this credential.
+Give the eval job a short-lived credential through workload identity federation (`id_tokens:` with your federation audience, set in the required `aud` sub-keyword; see [[0026-keyless-ci-auth-with-workload-identity-federation]]), scoped to an eval-only identity that can call the model endpoint and nothing else; never a service-account key in the repository or an unmasked variable. Protected variables are not exposed to merge request pipelines on unprotected branches, and fork merge requests must not receive this credential.
 
-`access: developer` keeps the report away from anyone below the Developer role (on older GitLab, `public: false`; check the current GitLab docs for the keyword and its availability). Keep raw prompts and personal data out of the report; store scores, dataset version and hashes.
+`access: developer` keeps the report away from anyone below the Developer role. The [GitLab CI reference](https://docs.gitlab.com/ci/yaml/) (read 2026-12-08) lists `artifacts:access` with the values `all`, `developer`, `maintainer` and `none`, says it affects UI and API access only (jobs using job tokens can still reach artifacts through the runner API), and says `artifacts:public` is superseded by it (on older GitLab, `public: false`). `expire_in` takes forms such as `3 mins 4 sec`, `47 yrs 6 mos and 4d` or `never`, so the example uses `3 yrs`. Keep raw prompts and personal data out of the report; store scores, dataset version and hashes.
 
 Set `AI_SYSTEM_ID` as a project CI/CD variable matching the inventory ID. Pin the image by digest for production. CI artifacts can be deleted with the job or project, so copy the report to the retained evidence store described in [[audit-evidence-collection-and-retention]], and confirm the retention period with your auditor.
 
@@ -212,7 +212,7 @@ Related practices: [[llm-observability-tracing-and-slos]], [[llm-tracing-with-se
 
 ## Sources
 
-This note is unrated: it declares no evidence level. All items below were seen only as web search results on 2026-12-07; the pages could not be fetched (DNS resolution failed for the primary hosts), so none counts as a confirmed primary source. Claims are hedged in the text as secondary or unconfirmed.
+This note is unrated: it declares no evidence level. The items under Seen in search results were seen only as web search results on 2026-12-07; the pages could not be fetched, so none counts as a confirmed primary source. The two pages named above as read on 2026-12-08 are the exceptions. Claims are hedged in the text as secondary or unconfirmed.
 
 ### Seen in search results
 
@@ -225,7 +225,8 @@ This note is unrated: it declares no evidence level. All items below were seen o
 - [BSI press release on UKAS and RvA accreditation](https://www.bsigroup.com/en-GB/insights-and-media/media-centre/press-releases/2025/november/bsi-becomes-the-first-certification-body-accredited-by-ukas-and-rva-to-deliver-certification-for-isoiec-42001/): BSI accredited by UKAS and RvA for ISO/IEC 42001, November 2025 per the URL; seen 2026-12-07 in search results only, page unreachable.
 - [BSI press release on ANAB accreditation](https://www.bsigroup.com/en-GB/insights-and-media/media-centre/press-releases/2026/march/bsi-secures-anab-accreditation-to-certify-isoiec-42001/): BSI accredited by ANAB for ISO/IEC 42001, March 2026 per the URL; seen 2026-12-07 in search results only, page unreachable.
 - [BSI product page for ISO/IEC 42001](https://knowledge.bsigroup.com/products/information-technology-artificial-intelligence-management-system-1): no technical differences between BS ISO/IEC 42001:2023 and BS EN ISO/IEC 42001:2026, corrigendum of 31 March 2026; seen 2026-12-07 as a search snippet only, page unreachable.
-- [European Commission FAQ on AI Act standardisation](https://digital-strategy.ec.europa.eu/en/faqs/understanding-standardisation-ai-act): ISO/IEC 42001 goals and definitions not aligned with the AI Act quality management system; seen 2026-12-07 as a search snippet only, page unreachable.
+- [European Commission FAQ on AI Act standardisation](https://digital-strategy.ec.europa.eu/en/faqs/understanding-standardisation-ai-act): read in full on 2026-12-08 (page last updated 10 March 2026). ISO/IEC 42001:2023 goals and definitions are not aligned with the AI Act quality management system and the Commission requested a new standard; harmonised standards need an Official Journal reference; the first are expected from CEN and CENELEC in 2026. It does not mention prEN 18286.
+- [GitLab CI/CD YAML reference](https://docs.gitlab.com/ci/yaml/): read 2026-12-08 for `artifacts:access`, `artifacts:expire_in`, `id_tokens` (required `aud`) and `stages`.
 
 ### Not verified
 
@@ -234,13 +235,13 @@ This note is unrated: it declares no evidence level. All items below were seen o
 - That Annex A controls need not all be used, and that risk treatment (6.1.3) requires a statement of applicability, as described by secondary sources.
 - The clause 8 content (8.1 to 8.4), taken from secondary sources and the author's background knowledge of the 2023 structure.
 - The BSI statement on the 2026 adoptions and the 31 March 2026 corrigendum, and BSI's UKAS, RvA and ANAB accreditation announcements: the BSI pages listed above could not be read. The ISO/IEC 17021-1 relationship of 42006, which has no page listed above.
-- That ISO/IEC 42001 is not a harmonised standard under the EU AI Act (consistent across search snippets, not read on the Commission page); check the current official list. The prEN 18286 public enquiry date (30 October 2025) and its Q4 2026 target, from a TÜV snippet.
+- The current Official Journal list of harmonised standards under the AI Act (the Commission FAQ read on 2026-12-08 is dated 10 March 2026 and says the first were still expected in 2026). The prEN 18286 number, its public enquiry date (30 October 2025) and its Q4 2026 target, from a TÜV snippet.
 - Area names A.2, A.3, A.7 and A.9 from several vendor documentation pages; the exact control titles were not verified.
 - The three-year certification cycle and suspension rules, which come from certification-body and consultancy material.
 - Current accreditation status of any certification body, and the number of accredited bodies.
 - Whether the 2026 European and UK editions differ technically from the 2023 text.
 - The NIST crosswalk contents against the final text.
-- The gcloud and kubectl commands and the CI fragment were not run; flag names, role names and audit-log availability should be checked against current documentation, and the scripts named in the CI fragment are placeholders. This includes the `gcloud asset analyze-iam-policy` flags, the `logName:` substring filter, the collector roles (`roles/iam.securityReviewer`, `roles/logging.privateLogViewer`, Kubernetes `view`), the GitLab `artifacts:access` keyword (and `public: false` on older versions) and the `id_tokens:` audience behaviour; docs.cloud.google.com and docs.gitlab.com were unreachable.
+- The gcloud and kubectl commands and the CI fragment were not run; flag names, role names and audit-log availability should be checked against current documentation, and the scripts named in the CI fragment are placeholders. Checked on 2026-12-08: the GitLab reference confirms `artifacts:access` (`developer` is a supported value), the superseded `artifacts:public`, the required `aud` under `id_tokens:` and the `expire_in` duration forms; `gcloud` 570.0.0 help output (offline) shows `gcloud asset analyze-iam-policy` with `--project`, `--full-resource-name` and `--permissions`, and `gcloud logging read` with `--freshness` and `--limit`. Still not checked: the `logName:` substring filter, that Data Access audit logs must be enabled for Vertex AI, the collector roles (`roles/iam.securityReviewer`, `roles/logging.privateLogViewer`, Kubernetes `view`), and the first GitLab version that supports `artifacts:access: developer`; docs.cloud.google.com was unreachable.
 
 ## Related
 
