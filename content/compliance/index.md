@@ -5,7 +5,7 @@ tags:
   - compliance
   - meta
 created: 2026-10-17
-modified: 2026-12-07
+modified: 2026-12-08
 draft: false
 ---
 
@@ -29,6 +29,7 @@ These notes cover how a DevOps platform produces evidence for the controls it is
 - [[privileged-access-just-in-time-gcp-gke|Privileged access with just-in-time elevation on GCP and GKE]]: replace standing Owner and cluster-admin with time-boxed, approved elevation on GCP and GKE, keep break-glass as a logged exception.
 - [[leaver-credential-revocation-devops-tools|Leaver offboarding for credentials the identity provider does not control]]: find, revoke and verify a leaver's tokens and keys in GitLab, Jenkins, Artifactory, SonarQube, GCP, GKE and Chef, and record a timestamp per system.
 - [[data-classification-tags-gcp-and-kubernetes|Data classification with GCP resource tags and Kubernetes labels]]: make data classes machine-readable with GCP Resource Manager tags and Kubernetes namespace labels, and drive org policy, IAM and admission rules from them.
+- [[credential-rotation-evidence-for-audits|Credential rotation evidence for audits]]: prove that GitLab, Artifactory and SonarQube tokens, GCP keys and secret versions rotate within a maximum age, with a report, a scheduled check and retention.
 
 ## Policy and exceptions
 
@@ -40,6 +41,7 @@ These notes cover how a DevOps platform produces evidence for the controls it is
 - [[continuous-control-monitoring-gcp-and-gke|Continuous control monitoring on GCP and GKE with Cloud Asset Inventory and Security Command Center]]: check GCP and GKE configuration controls every day with Cloud Asset Inventory exports, BigQuery and Security Command Center, and keep dated results as evidence.
 - [[penetration-testing-gcp-and-gke|Penetration tests on GCP and GKE: scope, rules of engagement and retest evidence]]: scope, authorise, prepare, run and close a penetration test of a GCP and GKE platform, with time-bound tester access and a retest evidence package.
 - [[vendor-soc2-report-review-for-devops-saas|Reviewing a vendor SOC 2 report for DevOps SaaS tools]]: how to read a SaaS vendor's SOC 2 report as a platform engineer, covering scope, opinion, exceptions, CUECs and carve-outs, and how to record the review.
+- [[answering-customer-security-questionnaires-from-evidence|Answering customer security questionnaires from an evidence-backed answer bank]]: answer SIG, CAIQ and bespoke questionnaires from reviewed, expiring answers in Git tied to evidence, with a CI check for stale ones.
 
 ## Supply chain
 
@@ -47,6 +49,7 @@ These notes cover how a DevOps platform produces evidence for the controls it is
 - [[slsa-build-provenance|SLSA build levels and provenance for GitLab CI and Jenkins]]: what SLSA Build levels ask for, what is realistic on GitLab CI and self-hosted Jenkins, and how consumers verify signed provenance.
 - [[open-source-license-compliance|Open-source licence compliance in the pipeline]]: build a licence inventory from SBOMs, classify licences into allow, review and deny lists, gate merges in CI and handle exceptions.
 - [[artifactory-provenance-evidence|Provenance evidence from Artifactory: build info, checksums and promotion records]]: use digests, build info, properties and promotion records in Artifactory as an audit trail from source commit to deployed artifact.
+- [[vex-statements-for-scanner-findings|VEX statements for scanner findings]]: record not_affected, fixed and under_investigation decisions as reviewed, expiring OpenVEX or CycloneDX VEX per image digest for Trivy and Grype gates.
 
 ## Data protection
 
@@ -63,6 +66,7 @@ These notes cover how a DevOps platform produces evidence for the controls it is
 - [[iso-27001-annex-a-for-platform-teams|ISO 27001 Annex A controls for platform teams]]: which ISO/IEC 27001:2022 Annex A controls a platform team owns, who owns each, and the Git, CI, GKE and Terraform evidence behind them.
 - [[nis2-basics-for-engineering-teams|NIS2 basics for engineering teams]]: what the NIS2 Directive asks of engineering teams: Article 21 risk measures and Article 23 reporting, mapped to evidence a platform already has.
 - [[dora-eu-operational-resilience-for-engineers|DORA (EU regulation) for engineering teams: ICT operational resilience]]: what the EU DORA regulation asks of ICT engineering at financial entities and their ICT providers, kept separate from DORA delivery metrics.
+- [[cyber-resilience-act-for-software-producers|Cyber Resilience Act for software producers]]: what the EU Cyber Resilience Act asks of teams shipping images, charts, CLIs and SDKs, with a disclosure intake path, security.txt and an evidence checklist.
 - [[ai-services-control-mapping|Control mapping for AI services - EU AI Act, SOC 2 and ISO 27001]]: map model gateways and agents to platform controls with stable IDs, the SOC 2 and ISO 27001 areas they evidence, and the EU AI Act dates and duties that apply to them.
 - [[iso-iec-42001-for-engineering-teams|ISO/IEC 42001 for engineering teams]]: what the AI management system standard asks of engineering teams, which platform evidence supports it, and what to verify against the official text.
 - [[nist-ai-rmf-and-genai-profile-mapping|NIST AI RMF and Generative AI Profile mapping for platform teams]]: map the NIST AI RMF functions and Generative AI Profile to PLT-AI controls, pipeline evidence and an audit checklist.
