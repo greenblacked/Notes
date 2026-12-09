@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ## [Unreleased]
 
+### Added
+
+- **Tooling footers are stripped from comments, not only from PR bodies.** A new workflow, `strip-comment-attribution.yml`, removes footer, header and session-link lines from issue and pull request comments, review comments and review summaries after each create or edit by the owner, members or collaborators, with narrow permissions and no code checkout. See [deployment](docs/deployment.md).
+
 ## [0.17.0] - 2026-12-04
 
 ### Added

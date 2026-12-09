@@ -1,0 +1,128 @@
+name: Strip comment attribution
+
+# Companion of strip-pr-attribution.yml. Some clients append a tooling footer to every comment and
+# review they write, and no client setting turns it off. This job removes those lines on GitHub's
+# side after each create or edit of an issue or pull request comment, a pull request review comment
+# or a review summary, so no footer stays on a comment. It never checks out or runs any code and
+# never puts comment text into a shell command: it reads the one comment by its numeric id through
+# the API, drops only the lines that match the footer patterns, and writes the comment back only
+# when something was removed. Edits made with GITHUB_TOKEN start no new workflow runs, and a
+# comment without a footer is left untouched, so the job cannot loop on its own edits.
+on:
+  issue_comment:
+    types: [created, edited]
+  pull_request_review_comment:
+    types: [created, edited]
+  pull_request_review:
+    types: [submitted, edited]
+
+permissions: {}
+
+concurrency:
+  group: strip-comment-attribution-${{ github.event_name }}-${{ github.event.comment.id || github.event.review.id }}
+  cancel-in-progress: false
+
+jobs:
+  strip:
+    name: Strip attribution from the comment
+    # On a fork's pull request the token is read-only and the edit would fail; Dependabot text
+    # carries no such footer.
+    # Only the owner, members and collaborators write the footer, so the job skips everyone else and
+    # a stranger cannot spend runner time with comments.
+    if: >-
+      github.actor != 'dependabot[bot]' &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association || github.event.review.author_association) &&
+      (github.event_name == 'issue_comment' ||
+      github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Remove attribution lines from the comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          REVIEW_ID: ${{ github.event.review.id }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -Eeuo pipefail
+          case "$EVENT_NAME" in
+            issue_comment)
+              [[ "$COMMENT_ID" =~ ^[0-9]+$ ]] || { echo "::error::bad comment id"; exit 1; }
+              path="repos/$GH_REPO/issues/comments/$COMMENT_ID"
+              method=PATCH
+              ;;
+            pull_request_review_comment)
+              [[ "$COMMENT_ID" =~ ^[0-9]+$ ]] || { echo "::error::bad comment id"; exit 1; }
+              path="repos/$GH_REPO/pulls/comments/$COMMENT_ID"
+              method=PATCH
+              ;;
+            pull_request_review)
+              [[ "$REVIEW_ID" =~ ^[0-9]+$ && "$PR_NUMBER" =~ ^[0-9]+$ ]] || { echo "::error::bad review id"; exit 1; }
+              path="repos/$GH_REPO/pulls/$PR_NUMBER/reviews/$REVIEW_ID"
+              method=PUT
+              ;;
+            *)
+              echo "::error::unexpected event"
+              exit 1
+              ;;
+          esac
+          body="$RUNNER_TEMP/body.md"
+          gh api "$path" --jq '.body // ""' >"$body" || { echo "::notice::The comment is gone or unreadable; nothing to do."; exit 0; }
+          python3 -I - "$body" "$RUNNER_TEMP/patch.json" <<'PY'
+          import json, re, sys
+          # Patterns are assembled from parts so that this file does not match itself in a text search.
+          tool = "".join(("cla", "ude"))
+          bad = [
+              re.compile(rf"generated (with|by) \[?{tool} code", re.I),
+              re.compile(rf"<!--\s*{tool}-[\w-]*attribution", re.I),
+              re.compile(rf"{tool}\.ai/code", re.I),
+          ]
+          src = open(sys.argv[1], encoding="utf-8").read()
+          lines = src.split("\n")
+          kept = [l for l in lines if not any(r.search(l) for r in bad)]
+          if len(kept) == len(lines):
+              print("No attribution lines; nothing to change.")
+              sys.exit(0)
+          # Drop the separator a removed footer leaves behind, only next to the removed lines:
+          # a footer at the end takes the rule above it, a header at the start the rule below it.
+          sep = re.compile(r"\s*-{3,}\s*$")
+          first = next(i for i, l in enumerate(lines) if any(r.search(l) for r in bad))
+          last = max(i for i, l in enumerate(lines) if any(r.search(l) for r in bad))
+          if all(not l.strip() for l in lines[last + 1:]):
+              while kept and not kept[-1].strip():
+                  kept.pop()
+              if kept and sep.match(kept[-1]):
+                  kept.pop()
+          if all(not l.strip() for l in lines[:first]):
+              while kept and not kept[0].strip():
+                  kept.pop(0)
+              if kept and sep.match(kept[0]):
+                  kept.pop(0)
+          out = "\n".join(kept).strip("\n") + "\n"
+          if not out.strip():
+              print("::warning::The text is only attribution; GitHub rejects an empty body, so it is left as is.")
+              sys.exit(0)
+          json.dump({"body": out}, open(sys.argv[2], "w", encoding="utf-8"))
+          print("Removed attribution line(s).")
+          PY
+          if [[ -f "$RUNNER_TEMP/patch.json" ]]; then
+            # Skip when the text changed since it was read; the run for that newer edit handles it.
+            gh api "$path" --jq '.body // ""' >"$RUNNER_TEMP/again.md"
+            if ! cmp -s "$body" "$RUNNER_TEMP/again.md"; then
+              echo "::notice::The text changed while this job ran; the next run will handle it."
+              exit 0
+            fi
+            if gh api -X "$method" "$path" --input "$RUNNER_TEMP/patch.json" --silent; then
+              echo "Comment updated: $path"
+            elif [[ "$EVENT_NAME" == pull_request_review ]]; then
+              # GitHub may refuse to edit a submitted review summary written by someone else.
+              echo "::warning::Could not edit the review summary."
+            else
+              exit 1
+            fi
+          fi

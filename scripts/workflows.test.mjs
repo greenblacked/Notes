@@ -14,13 +14,14 @@ const files = readdirSync(dir)
 const raw = Object.fromEntries(files.map((f) => [f, readFileSync(join(dir, f), "utf8")]))
 const wf = Object.fromEntries(files.map((f) => [f, parse(raw[f])]))
 
-test("the workflow set is exactly ci, cut-release, delete-merged-branches, deploy-production, deploy-stage, strip-pr-attribution and text-release", () => {
+test("the workflow set is exactly ci, cut-release, delete-merged-branches, deploy-production, deploy-stage, strip-comment-attribution, strip-pr-attribution and text-release", () => {
   assert.deepEqual(files, [
     "ci.yml",
     "cut-release.yml",
     "delete-merged-branches.yml",
     "deploy-production.yml",
     "deploy-stage.yml",
+    "strip-comment-attribution.yml",
     "strip-pr-attribution.yml",
     "text-release.yml",
   ])
@@ -37,6 +38,31 @@ test("strip-pr-attribution only edits same-repository PR bodies and never runs P
   assert.match(job.if, /head\.repo\.full_name == github\.repository/)
   for (const step of job.steps) assert.equal(step.uses, undefined, "no actions, no checkout")
   assert.match(job.steps[0].run, /gh api -X PATCH "repos\/\$GH_REPO\/pulls\/\$PR_NUMBER"/)
+})
+
+test("strip-comment-attribution only edits one comment by id and never runs code", () => {
+  const w = wf["strip-comment-attribution.yml"]
+  assert.deepEqual(w.on, {
+    issue_comment: { types: ["created", "edited"] },
+    pull_request_review_comment: { types: ["created", "edited"] },
+    pull_request_review: { types: ["submitted", "edited"] },
+  })
+  assert.deepEqual(Object.keys(w.jobs), ["strip"])
+  const job = w.jobs.strip
+  assert.deepEqual(job.permissions, { issues: "write", "pull-requests": "write" })
+  assert.match(job.if, /head\.repo\.full_name == github\.repository/)
+  assert.match(
+    job.if,
+    /OWNER.*MEMBER.*COLLABORATOR/,
+    "only trusted authors start a write-token run",
+  )
+  for (const step of job.steps) assert.equal(step.uses, undefined, "no actions, no checkout")
+  const run = job.steps[0].run
+  assert.match(run, /\^\[0-9\]\+\$/, "ids are validated as numbers")
+  assert.ok(
+    !/github\.event\.(comment|review)\.body/.test(raw["strip-comment-attribution.yml"]),
+    "comment text is never read from the event",
+  )
 })
 
 test("every workflow drops all token permissions and every job declares its own", () => {
