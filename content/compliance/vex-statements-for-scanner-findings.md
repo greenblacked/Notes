@@ -343,9 +343,17 @@ OpenVEX requires you to raise `version` whenever the document changes, and the a
 ```bash title="scripts/check-vex-version.sh"
 #!/usr/bin/env bash
 # Fail when a VEX source file changed on this branch (since it left the target branch) but its
-# version was not raised. The comparison is with the merge base, not the target's tip, so a
-# version the target raised after this branch started does not count as a change made here.
-# Both versions must be plain integers; anything else, or a base ref that is not a commit, is
+# version was not raised, or when it is not above the version on the target branch's tip.
+# Two comparisons are made:
+#   1. with the merge base: a changed file must have a higher version than when the branch
+#      started. A version the target raised after that does not count as a change made here.
+#   2. with the target's tip (the ref given as <base-ref>): the version must be strictly higher
+#      than the one the target has now, so two merge requests that both go 1 -> 2 cannot both
+#      pass. If the target changed the file since the merge base to a version at or above ours,
+#      the branch has to be rebased and the version raised again.
+# Both comparisons see the target only as it is when the pipeline runs. A merge request that
+# lands afterwards is not visible here: see the note below the script.
+# Every version must be a plain integer; anything else, or a base ref that is not a commit, is
 # an error (exit 2), never "OK".
 # Usage: check-vex-version.sh <base-ref> <openvex.json>
 set -Eeuo pipefail
@@ -362,30 +370,78 @@ git rev-parse --verify --quiet "${base}^{commit}" >/dev/null || { echo "base ref
 # A shallow clone may not reach the merge base: that is an error, never "unchanged".
 merge_base="$(git merge-base "${base}" HEAD)" || { echo "no merge base between ${base} and HEAD: fetch the full history (GIT_DEPTH: \"0\" in GitLab CI)" >&2; exit 2; }
 
-if ! git cat-file -e "${merge_base}:${file}" 2>/dev/null; then
-  echo "OK ${file} is new on this branch"
+in_base=0
+git cat-file -e "${merge_base}:${file}" 2>/dev/null && in_base=1
+in_tip=0
+git cat-file -e "${base}:${file}" 2>/dev/null && in_tip=1
+
+if [ "${in_base}" -eq 1 ] && git diff --quiet "${merge_base}" -- "${file}"; then
+  echo "OK ${file} is unchanged"
   exit 0
 fi
-if git diff --quiet "${merge_base}" -- "${file}"; then
-  echo "OK ${file} is unchanged"
+if [ "${in_base}" -eq 0 ] && [ "${in_tip}" -eq 0 ]; then
+  echo "OK ${file} is new on this branch"
   exit 0
 fi
 
 # tojson keeps a number as written (1.0 stays 1.0 on jq 1.7), so the regular expression below
 # rejects decimals, exponents, strings, null and numbers too long to compare exactly.
-old="$(git show "${merge_base}:${file}" | jq -r '.version | tojson')" || { echo "cannot read version of ${file} at ${merge_base}" >&2; exit 2; }
 new="$(jq -r '.version | tojson' "${file}")" || { echo "cannot read version of ${file}" >&2; exit 2; }
-for v in "${old}" "${new}"; do
-  [[ "${v}" =~ ^[1-9][0-9]{0,15}$ ]] || { echo "version must be a plain integer >= 1, got ${v} in ${file} (base ${old}, branch ${new})" >&2; exit 2; }
+old=""
+if [ "${in_base}" -eq 1 ]; then
+  old="$(git show "${merge_base}:${file}" | jq -r '.version | tojson')" || { echo "cannot read version of ${file} at ${merge_base}" >&2; exit 2; }
+fi
+tip=""
+if [ "${in_tip}" -eq 1 ]; then
+  tip="$(git show "${base}:${file}" | jq -r '.version | tojson')" || { echo "cannot read version of ${file} at ${base}" >&2; exit 2; }
+fi
+for v in "${new}" "${old}" "${tip}"; do
+  [ -z "${v}" ] && continue # a version that does not exist (file absent there) is not compared
+  [[ "${v}" =~ ^[1-9][0-9]{0,15}$ ]] || { echo "version must be a plain integer >= 1, got ${v} in ${file} (merge base '${old}', target tip '${tip}', branch ${new})" >&2; exit 2; }
 done
-if [ "${new}" -le "${old}" ]; then
+
+if [ "${in_base}" -eq 1 ] && [ "${new}" -le "${old}" ]; then
   echo "FAIL ${file} changed but version is ${new} (was ${old}): raise it" >&2
   exit 1
 fi
-echo "OK ${file} version ${old} -> ${new}"
+if [ "${in_tip}" -eq 1 ] && [ "${new}" -le "${tip}" ]; then
+  if [ "${tip}" != "${old}" ]; then
+    echo "FAIL ${base} has ${file} at version ${tip} (it was '${old:-absent}' when this branch started) and this branch has ${new}: rebase on ${base} and raise the version above ${tip}" >&2
+  else
+    echo "FAIL ${file} version ${new} is not above ${tip} on ${base}: raise it" >&2
+  fi
+  exit 1
+fi
+echo "OK ${file} version ${old:-new} -> ${new} (target tip ${tip:-absent})"
 ```
 
-Tested in a throw-away Git repository: a new file and an unchanged file print `OK`; a changed file with the same `version` exits 1; the same change with `version` raised prints `OK`. A `version` of `1.0`, `1.5`, `0.5` or twenty digits, a base ref that does not exist (`nosuchref`, `main; id`, `--`) each exit 2 without printing `OK`. The comparison is with the merge base of the target branch and `HEAD`, so a version that the target branch raised after the merge request started does not fail a merge request that never touched the file. A merge request pipeline fetches the target branch first and the job sets `GIT_DEPTH: "0"` (see the `vex-check` job), because a runner's clone is shallow and may have neither the target branch nor the merge base; without the merge base the script exits 2.
+Tested in a throw-away Git repository (a bare "origin" with `main`, and clones with a branch each). Every case exits as shown, and no failing case prints `OK`:
+
+| Case                                                                                            | Exit | Result                                                         |
+| ----------------------------------------------------------------------------------------------- | ---- | -------------------------------------------------------------- |
+| New file, absent on the merge base and on the target tip                                        | 0    | `OK ... is new on this branch`                                 |
+| File unchanged on the branch                                                                    | 0    | `OK ... is unchanged`                                          |
+| Changed file, same `version` (1 -> 1)                                                           | 1    | `FAIL ... changed but version is 1 (was 1): raise it`          |
+| Changed file, `version` raised (1 -> 2), target still at 1                                      | 0    | `OK ... version 1 -> 2`                                        |
+| `version` of `1.0`, `1.5`, `0.5` or twenty digits                                               | 2    | `version must be a plain integer >= 1`                         |
+| Base ref that does not exist (`nosuchref`, `main; id`, `--`)                                    | 2    | no `OK`                                                        |
+| Shallow clone without the merge base                                                            | 2    | `no merge base ...`                                            |
+| Target raised the file (to 2) after the branch started, branch did not touch it                 | 0    | `OK ... is unchanged`                                          |
+| Two merge requests both 1 -> 2, the first merged, the second checked against the new target tip | 1    | `FAIL ... rebase on origin/main and raise the version above 2` |
+| Same race, but the second one raised to 3 or 4                                                  | 0    | `OK ... version 1 -> 3 (target tip 2)`                         |
+| Branch 2 -> 3 while the target moved on to 3                                                    | 1    | `FAIL ... rebase ... above 3`                                  |
+| Both merge requests add the same new file at `version` 1, the first merged                      | 1    | `FAIL ... rebase ... above 1`                                  |
+| The same, with the second raised to 2                                                           | 0    | `OK ... version new -> 2 (target tip 1)`                       |
+| Target tip has a `version` that is not an integer (`"x"`)                                       | 2    | `version must be a plain integer >= 1`                         |
+| Target deleted the file, branch changed and raised it                                           | 0    | `OK ... (target tip absent)`                                   |
+
+The race case was reproduced first against the earlier script, which compared only with the merge base: the second merge request printed `OK` (exit 0, expected 1), as did the equal-to-tip and both-add-the-file cases and a target tip with a non-integer `version`. After the change those exit 1, 1 and 2, and every earlier case gave the same exit code and the same result.
+
+The first comparison is with the merge base of the target branch and `HEAD`, so a version that the target branch raised after the merge request started does not fail a merge request that never touched the file. The second is with the target tip: the version on the branch has to be strictly above it. This is what catches two merge requests that both raise `1` to `2`: each passes against its own merge base, but once the first is merged the second no longer raises anything. When the target changed the file since the merge base to a version at or above the branch's, the message tells the author to rebase and raise the version again; every version is checked against the integer pattern before `-le` is used, and a bad one exits 2.
+
+The check can only compare with the target tip as it is when the pipeline runs. If two merge requests are green at the same time and are then merged one after the other, the second pipeline result is already stale, so this script is a fast early warning and not the guard. The guard is a protected target branch that requires merge requests and either the fast-forward merge method (a rebase before every merge) or merge trains, so that every merge request is re-tested on top of the current target tip before it lands. I did not run merge trains here; check the exact setting names and how your GitLab version builds the pipeline for a train in its documentation.
+
+A merge request pipeline fetches the target branch first and the job sets `GIT_DEPTH: "0"` (see the `vex-check` job), because a runner's clone is shallow and may have neither the target branch nor the merge base; without the merge base the script exits 2.
 
 ### Binding a reviewed document to a digest
 
@@ -1027,7 +1083,7 @@ During a critical advisory ([[management/critical-vulnerability-response-program
 
 ### What was and was not checked
 
-Checked on 2026-12-08 by reading the sources linked above (the Trivy, OpenVEX, vexctl, CycloneDX and Grype material from the projects' default branches, the GitLab keywords from GitLab's documentation source). Run: `check-vex.sh`, `check-vex-version.sh` (in a throw-away Git repository; re-run on 2026-12-09 after it was changed to compare with the merge base: a target that raised the version after the branch started, a changed file with and without a raised version, a shallow clone without the merge base, which exits 2, and the bad `version` and bad base-ref cases again), `bind-vex.sh`, `check_vex_register_overlap.py` (re-run on 2026-12-09 after the second review found that scope and package were matched against different products of one statement. Reproduced first against the earlier script: a statement with product A and `liba` plus product B and `libb` falsely clashed with an entry for scope A and package `libb` (exit 1, expected 0), and a product with no subcomponents did not cover every package when another product of the statement listed some (exit 0, expected 1). Then fixed by matching both against the same product, and re-run on the re-extracted script: the false-clash case now exits 0, its mirror (scope B, package `liba`) exits 0, the real clashes exit 1, a bare product covers every package (exit 1), an empty `subcomponents` list covers every package, a missing scope or package exits 1 with its `WARN`, and a statement with no products clashes only with an entry that has no scope; the earlier cases (different scope 0, same scope and package 1, another package 0, no scope 1 with a `WARN`, a tag in the scope, a digest-bound document, an alias, a lower-case CVE, an empty register and the three input errors) gave identical output and exit codes before and after the change; the new validation step 7 was run with `jq`-built two-product and no-subcomponent copies of the sample. Earlier re-runs on 2026-12-09, after the scope and package matching was added: different scope, same scope and package, same scope with another package, a missing scope, a tag in the scope, a digest-bound document and an empty register; re-run again after the case-insensitive and alias matching and the input checks were added, with a lower-case CVE, an alias-only clash, and a register that is a list, has a non-list `exceptions`, or has an entry without `finding`, each exiting 2 with one message and no traceback; then again with a `vulnerability` that is a string, `products` that is a string, a product that is a string or has a non-string `@id`, `subcomponents` that is a string, and a register `scope` or `package` that is a list or a number, each exiting 2 with one message), the CycloneDX `jq` filter with its wrapper, and the date-rebasing command, against the sample files in this note only (the CycloneDX wrapper also against `{}`, a missing file, invalid JSON, an empty file and a whitespace-only file, where it fails with exit 2, and against a future `lastUpdated`, which it reports; `check-vex.sh` also with statement timestamps removed, to exercise the fallback to the document timestamp, and with the hostile variants listed in the table above: a decimal or out-of-range `version`, an empty file, `statements`, `products` or `vulnerability` of the wrong JSON type (exit 1 with a `FAIL` line after the `jq` error), an empty expected-repository argument, a `repository_url` in the fragment, repeated or percent-encoded, and a bad alias). `check_vex_register_overlap.py` was run again on 2026-12-09 after the third review, each case reproduced first against the earlier script and then fixed and re-run on the re-extracted one: a register `finding` that is a number, a list or a boolean was turned into text, matched nothing and exited 0, and now exits 2; a `scope` or `package` of only spaces counted as a real value that matched nothing, so a real clash exited 0, and now counts as left out (exit 1 with the `WARN`); a scope or package with spaces around it did not match (exit 0) and now does (exit 1); a `not_affected` statement whose product or subcomponent had no `@id`, an empty one or one of only spaces was accepted (exit 0, or a clash against an empty name) and now exits 2; a register that is not UTF-8, a register nested 100000 levels and a VEX file nested 100000 levels gave a traceback (exit 1) and now give one `cannot read` line and exit 2. Every other case of validation steps 6 and 7, with the two-product and no-subcomponent copies made with `mktemp` and `del()` run on the two-product copy, gave the same exit codes and the same output as before, apart from the reworded `WARN` text. The Grype `vex-add` behaviour and the Trivy and go-vex purl handling were read from source (`root.go`, `grype/vex/openvex/implementation.go`, `grype/vex/status/status.go`, Trivy's VEX pages, go-vex `PurlMatches`), not run.
+Checked on 2026-12-08 by reading the sources linked above (the Trivy, OpenVEX, vexctl, CycloneDX and Grype material from the projects' default branches, the GitLab keywords from GitLab's documentation source). Run: `check-vex.sh`, `check-vex-version.sh` (in a throw-away Git repository; re-run on 2026-12-09 after the third change, which also compares with the target tip. Reproduced first against the earlier script: two merge requests that both raised `version` from 1 to 2, the first merged, and the second printed `OK` (exit 0, expected 1). Then fixed, the script re-extracted from this note and re-run: that race now exits 1 with the rebase message, the same race with the second raised to 3 or 4 exits 0, a branch equal to the new tip exits 1, two merge requests adding the same new file at 1 exit 1 (0 once the second is raised to 2), a target tip with a non-integer `version` exits 2, a target that deleted the file exits 0, and the earlier cases below (new file, unchanged, same version, raised, shallow clone, target raised while the branch did not touch the file, the bad `version` and bad base-ref cases) gave the same exit codes; this checks the script against a local bare repository only, not a GitLab merge request pipeline, a protected branch or a merge train. Earlier on 2026-12-09, after it was changed to compare with the merge base: a target that raised the version after the branch started, a changed file with and without a raised version, a shallow clone without the merge base, which exits 2, and the bad `version` and bad base-ref cases again), `bind-vex.sh`, `check_vex_register_overlap.py` (re-run on 2026-12-09 after the second review found that scope and package were matched against different products of one statement. Reproduced first against the earlier script: a statement with product A and `liba` plus product B and `libb` falsely clashed with an entry for scope A and package `libb` (exit 1, expected 0), and a product with no subcomponents did not cover every package when another product of the statement listed some (exit 0, expected 1). Then fixed by matching both against the same product, and re-run on the re-extracted script: the false-clash case now exits 0, its mirror (scope B, package `liba`) exits 0, the real clashes exit 1, a bare product covers every package (exit 1), an empty `subcomponents` list covers every package, a missing scope or package exits 1 with its `WARN`, and a statement with no products clashes only with an entry that has no scope; the earlier cases (different scope 0, same scope and package 1, another package 0, no scope 1 with a `WARN`, a tag in the scope, a digest-bound document, an alias, a lower-case CVE, an empty register and the three input errors) gave identical output and exit codes before and after the change; the new validation step 7 was run with `jq`-built two-product and no-subcomponent copies of the sample. Earlier re-runs on 2026-12-09, after the scope and package matching was added: different scope, same scope and package, same scope with another package, a missing scope, a tag in the scope, a digest-bound document and an empty register; re-run again after the case-insensitive and alias matching and the input checks were added, with a lower-case CVE, an alias-only clash, and a register that is a list, has a non-list `exceptions`, or has an entry without `finding`, each exiting 2 with one message and no traceback; then again with a `vulnerability` that is a string, `products` that is a string, a product that is a string or has a non-string `@id`, `subcomponents` that is a string, and a register `scope` or `package` that is a list or a number, each exiting 2 with one message), the CycloneDX `jq` filter with its wrapper, and the date-rebasing command, against the sample files in this note only (the CycloneDX wrapper also against `{}`, a missing file, invalid JSON, an empty file and a whitespace-only file, where it fails with exit 2, and against a future `lastUpdated`, which it reports; `check-vex.sh` also with statement timestamps removed, to exercise the fallback to the document timestamp, and with the hostile variants listed in the table above: a decimal or out-of-range `version`, an empty file, `statements`, `products` or `vulnerability` of the wrong JSON type (exit 1 with a `FAIL` line after the `jq` error), an empty expected-repository argument, a `repository_url` in the fragment, repeated or percent-encoded, and a bad alias). `check_vex_register_overlap.py` was run again on 2026-12-09 after the third review, each case reproduced first against the earlier script and then fixed and re-run on the re-extracted one: a register `finding` that is a number, a list or a boolean was turned into text, matched nothing and exited 0, and now exits 2; a `scope` or `package` of only spaces counted as a real value that matched nothing, so a real clash exited 0, and now counts as left out (exit 1 with the `WARN`); a scope or package with spaces around it did not match (exit 0) and now does (exit 1); a `not_affected` statement whose product or subcomponent had no `@id`, an empty one or one of only spaces was accepted (exit 0, or a clash against an empty name) and now exits 2; a register that is not UTF-8, a register nested 100000 levels and a VEX file nested 100000 levels gave a traceback (exit 1) and now give one `cannot read` line and exit 2. Every other case of validation steps 6 and 7, with the two-product and no-subcomponent copies made with `mktemp` and `del()` run on the two-product copy, gave the same exit codes and the same output as before, apart from the reworded `WARN` text. The Grype `vex-add` behaviour and the Trivy and go-vex purl handling were read from source (`root.go`, `grype/vex/openvex/implementation.go`, `grype/vex/status/status.go`, Trivy's VEX pages, go-vex `PurlMatches`), not run.
 
 Not checked, and not run:
 
