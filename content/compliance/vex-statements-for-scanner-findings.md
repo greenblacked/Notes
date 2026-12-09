@@ -10,7 +10,7 @@ tags:
   - artifactory
   - audit
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-09
 draft: false
 aliases:
   - VEX
@@ -23,7 +23,7 @@ A scanner reports a CVE in a package. After review you know the image is not exp
 > This is general engineering guidance. Your auditor, assessor or legal counsel decides what satisfies a control or a legal obligation; check control numbers and wording against the current edition of the framework.
 
 > [!note] Not verified
-> Nothing in this note was run against a real scanner. Trivy, Grype, vexctl, cosign and `jf` were not installed in the environment where it was written. What was checked, and how, is listed under "What was and was not checked" at the end of this note. In short: Trivy, OpenVEX, vexctl, CycloneDX and Grype behaviour was read from the projects' own documentation and source on their default branches (the published Trivy documentation site could not be reached), the GitLab CI keywords were read from GitLab's documentation source, and the two shell scripts and the Python script were run only against the sample files shown here, with `bash` 5.2 and `jq` 1.7. Treat every `trivy`, `grype`, `cosign`, `vexctl` and `jf` command as "documented, not run" and pin the tool versions you test.
+> Nothing in this note was run against a real scanner. Trivy, Grype, vexctl, cosign and `jf` were not installed in the environment where it was written. What was checked, and how, is listed under "What was and was not checked" at the end of this note. In short: Trivy, OpenVEX, vexctl, CycloneDX and Grype behaviour was read from the projects' own documentation and source on their default branches (the published Trivy documentation site could not be reached), the GitLab CI keywords were read from the source files of GitLab's documentation (the links go to the rendered pages), and the three shell scripts, the CycloneDX `jq` check and the Python script were run only against the sample files shown here and hostile variants of them, with `bash` 5.2 and `jq` 1.7. Treat every `trivy`, `grype`, `cosign`, `vexctl` and `jf` command as "documented, not run" and pin the tool versions you test.
 
 ## Short answer
 
@@ -51,7 +51,7 @@ Rules that keep the two from disagreeing:
 
 - A finding for a given scope lives in one place. If the claim is "not exploitable", write VEX. If the claim is "exploitable, tolerated", use the register. A `not_affected` statement is never a way to avoid the approval and expiry rules of the register.
 - `affected` is a statement about the artifact, not an approval. A VEX document can say `affected` with an `action_statement`, but the scanner still reports the finding; an accepted risk needs a register entry.
-- The register and the VEX statement for the same CVE share the ticket id. The overlap check below fails when the same CVE is `not_affected` or `fixed` in a VEX file and also in the register.
+- The register and the VEX statement for the same CVE share the ticket id. The overlap check below fails when the same CVE is `not_affected` or `fixed` in a VEX file and also in a register entry whose scope and package overlap the statement's product and subcomponent.
 - The remediation clock stays in [[standards/vulnerability-management-slas]]. A `not_affected` statement stops the clock only for the claim it makes; if the statement is wrong or expires, the finding returns with its original first-seen date.
 
 The example in the register note uses `VEX-0001` as an entry id. That is only a label there. Use a different prefix such as `EXC-` so nobody reads a register id as an OpenVEX document.
@@ -170,9 +170,10 @@ The default maximum below is 90 days, chosen to match the waiver maximum owned b
 # for not_affected, UTC timestamps (a statement without its own timestamp uses the
 # document's, as OpenVEX inherits it), and a review-by date that has not passed and is
 # not further out than MAX_DAYS after the effective statement timestamp. Every
-# not_affected or fixed statement must name a versioned subcomponent and a repository_url
-# (equal to the expected repository, when given), so it cannot hide a CVE image-wide, for
-# every version, or for another image.
+# not_affected or fixed statement must name a versioned subcomponent and a product written
+# exactly as pkg:oci/<name>[@sha256:<hex>]?repository_url=<repository> (the repository equal
+# to the expected one, when given), so it cannot hide a CVE image-wide, for every version, or
+# for another image. The document must be a JSON object and its version a plain integer.
 # Usage: check-vex.sh <openvex.json> [max-days] [expected-repository]
 set -Eeuo pipefail
 
@@ -184,14 +185,24 @@ usage() {
 [ "$#" -ge 1 ] && [ "$#" -le 3 ] || usage
 vex_file="$1"
 max_days="${2:-90}"
-expected_repo="${3:-}" # for example registry.example.com/acme-prod/payments-api; empty skips the equality check
+expected_repo=""       # for example registry.example.com/acme-prod/payments-api; leave the argument out to skip the equality check
+if [ "$#" -eq 3 ]; then
+  # Given but empty (an unset CI variable) is an error, never "skip the check".
+  [ -n "$3" ] || { echo "expected-repository was given but is empty" >&2; exit 2; }
+  expected_repo="$3"
+fi
 [ -r "$vex_file" ] || { echo "cannot read $vex_file" >&2; exit 2; }
 [[ "$max_days" =~ ^[0-9]+$ ]] || usage
 max_days=$((10#$max_days)) # base 10: a leading zero such as 08 is not an octal number
 command -v jq >/dev/null || { echo "jq is required" >&2; exit 2; }
+# An empty file, invalid JSON or a non-object would make the filter below print nothing, which
+# must not read as "no problems".
+jq -e 'type == "object"' "$vex_file" >/dev/null || { echo "FAIL $vex_file is empty, not valid JSON or not a JSON object" >&2; exit 1; }
 
 today="$(date -u +%F)"
 
+# A field of the wrong JSON type (statements or products a string, vulnerability not an object)
+# makes jq itself fail (exit 5): report it as a FAIL (exit 1), not as a raw jq error.
 errors="$(jq -r --arg today "$today" --argjson max "$max_days" --arg repo "$expected_repo" '
   def day: strptime("%Y-%m-%d") | mktime;
   def real_day: day | strftime("%Y-%m-%d");
@@ -201,6 +212,8 @@ errors="$(jq -r --arg today "$today" --argjson max "$max_days" --arg repo "$expe
     | capture("(?:^|[; ])" + $k + "=(?<v>[^; ]+)")?
     | .v) // null;
   def ts_re: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$";
+  def ident_re: "^[A-Za-z0-9][A-Za-z0-9._:-]{2,80}$";
+  def product_re: "^pkg:oci/[^@?#/]+(@sha256(:|%3[Aa])[0-9a-f]{64})?[?]repository_url=[^&#]+$";
 
   . as $doc
   | ( if ((."@context" // "") | startswith("https://openvex.dev/ns/")) | not
@@ -208,26 +221,32 @@ errors="$(jq -r --arg today "$today" --argjson max "$max_days" --arg repo "$expe
   ( if ((.author // "") | length) == 0 then "document: author is missing" else empty end ),
   ( if ((.timestamp // "") | test(ts_re)) | not
       then "document: timestamp must be UTC, like 2026-12-08T00:00:00Z" else empty end ),
-  ( if ((.version // 0) | type) != "number" or (.version // 0) < 1
-      then "document: version must be an integer >= 1" else empty end ),
+  ( if ((.version | type) != "number")
+         or ((.version | tojson) | test("^[1-9][0-9]{0,15}$") | not)
+      then "document: version must be a plain integer >= 1 (1.0, 1.5 and 1e2 are rejected)"
+      else empty end ),
   ( if ((.statements // []) | length) == 0 then "document: no statements" else empty end ),
 
   ( (.statements // []) | to_entries[] | .key as $i | .value as $s
     | ($s.vulnerability.name // "<none>") as $vuln
     | "statement \($i) (\($vuln))" as $id
     | ($s.timestamp // $doc.timestamp // "") as $ts
-    | ( [ ( if ($vuln | test("^[A-Za-z0-9][A-Za-z0-9._:-]{2,80}$")) | not
+    | ( [ ( if ($vuln | test(ident_re)) | not
               then "vulnerability name is not a single identifier" else empty end ),
+          ( ($s.vulnerability.aliases // []) as $al
+            | if ($al | type) != "array"
+                 or ($al | any(type != "string" or (test(ident_re) | not)))
+              then "vulnerability aliases must be a list of single identifiers" else empty end ),
           ( if (["not_affected","affected","fixed","under_investigation"] | index($s.status)) == null
               then "status \($s.status // "<none>") is not an OpenVEX status" else empty end ),
           ( if (($s.products // []) | length) == 0
               or (($s.products // []) | any(((."@id" // "") | startswith("pkg:oci/")) | not))
               then "every product must be a pkg:oci/ identifier" else empty end ),
           ( if ($s.status == "not_affected" or $s.status == "fixed") then
-              ( ($s.products // [])[] | . as $p
-                | ( if ($p."@id" // "" | repo_of) == null
-                      then "product \($p."@id" // "<none>") has no repository_url"
-                    elif $repo != "" and (($p."@id" | repo_of) != $repo)
+              ( ($s.products // [])[] | . as $p | ($p."@id" // "") as $pid
+                | ( if ($pid | test(product_re)) | not
+                      then "product \($pid) must be pkg:oci/<name>[@sha256:<hex>]?repository_url=<repository>, with no other qualifier or fragment"
+                    elif $repo != "" and (($pid | repo_of) != $repo)
                       then "product repository_url is not \($repo)"
                     else empty end ),
                   ( if (($p.subcomponents // []) | length) == 0
@@ -263,7 +282,7 @@ errors="$(jq -r --arg today "$today" --argjson max "$max_days" --arg repo "$expe
           ( if ($s | kv("ticket")) == null then "status_notes needs ticket=<id>" else empty end )
         ] | .[] | "\($id): \(.)" )
   )
-' "$vex_file")"
+' "$vex_file")" || { echo "FAIL $vex_file: a field has the wrong JSON type (see the jq error above)" >&2; exit 1; }
 
 if [ -n "$errors" ]; then
   printf 'FAIL %s\n%s\n' "$vex_file" "$errors" >&2
@@ -293,32 +312,41 @@ jq --arg now "$now" --arg long "$rb_long" --arg short "$rb_short" '
 bash scripts/check-vex.sh "$rebased" 90 registry.example.com/acme-prod/payments-api
 ```
 
-The third argument is the repository the file may speak for; pass `$IMAGE_REPO` in CI so a file cannot carry statements for another image. The cases below were run against copies of that sample on 2026-12-08, each exiting 1 with the matching message:
+The third argument is the repository the file may speak for; pass it as a literal in CI so a file cannot carry statements for another image. Leaving the argument out skips the check, but an argument that is given and empty is a usage error (exit 2), so an unset variable cannot switch it off. The cases below were run against copies of that sample, each exiting 1 with the matching message:
 
-| Change to the sample                                   | Message                                                                   |
-| ------------------------------------------------------ | ------------------------------------------------------------------------- |
-| `review-by` in the past                                | `review-by 2026-12-01 has passed (today is 2026-12-08)`                   |
-| `status_notes` without `review-by` or without `ticket` | `status_notes needs review-by=YYYY-MM-DD` / `needs ticket=<id>`           |
-| `review-by` a year out                                 | `review-by 2027-12-01 is more than 90 days after the statement timestamp` |
-| `not_affected` with no justification                   | `not_affected needs a valid justification`                                |
-| Timestamp with `+01:00` offset                         | `timestamp (statement or document) must be UTC`                           |
-| No timestamp on the statement or on the document       | `timestamp (statement or document) must be UTC` (and the document line)   |
-| Product without `pkg:oci/`                             | `every product must be a pkg:oci/ identifier`                             |
-| `not_affected` or `fixed` with no `subcomponents`      | `needs at least one subcomponent per product`                             |
-| Subcomponent purl without `@version`                   | `every subcomponent must be a purl with a version`                        |
-| Product without `repository_url`, or for another image | `has no repository_url` / `product repository_url is not <expected>`      |
-| `review-by=2027-02-31`                                 | `review-by 2027-02-31 is not a real calendar date`                        |
-| `affected` without `action_statement`                  | `affected needs an action_statement`                                      |
+| Change to the sample                                                        | Message                                                                                                          |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `review-by` in the past                                                     | `review-by 2026-12-01 has passed (today is 2026-12-08)`                                                          |
+| `status_notes` without `review-by` or without `ticket`                      | `status_notes needs review-by=YYYY-MM-DD` / `needs ticket=<id>`                                                  |
+| `review-by` a year out                                                      | `review-by 2027-12-01 is more than 90 days after the statement timestamp`                                        |
+| `not_affected` with no justification                                        | `not_affected needs a valid justification`                                                                       |
+| Timestamp with `+01:00` offset                                              | `timestamp (statement or document) must be UTC`                                                                  |
+| No timestamp on the statement or on the document                            | `timestamp (statement or document) must be UTC` (and the document line)                                          |
+| Product without `pkg:oci/`                                                  | `every product must be a pkg:oci/ identifier`                                                                    |
+| `not_affected` or `fixed` with no `subcomponents`                           | `needs at least one subcomponent per product`                                                                    |
+| Subcomponent purl without `@version`                                        | `every subcomponent must be a purl with a version`                                                               |
+| Product without `repository_url`, or for another image                      | `must be pkg:oci/<name>[@sha256:<hex>]?repository_url=<repository>` / `product repository_url is not <expected>` |
+| `review-by=2027-02-31`                                                      | `review-by 2027-02-31 is not a real calendar date`                                                               |
+| `affected` without `action_statement`                                       | `affected needs an action_statement`                                                                             |
+| `version` written `1.0` or `1.5`, or `0.5`                                  | `version must be a plain integer >= 1`                                                                           |
+| Empty file, or a JSON array or `null`                                       | `FAIL ... is empty, not valid JSON or not a JSON object`                                                         |
+| A field of the wrong JSON type, such as `statements` or `products` a string | `FAIL ... a field has the wrong JSON type`, after the `jq` error                                                 |
+| `repository_url` in the fragment, repeated, or beside another qualifier     | `must be pkg:oci/<name>[@sha256:<hex>]?repository_url=<repository>`                                              |
+| An alias that is not a single identifier                                    | `vulnerability aliases must be a list of single identifiers`                                                     |
 
-The script uses `date -u +%F`, which works on GNU and BSD `date`, and needs only `jq` 1.6 or newer for `strptime`, `mktime` and `fromdateiso8601` (tested here with 1.7). It checks the shape of your convention, not the full OpenVEX schema; run `vexctl validate` as well where you have it.
+The script uses `date -u +%F`, which works on GNU and BSD `date`, and needs only `jq` 1.6 or newer for `strptime`, `mktime` and `fromdateiso8601` (tested here with 1.7). Rejecting `1.0` needs `jq` 1.7, which keeps a number as it was written; `jq` 1.6 prints it as `1`, so there `1.0` passes while `1.5` is still rejected. It checks the shape of your convention, not the full OpenVEX schema; run `vexctl validate` as well where you have it.
 
 ### Keeping `version` honest
 
-OpenVEX requires you to raise `version` whenever the document changes, and the attestation picker above sorts by it. Nothing in the format enforces that, so a merge request that edits the file without raising `version` is rejected by this small check, run in the `vex-check` job on merge requests:
+OpenVEX requires you to raise `version` whenever the document changes, and the attestation picker below (under Trivy) sorts by it. Nothing in the format enforces that, so a merge request that edits the file without raising `version` is rejected by this small check, run in the `vex-check` job on merge requests:
 
 ```bash title="scripts/check-vex-version.sh"
 #!/usr/bin/env bash
-# Fail when a VEX source file changed against the target branch but its version was not raised.
+# Fail when a VEX source file changed on this branch (since it left the target branch) but its
+# version was not raised. The comparison is with the merge base, not the target's tip, so a
+# version the target raised after this branch started does not count as a change made here.
+# Both versions must be plain integers; anything else, or a base ref that is not a commit, is
+# an error (exit 2), never "OK".
 # Usage: check-vex-version.sh <base-ref> <openvex.json>
 set -Eeuo pipefail
 
@@ -327,16 +355,29 @@ base="$1"
 file="$2"
 
 [ -r "${file}" ] || { echo "cannot read ${file}" >&2; exit 2; }
-if ! git cat-file -e "${base}:${file}" 2>/dev/null; then
+[[ "${base}" != -* ]] || { echo "base ref must not start with '-'" >&2; exit 2; }
+# A missing target branch (a failed fetch, a typo) must not look like "the file is new".
+git rev-parse --verify --quiet "${base}^{commit}" >/dev/null || { echo "base ref ${base} is not a commit: fetch the target branch first" >&2; exit 2; }
+
+# A shallow clone may not reach the merge base: that is an error, never "unchanged".
+merge_base="$(git merge-base "${base}" HEAD)" || { echo "no merge base between ${base} and HEAD: fetch the full history (GIT_DEPTH: \"0\" in GitLab CI)" >&2; exit 2; }
+
+if ! git cat-file -e "${merge_base}:${file}" 2>/dev/null; then
   echo "OK ${file} is new on this branch"
   exit 0
 fi
-if git diff --quiet "${base}" -- "${file}"; then
+if git diff --quiet "${merge_base}" -- "${file}"; then
   echo "OK ${file} is unchanged"
   exit 0
 fi
-old="$(git show "${base}:${file}" | jq -e '.version | numbers')" || { echo "cannot read version of ${file} at ${base}" >&2; exit 2; }
-new="$(jq -e '.version | numbers' "${file}")" || { echo "cannot read version of ${file}" >&2; exit 2; }
+
+# tojson keeps a number as written (1.0 stays 1.0 on jq 1.7), so the regular expression below
+# rejects decimals, exponents, strings, null and numbers too long to compare exactly.
+old="$(git show "${merge_base}:${file}" | jq -r '.version | tojson')" || { echo "cannot read version of ${file} at ${merge_base}" >&2; exit 2; }
+new="$(jq -r '.version | tojson' "${file}")" || { echo "cannot read version of ${file}" >&2; exit 2; }
+for v in "${old}" "${new}"; do
+  [[ "${v}" =~ ^[1-9][0-9]{0,15}$ ]] || { echo "version must be a plain integer >= 1, got ${v} in ${file} (base ${old}, branch ${new})" >&2; exit 2; }
+done
 if [ "${new}" -le "${old}" ]; then
   echo "FAIL ${file} changed but version is ${new} (was ${old}): raise it" >&2
   exit 1
@@ -344,7 +385,7 @@ fi
 echo "OK ${file} version ${old} -> ${new}"
 ```
 
-Tested in a throw-away Git repository on 2026-12-08: a new file and an unchanged file print `OK`; a changed file with the same `version` exits 1; the same change with `version` raised prints `OK`. A merge request pipeline fetches the target branch first (see the `vex-check` job) because a runner's clone is shallow and may not have it.
+Tested in a throw-away Git repository: a new file and an unchanged file print `OK`; a changed file with the same `version` exits 1; the same change with `version` raised prints `OK`. A `version` of `1.0`, `1.5`, `0.5` or twenty digits, a base ref that does not exist (`nosuchref`, `main; id`, `--`) each exit 2 without printing `OK`. The comparison is with the merge base of the target branch and `HEAD`, so a version that the target branch raised after the merge request started does not fail a merge request that never touched the file. A merge request pipeline fetches the target branch first and the job sets `GIT_DEPTH: "0"` (see the `vex-check` job), because a runner's clone is shallow and may have neither the target branch nor the merge base; without the merge base the script exits 2.
 
 ### Binding a reviewed document to a digest
 
@@ -362,7 +403,7 @@ digest="$2"
 [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "digest must look like sha256:<64 hex>" >&2; exit 2; }
 
 # Refuse a source that is already bound: binding twice would give ...@sha256:<a>@sha256:<b>.
-if jq -e '[.statements[].products[]."@id" | test("@sha256(:|%3A)")] | any' "$src" >/dev/null; then
+if jq -e '[.statements[].products[]."@id" | test("@sha256(:|%3[Aa])")] | any' "$src" >/dev/null; then
   echo "source $src already has a digest in a product identifier: bind the Git source, not a bound file" >&2
   exit 2
 fi
@@ -476,7 +517,7 @@ set -Eeuo pipefail
 trivy sbom sbom.cdx.json --vex security/vex/payments-api.vex.cdx.json --severity HIGH,CRITICAL --exit-code 1
 ```
 
-CycloneDX VEX has no expiry field either, so the same `review-by` and `ticket` convention applies, here in `analysis.detail`. This `jq` filter, run with `--arg today "$(date -u +%F)" --argjson max 90`, prints every suppressing entry whose `review-by` is missing, is not a real date, has passed, is further out than the maximum after `lastUpdated` (or `firstIssued`), or has no `ticket`, and fails with an error when the input has no `vulnerabilities` array, so an empty or wrong file cannot pass as clean:
+CycloneDX VEX has no expiry field either, so the same `review-by` and `ticket` convention applies, here in `analysis.detail`. This `jq` filter, run with `--arg today "$(date -u +%F)" --argjson max 90`, prints every suppressing entry whose `review-by` is missing, is not a real date, has passed, is further out than the maximum after `lastUpdated` (or `firstIssued`, which must not be in the future), or has no `ticket`, and fails with an error when the input has no `vulnerabilities` array, so a wrong file cannot pass as clean. The wrapper below also rejects an empty file, which `jq` would otherwise accept without running the filter:
 
 ```text title="scripts/check-vex-cdx.jq"
 def real_day: strptime("%Y-%m-%d") | mktime | strftime("%Y-%m-%d");
@@ -493,6 +534,8 @@ if (.vulnerabilities | type) != "array" then error("input has no vulnerabilities
       elif $d < $today then "review-by \($d) has passed"
       elif ($ts | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")) | not
         then "lastUpdated or firstIssued must be UTC, like 2026-12-08T00:00:00Z"
+      elif ($ts | fromdateiso8601) > now
+        then "lastUpdated or firstIssued is in the future"
       elif ($d | strptime("%Y-%m-%d") | mktime) > (($ts | fromdateiso8601) + $max * 86400)
         then "review-by \($d) is more than \($max) days after \($ts)"
       else empty end ),
@@ -507,6 +550,9 @@ Run it so that a `jq` failure is a failure of the check, not an empty result. Co
 set -Eeuo pipefail
 
 file="security/vex/payments-api.vex.cdx.json"
+# jq runs the filter zero times on an empty or whitespace-only file and exits 0, which would
+# print OK below; -e makes that a failure (exit 4), as it does for invalid JSON and a non-object.
+jq -e 'type == "object"' "$file" >/dev/null || { echo "FAIL $file is empty, not valid JSON or not a JSON object" >&2; exit 2; }
 out="$(jq -r --arg today "$(date -u +%F)" --argjson max 90 -f scripts/check-vex-cdx.jq "$file")" || { echo "jq failed on $file" >&2; exit 2; }
 if [ -n "$out" ]; then
   printf 'FAIL %s\n%s\n' "$file" "$out" >&2
@@ -529,22 +575,23 @@ stages:
   - test
   - publish
 
-variables:
-  IMAGE_REPO: registry.example.com/acme-prod/payments-api # change: your image repository
-  # The VEX source path and the maximum review interval (90, as agreed in the waiver process)
-  # are literals in the jobs below, not variables: anyone allowed to run a pipeline with
-  # variables could otherwise point the gate at another file or raise the limit.
+# The image repository, the VEX source path and the maximum review interval (90, as agreed in
+# the waiver process) are literals in the jobs below, not variables: anyone allowed to run a
+# pipeline with variables could otherwise point the gate, the scan and the attestation at
+# another repository or file, or raise the limit. Change the repository in all three jobs together.
 
 vex-check:
   stage: test
   image: registry.example.com/ci/tools:X.Y.Z@sha256:0000000000000000000000000000000000000000000000000000000000000000 # change: pinned tools image
+  variables:
+    GIT_DEPTH: "0" # full history, so check-vex-version.sh can find the merge base
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_PIPELINE_SOURCE == "schedule"
       allow_failure: true # baseline period only: remove this line after a few weeks so scheduled failures block too
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script:
-    - bash scripts/check-vex.sh security/vex/payments-api.openvex.json 90 "$IMAGE_REPO"
+    - bash scripts/check-vex.sh security/vex/payments-api.openvex.json 90 registry.example.com/acme-prod/payments-api # change: your image repository
     - python3 -I scripts/check_vex_register_overlap.py vulnerability-exceptions.yaml security/vex/payments-api.openvex.json
     - |
       if [ "$CI_PIPELINE_SOURCE" = "merge_request_event" ]; then
@@ -567,6 +614,7 @@ vuln-scan:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script:
+    # change: your image repository (a literal, as in vex-check); IMAGE_DIGEST comes from the build job
     - >
       trivy image
       --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1
@@ -574,7 +622,7 @@ vuln-scan:
       --ignorefile "$CI_PROJECT_DIR/.trivyignore.generated"
       --show-suppressed
       --format json --output trivy-report.json
-      "$IMAGE_REPO@$IMAGE_DIGEST"
+      "registry.example.com/acme-prod/payments-api@$IMAGE_DIGEST"
   artifacts:
     when: always
     expire_in: 30 days
@@ -595,9 +643,9 @@ vex-publish:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script:
     - bash scripts/bind-vex.sh security/vex/payments-api.openvex.json "$IMAGE_DIGEST" > openvex.json
-    - bash scripts/check-vex.sh openvex.json 90 "$IMAGE_REPO"
-    - jq -e '[.statements[].products[]."@id" | contains("@sha256:") or contains("@sha256%3A")] | all' openvex.json
-    - cosign attest --yes --type openvex --predicate openvex.json "$IMAGE_REPO@$IMAGE_DIGEST"
+    - bash scripts/check-vex.sh openvex.json 90 registry.example.com/acme-prod/payments-api # change: your image repository
+    - jq -e --arg d "$IMAGE_DIGEST" '[.statements[].products[]."@id" | contains("@" + $d + "?repository_url=")] | all' openvex.json
+    - cosign attest --yes --type openvex --predicate openvex.json "registry.example.com/acme-prod/payments-api@$IMAGE_DIGEST" # change: your image repository
     - jf rt upload openvex.json "sbom-local/payments-api/${IMAGE_DIGEST#sha256:}/openvex.json" # change: repository and image name, same layout as the SBOM store
   artifacts:
     paths:
@@ -608,7 +656,7 @@ vex-publish:
 Notes on the job design:
 
 - The merge request pipeline reads the file from the merge request's own branch, so a statement already suppresses the finding in the pipeline of the merge request that adds it. What stops an unreviewed statement is the required code-owner approval described under "Protecting the gate", not the merge. `vuln-scan` needs `vex-check`, so an expired date fails the owning team's pipeline before the scan can apply the stale statement. Do not gate unrelated teams on someone else's expiry; keep each VEX file in the repository of the image it describes.
-- The `jq -e` line fails the publish when any product is not bound to a digest; it accepts the plain and the percent-encoded spelling of the colon. The `cosign attest` call uses the keyless flow with the public Sigstore instance, with the same caveat as the other notes: a self-managed GitLab issuer is normally not accepted by public Fulcio, so use a private Sigstore deployment or a KMS key (see [[compliance/sbom-generation-and-storage#Generating in CI]]). The public instance also has a privacy cost: keyless signing writes an entry to the public, permanent Rekor transparency log, so at least the signing identity (GitLab instance, project path and ref) and the image digest become public, and depending on the cosign version and entry type the predicate itself may be stored. I did not run cosign, so confirm the entry type for the version you pin. For a private project, or statements you must not expose, use a private Sigstore deployment or a KMS key.
+- The `jq -e` line fails the publish unless every product is bound to exactly the digest being attested (the plain `@sha256:` spelling `bind-vex.sh` writes); a missing, doubled or different digest fails it. The `cosign attest` call uses the keyless flow with the public Sigstore instance, with the same caveat as the other notes: a self-managed GitLab issuer is normally not accepted by public Fulcio, so use a private Sigstore deployment or a KMS key (see [[compliance/sbom-generation-and-storage#Generating in CI]]). The public instance also has a privacy cost: keyless signing writes an entry to the public, permanent Rekor transparency log, so at least the signing identity (GitLab instance, project path and ref) and the image digest become public, and depending on the cosign version and entry type the predicate itself may be stored. I did not run cosign, so confirm the entry type for the version you pin. For a private project, or statements you must not expose, use a private Sigstore deployment or a KMS key.
 - `trivy-report.json` is the evidence artifact; list what the VEX file hid with `jq -r '.Results[]? | .ExperimentalModifiedFindings[]? | [.Finding.VulnerabilityID, .Status, .Source] | @tsv' trivy-report.json` on a machine that has `jq` (the Trivy image may not). Copy it to your evidence store if an audit needs it beyond the artifact lifetime.
 - The `.trivyignore.generated` job is the one described in [[compliance/vulnerability-exception-register]] and [[standards/vulnerability-management-slas]]; the name `trivyignore` here is a placeholder for yours.
 
@@ -618,57 +666,238 @@ A statement is only as trustworthy as the review in front of it, and the gate is
 
 - **Own the whole gate in CODEOWNERS**, not only the statements: `security/vex/`, `scripts/check-vex.sh`, `scripts/check-vex-version.sh`, `scripts/bind-vex.sh`, `scripts/check_vex_register_overlap.py`, `.gitlab-ci.yml` and `vulnerability-exceptions.yaml`, each owned by the security group. Otherwise a merge request can point the scan at another file, raise the limit or weaken the check script with ordinary review only. After merge, `vex-publish` signs whatever the default branch holds with the trusted identity.
 - **Make CODEOWNERS binding.** A CODEOWNERS file alone is advisory. On the protected default branch turn on "Require approval from code owners", and in the merge request approval settings prevent approval by the author and prevent editing approval rules in merge requests. Check the exact setting names in your GitLab version's documentation.
-- **Keep the path and limit out of variables.** Variables in `.gitlab-ci.yml` can be overridden by anyone who may run a pipeline with variables on that ref (manual run, schedule, trigger). The jobs above therefore use the literal path and `90`. Where your GitLab version has a setting that restricts who can override variables in a pipeline run, restrict it to maintainers.
+- **Keep the path, the limit and the image repository out of variables.** Variables in `.gitlab-ci.yml` can be overridden by anyone who may run a pipeline with variables on that ref (manual run, schedule, trigger); GitLab ranks such pipeline variables above the ones in the file (confirm the precedence for your version). The jobs above therefore use the literal path, `90` and the literal image repository, so a pipeline run cannot redirect the scan, the check or the attestation to another repository. A protected or masked project variable would not help: it is a variable too. `IMAGE_DIGEST` is the exception, because it comes from the build job's dotenv report; `bind-vex.sh` validates its format and the publish step requires every product to carry exactly that digest, but a pipeline variable of the same name could still choose which digest is scanned and attested. Where your GitLab version has a setting that restricts who can override variables in a pipeline run, restrict it to maintainers or turn it off.
 - **Stronger option:** keep the check scripts and the CI template in a separate project owned by the security team and `include:` it from product projects, so a product merge request cannot edit the gate at all.
 
 ### Scheduled reconciliation
 
 Add a pipeline schedule (the project's CI/CD schedules page) so expiry and drift are detected between merges. The `vex-check` job above already has a `schedule` rule, so a scheduled pipeline runs the expiry check and the overlap check.
 
-Overlap check, run in the same job:
+Overlap check, run in the same job. A register entry for the same CVE clashes with a `not_affected` or `fixed` statement only when its `scope` and `package` overlap what the statement names, because the register is one entry per finding per scope and the same CVE can legitimately be a VEX decision for one image and an accepted risk for another. How the fields are matched:
+
+- **Scope against product.** The register `scope` is a glob over `<registry>/<repository>` with an optional `@<digest glob>` suffix, as in the register note's `registry.example.com/example-org/api@sha256:*`. `*` matches any characters, including `/`. The repository part is compared with the product's `repository_url` (percent-decoding it first), and a tag after the repository name is ignored, because the product identifier does not support tags. If both sides carry a digest, the digest glob must match it; a product without a digest covers every digest, so it overlaps any digest pattern. A product with no `repository_url` is compared by its purl name against the last path segment of the scope.
+- **Package against subcomponent.** The register `package` must equal the name in a subcomponent purl, that is the last path segment without `@version`, qualifiers or subpath (`libexample` for `pkg:deb/debian/libexample@1.2.3-1`). A statement with no subcomponents covers every package, so it overlaps any package.
+- **Missing fields cover everything.** A register entry without `scope`, or without `package`, is treated as covering every image, or every package. It is reported as a clash, with a `WARN` line on stderr naming the entry and the missing field, because an entry that matches everything is a policy change disguised as an exception (see the register note).
+- **Several entries.** A CVE may have many register entries; each is checked on its own, and each overlapping one is reported.
 
 ```python title="scripts/check_vex_register_overlap.py"
 """Fail when a finding is both VEX-suppressed and accepted-risk in the register.
 
 Usage: python3 scripts/check_vex_register_overlap.py vulnerability-exceptions.yaml security/vex/*.openvex.json
+
+A register entry clashes with a `not_affected` or `fixed` statement only when the CVE is the
+same AND the entry's scope and package overlap the statement's product and subcomponent:
+
+- scope: a glob (`*` matches any characters, including `/`) over `<registry>/<repository>`, with
+  an optional `@<digest glob>` suffix. The repository part is compared with the product's
+  `repository_url`; the digest part, if both sides have one, with the product's `@sha256:...`.
+  A product without a digest covers every digest, so it overlaps any digest pattern.
+- package: compared for equality with the last path segment of the subcomponent purl, without
+  version and qualifiers.
+- A register entry with no scope, or no package, covers everything on that axis: it clashes,
+  and a WARN line says why. A statement with no subcomponents covers every package.
+- The CVE is compared without regard to case, and a statement clashes through its
+  `vulnerability.aliases` as well as its `name`.
+- An empty register file means no exceptions (exit 0). A register or VEX file that is not the
+  expected shape is an input error (exit 2), not a traceback: a register entry without a
+  `finding`, or with a `scope` or `package` that is not a string; a `not_affected` or `fixed`
+  statement whose `vulnerability` is not an object, or whose `products` (or a product's
+  `subcomponents`) are not lists of objects with a string `@id`.
 """
+
+import fnmatch
 import json
 import sys
+from typing import Any
+from urllib.parse import unquote
 
 import yaml
+
+
+class InputError(Exception):
+    """A file is not the shape this check expects (exit 2)."""
+
+
+def split_scope(scope: str) -> tuple[str, str]:
+    """Return (repository glob, digest glob) from a register scope; '' means 'any'."""
+    repo, _, digest = scope.strip().partition("@")
+    head, _, last = repo.rpartition("/")
+    if ":" in last:  # a tag is not part of the repository; strip it
+        last = last.split(":", 1)[0]
+    return unquote(f"{head}/{last}" if head else last), unquote(digest)
+
+
+def parse_product(purl: str) -> tuple[str, str, str]:
+    """Return (repository, name, digest) from a pkg:oci product identifier."""
+    body, _, query = purl.partition("?")
+    name_part, _, digest = body.removeprefix("pkg:oci/").partition("@")
+    repository = ""
+    for pair in query.split("&"):
+        key, _, value = pair.partition("=")
+        if key == "repository_url":
+            repository = unquote(value)
+    return repository, unquote(name_part.rsplit("/", 1)[-1]), unquote(digest)
+
+
+def package_name(purl: str) -> str:
+    """Last path segment of a purl, without version, qualifiers or subpath."""
+    body = purl.split("?", 1)[0].split("#", 1)[0]
+    return unquote(body.rsplit("/", 1)[-1].split("@", 1)[0])
+
+
+def scope_overlaps(scope: str, product_id: str) -> bool:
+    repo_glob, digest_glob = split_scope(scope)
+    repository, name, digest = parse_product(product_id)
+    if repository:
+        repo_ok = fnmatch.fnmatchcase(repository, repo_glob)
+    else:  # no repository_url: fall back to the image name against the last segment
+        repo_ok = fnmatch.fnmatchcase(name, repo_glob.rsplit("/", 1)[-1])
+    digest_ok = not (digest_glob and digest) or fnmatch.fnmatchcase(digest, digest_glob)
+    return repo_ok and digest_ok
+
+
+def package_overlaps(package: str, stmt: dict) -> bool:
+    subs = [
+        s.get("@id", "")
+        for p in stmt.get("products", [])
+        for s in p.get("subcomponents", [])
+    ]
+    return not subs or any(package_name(s) == package.rsplit("/", 1)[-1] for s in subs)
+
+
+def load_register(path: str) -> dict[str, list[dict]]:
+    """Register entries by upper-cased finding; an empty file is an empty register."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            data: Any = yaml.safe_load(fh)
+    except (OSError, yaml.YAMLError) as exc:
+        raise InputError(f"cannot read {path}: {exc}") from exc
+    if data is None:
+        return {}
+    if not isinstance(data, dict):
+        raise InputError(f"{path} must be a mapping with an 'exceptions' list")
+    entries = data.get("exceptions")
+    if entries is None:
+        return {}
+    if not isinstance(entries, list):
+        raise InputError(f"{path}: 'exceptions' must be a list")
+    register: dict[str, list[dict]] = {}
+    for pos, entry in enumerate(entries):
+        if not isinstance(entry, dict) or not str(entry.get("finding") or "").strip():
+            raise InputError(f"{path}: exceptions[{pos}] needs a 'finding'")
+        for key in ("scope", "package"):
+            # a list or number would be matched as text, match nothing and skip the clash
+            if entry.get(key) is not None and not isinstance(entry[key], str):
+                raise InputError(f"{path}: exceptions[{pos}] '{key}' must be a string")
+        register.setdefault(str(entry["finding"]).strip().upper(), []).append(entry)
+    return register
+
+
+def load_vex(path: str) -> dict:
+    try:
+        with open(path, encoding="utf-8") as fh:
+            doc = json.load(fh)
+    except (OSError, ValueError) as exc:
+        raise InputError(f"cannot read {path}: {exc}") from exc
+    if not isinstance(doc, dict) or not isinstance(doc.get("statements", []), list):
+        raise InputError(f"{path} must be an OpenVEX object with a 'statements' list")
+    return doc
+
+
+def statement_ids(stmt: dict) -> list[str]:
+    """The CVE name and its aliases, upper-cased, name first."""
+    vuln = stmt.get("vulnerability")
+    vuln = vuln if isinstance(vuln, dict) else {}
+    aliases = vuln.get("aliases")
+    raw = [vuln.get("name"), *(aliases if isinstance(aliases, list) else [])]
+    ids = [str(v).strip().upper() for v in raw if isinstance(v, str) and v.strip()]
+    return list(dict.fromkeys(ids))
+
+
+def check_statement_shape(stmt: dict, path: str) -> None:
+    """Reject shapes the matching below cannot read, instead of a traceback or a skipped clash."""
+    if not isinstance(stmt.get("vulnerability"), dict):
+        raise InputError(f"{path}: a statement's 'vulnerability' must be an object")
+    products = stmt.get("products", [])
+    if not isinstance(products, list):
+        raise InputError(f"{path}: a statement's 'products' must be a list")
+    for product in products:
+        subs = product.get("subcomponents", []) if isinstance(product, dict) else None
+        if (
+            not isinstance(subs, list)
+            or not isinstance(product.get("@id", ""), str)
+            or not all(
+                isinstance(s, dict) and isinstance(s.get("@id", ""), str) for s in subs
+            )
+        ):
+            raise InputError(
+                f"{path}: each product must be an object with a string '@id' "
+                "and a 'subcomponents' list of such objects"
+            )
+
+
+def run(argv: list[str]) -> int:
+    register = load_register(argv[1])
+    clashes = []
+    for path in argv[2:]:
+        doc = load_vex(path)
+        for stmt in doc.get("statements", []):
+            if not isinstance(stmt, dict) or stmt.get("status") not in (
+                "not_affected",
+                "fixed",
+            ):
+                continue
+            check_statement_shape(stmt, path)
+            name = stmt["vulnerability"].get("name") or "<no name>"
+            entries = [e for i in statement_ids(stmt) for e in register.get(i, [])]
+            for entry in entries:
+                scope, package = entry.get("scope"), entry.get("package")
+                if scope and not any(
+                    scope_overlaps(str(scope), p.get("@id", ""))
+                    for p in stmt.get("products", [])
+                ):
+                    continue
+                if package and not package_overlaps(str(package), stmt):
+                    continue
+                notes = [
+                    f"WARN register entry {entry.get('id', '?')} has no {k}: treated as covering everything"
+                    for k, v in (("scope", scope), ("package", package))
+                    if not v
+                ]
+                for line in notes:
+                    print(line, file=sys.stderr)
+                clashes.append(
+                    f"{name}: {stmt['status']} in {path} and an accepted-risk entry "
+                    f"{entry.get('id', '?')} in {argv[1]} with an overlapping scope and package"
+                )
+    for line in clashes:
+        print(f"CLASH {line}", file=sys.stderr)
+    return 1 if clashes else 0
 
 
 def main(argv: list[str]) -> int:
     if len(argv) < 3:
         print(__doc__, file=sys.stderr)
         return 2
-    with open(argv[1], encoding="utf-8") as fh:
-        register = {str(e["finding"]) for e in yaml.safe_load(fh).get("exceptions", [])}
-    clashes = []
-    for path in argv[2:]:
-        with open(path, encoding="utf-8") as fh:
-            doc = json.load(fh)
-        for stmt in doc.get("statements", []):
-            name = stmt.get("vulnerability", {}).get("name")
-            if stmt.get("status") in ("not_affected", "fixed") and name in register:
-                clashes.append(f"{name}: {stmt['status']} in {path} and an accepted-risk entry in {argv[1]}")
-    for line in clashes:
-        print(f"CLASH {line}", file=sys.stderr)
-    return 1 if clashes else 0
+    try:
+        return run(argv)
+    except InputError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv))
 ```
 
-The scheduled job reports four kinds of drift, matching the register note:
+There are four kinds of drift to watch. The scheduled `vex-check` job detects two of them (expired statements and double bookkeeping); the other two need the comparisons named in the last column:
 
-| Drift                | Meaning                                                              | Detected by                                           |
-| -------------------- | -------------------------------------------------------------------- | ----------------------------------------------------- |
-| Expired statement    | `review-by` passed                                                   | `check-vex.sh`                                        |
-| Orphan statement     | The package or CVE no longer appears in any scan of the image        | Compare statements with the `--format json` report    |
-| Double bookkeeping   | Same CVE is VEX `not_affected` or `fixed` and in the register        | `check_vex_register_overlap.py`                       |
-| Unattested statement | Git has a statement but the digest in production has no verified VEX | `cosign verify-attestation --type openvex` per digest |
+| Drift                | Meaning                                                              | Detected by                                                   |
+| -------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Expired statement    | `review-by` passed                                                   | `check-vex.sh`, in the scheduled job                          |
+| Orphan statement     | The package or CVE no longer appears in any scan of the image        | Manual: compare statements with the `--format json` report    |
+| Double bookkeeping   | Same CVE, overlapping scope and package, in VEX and the register     | `check_vex_register_overlap.py`, in the scheduled job         |
+| Unattested statement | Git has a statement but the digest in production has no verified VEX | Manual: `cosign verify-attestation --type openvex` per digest |
 
 Start with `allow_failure: true` on the `schedule` rule for a few weeks to learn the baseline, then remove it, as in the register note. It is set on the rule (`rules:allow_failure`), not on the job: GitLab documents that a rule-level value overrides the job-level one and applies only when that rule triggers the job, so the merge request and default-branch runs of `vex-check` stay blocking. A job-level `allow_failure: true` on this shared job would make the merge request gate non-blocking as well. A separate scheduled-only job is the alternative if you prefer. The keyword only changes how GitLab reports the job; the check itself is the script's exit code.
 
@@ -689,7 +918,12 @@ During a critical advisory ([[management/critical-vulnerability-response-program
 3. Run the Trivy command with and without `--vex` on an image with a known finding that you have a statement for: the finding appears without the flag and moves to the "Suppressed Vulnerabilities" table with the flag (`not_affected` or `fixed` only).
 4. Change the statement to `under_investigation`: the finding is reported again.
 5. Change the subcomponent version to one the image does not contain: the finding is reported again. This proves a statement hides only what it names.
-6. After `vex-publish`, `cosign verify-attestation --type openvex ...` succeeds for the digest and `jf rt download` of the stored file matches the attested predicate (compare with `jq -S`).
+6. Overlap check, with a register entry for `CVE-2099-0001` and the sample VEX file (run `python3 -I scripts/check_vex_register_overlap.py vulnerability-exceptions.yaml security/vex/payments-api.openvex.json` after each change to the entry, and check the exit code):
+   - `scope: "registry.example.com/other-org/billing@sha256:*"` with `package: libexample`: exit 0, because the same CVE in a different scope is not a conflict.
+   - `scope: "registry.example.com/acme-prod/payments-api@sha256:*"` with `package: libexample`: exit 1 and a `CLASH` line, same CVE, scope and package.
+   - Same scope with `package: libother`: exit 0, the statement's subcomponent is another package.
+   - No `scope` key: exit 1, a `CLASH` line and a `WARN ... has no scope` line.
+7. After `vex-publish`, `cosign verify-attestation --type openvex ...` succeeds for the digest and `jf rt download` of the stored file matches the attested predicate (compare with `jq -S`).
 
 ## Rollback
 
@@ -705,10 +939,10 @@ During a critical advisory ([[management/critical-vulnerability-response-program
 - **Treating `under_investigation` or `affected` as suppressing.** They do not, in either scanner, so an "investigation" is not a waiver. Open a register entry for an accepted risk. Grype's `vex-add` does not change that: it re-adds findings that something else ignored, it does not hide any.
 - **Expiry assumed to be in the format.** Neither OpenVEX nor CycloneDX VEX has one, and neither scanner reads your `review-by`. Without the check script the statement never expires.
 - **Statement without evidence.** An auditor reads the reachability report, not the word `not_affected`.
-- **Same CVE in the VEX file and the register.** Two sources of truth, two expiry rules. The overlap check fails the pipeline.
+- **Same CVE in the VEX file and the register.** Two sources of truth, two expiry rules. The overlap check fails the pipeline when the register entry's scope and package overlap the statement's product and subcomponent; the same CVE for a different image or package is not a clash. A register entry with no `scope` or `package` overlaps everything, so it clashes too and prints a `WARN`; add the scope rather than silencing it.
 - **Document bound to a tag.** Trivy documents that a tag in the product identifier is not supported; bind to a digest or to the repository.
 - **Timestamps with offsets.** The check script rejects anything not ending in `Z`; OpenVEX itself allows offsets, so documents from other tools may need normalising.
-- **A gate the author can edit.** CODEOWNERS on `security/vex/` alone does not stop a merge request from changing the CI file, the check scripts or the limit. Own those too, require code-owner approval on the protected branch and keep the path and limit out of overridable variables (see "Protecting the gate").
+- **A gate the author can edit.** CODEOWNERS on `security/vex/` alone does not stop a merge request from changing the CI file, the check scripts or the limit. Own those too, require code-owner approval on the protected branch and keep the path, the limit and the image repository out of overridable variables (see "Protecting the gate").
 - **Real CVE details in public repositories.** Keep exposure details and evidence references in a private repository until you are patched.
 - **Experimental flags.** The Trivy VEX and `--show-suppressed` flags are marked experimental in its documentation; the flag values and output can change between releases.
 
@@ -731,13 +965,13 @@ During a critical advisory ([[management/critical-vulnerability-response-program
 - Trivy documentation source (the files behind the published pages): [VEX overview and `--vex` values](https://github.com/aquasecurity/trivy/blob/main/docs/guide/supply-chain/vex/index.md#enabling-vex), [local VEX files: OpenVEX](https://github.com/aquasecurity/trivy/blob/main/docs/guide/supply-chain/vex/file.md#openvex), [CycloneDX](https://github.com/aquasecurity/trivy/blob/main/docs/guide/supply-chain/vex/file.md#cyclonedx), [PURL matching](https://github.com/aquasecurity/trivy/blob/main/docs/guide/supply-chain/vex/file.md#purl-matching), [VEX attestation in an OCI registry and the signature warning](https://github.com/aquasecurity/trivy/blob/main/docs/guide/supply-chain/vex/oci.md#step-3-use-vex-attestation-with-trivy), [filtering: VEX and `--show-suppressed`](https://github.com/aquasecurity/trivy/blob/main/docs/guide/configuration/filtering.md#by-vulnerability-exploitability-exchange-vex), [filtering: `.trivyignore` and `exp:`](https://github.com/aquasecurity/trivy/blob/main/docs/guide/configuration/filtering.md#trivyignore), [`trivy image` flag reference](https://github.com/aquasecurity/trivy/blob/main/docs/guide/references/configuration/cli/trivy_image.md). Statuses honoured: [`pkg/vex/openvex.go`](https://github.com/aquasecurity/trivy/blob/main/pkg/vex/openvex.go) and [`pkg/vex/cyclonedx.go`](https://github.com/aquasecurity/trivy/blob/main/pkg/vex/cyclonedx.go).
 - Grype, [`--vex`, `--show-suppressed` and `vex-add` option definitions](https://github.com/anchore/grype/blob/main/cmd/grype/cli/options/grype.go) and [how VEX documents add ignore rules for `fixed` and `not_affected`](https://github.com/anchore/grype/blob/main/cmd/grype/cli/commands/root.go); [`FilterMatches` and `AugmentMatches` in the OpenVEX implementation](https://github.com/anchore/grype/blob/main/grype/vex/openvex/implementation.go) and [the ignore and augment status lists](https://github.com/anchore/grype/blob/main/grype/vex/status/status.go); [README](https://github.com/anchore/grype/blob/main/README.md) (OpenVEX support).
 - CycloneDX, [1.5 JSON schema](https://github.com/CycloneDX/specification/blob/master/schema/bom-1.5.schema.json): `impactAnalysisState`, `impactAnalysisJustification`, `analysis.detail`, `firstIssued`, `lastUpdated`.
-- GitLab CI/CD, from the documentation source in the GitLab repository: [`id_tokens`](https://docs.gitlab.com/ci/yaml/#id_tokens) and [configuring ID tokens in a job](https://docs.gitlab.com/ci/secrets/id_token_authentication/#configure-id-tokens-in-a-cicd-job); [`needs:artifacts`](https://docs.gitlab.com/ci/yaml/#needsartifacts); [`artifacts:when`](https://docs.gitlab.com/ci/yaml/#artifactswhen); [`artifacts:expire_in`](https://docs.gitlab.com/ci/yaml/#artifactsexpire_in); [`rules:if`](https://docs.gitlab.com/ci/yaml/#rulesif); [`allow_failure`](https://docs.gitlab.com/ci/yaml/#allow_failure); [`image:entrypoint`](https://docs.gitlab.com/ci/yaml/#imageentrypoint); [dotenv reports](https://docs.gitlab.com/ci/yaml/artifacts_reports/#artifactsreportsdotenv) and [passing dotenv variables to later jobs](https://docs.gitlab.com/ci/variables/dotenv_variables/#pass-variables-to-later-jobs); [creating a pipeline schedule](https://docs.gitlab.com/ci/pipelines/schedules/#create-a-pipeline-schedule); [predefined variables](https://docs.gitlab.com/ci/variables/predefined_variables/) (`CI_PIPELINE_SOURCE`, `CI_DEFAULT_BRANCH`).
+- GitLab CI/CD, read from the documentation source files in the GitLab repository (the links go to the rendered pages): [`id_tokens`](https://docs.gitlab.com/ci/yaml/#id_tokens) and [configuring ID tokens in a job](https://docs.gitlab.com/ci/secrets/id_token_authentication/#configure-id-tokens-in-a-cicd-job); [`needs:artifacts`](https://docs.gitlab.com/ci/yaml/#needsartifacts); [`artifacts:when`](https://docs.gitlab.com/ci/yaml/#artifactswhen); [`artifacts:expire_in`](https://docs.gitlab.com/ci/yaml/#artifactsexpire_in); [`rules:if`](https://docs.gitlab.com/ci/yaml/#rulesif); [`allow_failure`](https://docs.gitlab.com/ci/yaml/#allow_failure); [`image:entrypoint`](https://docs.gitlab.com/ci/yaml/#imageentrypoint); [dotenv reports](https://docs.gitlab.com/ci/yaml/artifacts_reports/#artifactsreportsdotenv) and [passing dotenv variables to later jobs](https://docs.gitlab.com/ci/variables/dotenv_variables/#pass-variables-to-later-jobs); [creating a pipeline schedule](https://docs.gitlab.com/ci/pipelines/schedules/#create-a-pipeline-schedule); [predefined variables](https://docs.gitlab.com/ci/variables/predefined_variables/) (`CI_PIPELINE_SOURCE`, `CI_DEFAULT_BRANCH`).
 - Sigstore, [verifying attestations with cosign](https://docs.sigstore.dev/cosign/verifying/attestation/) (the page Trivy's VEX documentation points to; not read for this note).
 - JFrog, [ignoring violations in Xray](https://docs.jfrog.com/security/docs/ignoring-violations-in-jfrog-xray-understanding-ignore-rules): not read directly; see What was and was not checked.
 
 ### What was and was not checked
 
-Checked on 2026-12-08 by reading the sources linked above (the Trivy, OpenVEX, vexctl, CycloneDX and Grype material from the projects' default branches, the GitLab keywords from GitLab's documentation source). Run: `check-vex.sh`, `check-vex-version.sh` (in a throw-away Git repository), `bind-vex.sh`, `check_vex_register_overlap.py`, the CycloneDX `jq` filter with its wrapper, and the date-rebasing command, against the sample files in this note only (the CycloneDX wrapper also against `{}`, a missing file and invalid JSON, where it fails with exit 2; `check-vex.sh` also with statement timestamps removed, to exercise the fallback to the document timestamp). The Grype `vex-add` behaviour and the Trivy and go-vex purl handling were read from source (`root.go`, `grype/vex/openvex/implementation.go`, `grype/vex/status/status.go`, Trivy's VEX pages, go-vex `PurlMatches`), not run.
+Checked on 2026-12-08 by reading the sources linked above (the Trivy, OpenVEX, vexctl, CycloneDX and Grype material from the projects' default branches, the GitLab keywords from GitLab's documentation source). Run: `check-vex.sh`, `check-vex-version.sh` (in a throw-away Git repository; re-run on 2026-12-09 after it was changed to compare with the merge base: a target that raised the version after the branch started, a changed file with and without a raised version, a shallow clone without the merge base, which exits 2, and the bad `version` and bad base-ref cases again), `bind-vex.sh`, `check_vex_register_overlap.py` (re-run on 2026-12-09 after the scope and package matching was added: different scope, same scope and package, same scope with another package, a missing scope, a tag in the scope, a digest-bound document and an empty register; re-run again after the case-insensitive and alias matching and the input checks were added, with a lower-case CVE, an alias-only clash, and a register that is a list, has a non-list `exceptions`, or has an entry without `finding`, each exiting 2 with one message and no traceback; then again with a `vulnerability` that is a string, `products` that is a string, a product that is a string or has a non-string `@id`, `subcomponents` that is a string, and a register `scope` or `package` that is a list or a number, each exiting 2 with one message), the CycloneDX `jq` filter with its wrapper, and the date-rebasing command, against the sample files in this note only (the CycloneDX wrapper also against `{}`, a missing file, invalid JSON, an empty file and a whitespace-only file, where it fails with exit 2, and against a future `lastUpdated`, which it reports; `check-vex.sh` also with statement timestamps removed, to exercise the fallback to the document timestamp, and with the hostile variants listed in the table above: a decimal or out-of-range `version`, an empty file, `statements`, `products` or `vulnerability` of the wrong JSON type (exit 1 with a `FAIL` line after the `jq` error), an empty expected-repository argument, a `repository_url` in the fragment, repeated or percent-encoded, and a bad alias). The Grype `vex-add` behaviour and the Trivy and go-vex purl handling were read from source (`root.go`, `grype/vex/openvex/implementation.go`, `grype/vex/status/status.go`, Trivy's VEX pages, go-vex `PurlMatches`), not run.
 
 Not checked, and not run:
 

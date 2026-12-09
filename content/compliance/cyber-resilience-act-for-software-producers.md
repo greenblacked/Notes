@@ -9,7 +9,7 @@ tags:
   - ci-cd
   - audit
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-09
 draft: false
 aliases:
   - CRA
@@ -248,15 +248,15 @@ if [[ $# -lt 1 || $# -gt 2 ]]; then usage; exit 2; fi
 
 SRC="$1"
 MIN_DAYS="${2:-30}"
-[[ "$MIN_DAYS" =~ ^[0-9]+$ ]] || { echo "ERROR: min-days-left must be a non-negative integer" >&2; usage; exit 2; }
+[[ "$MIN_DAYS" =~ ^[0-9]{1,5}$ ]] || { echo "ERROR: min-days-left must be a whole number of at most 5 digits" >&2; usage; exit 2; }
 MIN_DAYS=$((10#$MIN_DAYS)) # force base 10: a leading zero (08, 09) is octal inside (( )) and would fail open
 TMP="$(mktemp)"
 trap 'rm -f "$TMP"' EXIT
 
-if [[ -f "$SRC" ]]; then
+if [[ -f "$SRC" && -r "$SRC" ]]; then
   tr -d '\r' < "$SRC" > "$TMP"
 else
-  [[ "$SRC" == https://* ]] || { echo "ERROR: only https:// URLs are accepted" >&2; exit 2; }
+  [[ "$SRC" == https://* ]] || { echo "ERROR: not a readable file, and not an https:// URL" >&2; exit 2; }
   curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
     --max-redirs 3 --max-filesize 65536 --max-time 20 "$SRC" \
     | tr -d '\r' > "$TMP"
@@ -277,14 +277,14 @@ raw = sys.argv[1].replace("Z", "+00:00")
 try:
     exp = datetime.fromisoformat(raw)
 except ValueError:
-    sys.exit("ERROR: Expires is not an ISO 8601 date-time: " + sys.argv[1])
+    sys.exit("ERROR: Expires is not an ISO 8601 date-time: " + ascii(sys.argv[1]))
 if exp.tzinfo is None:
     sys.exit("ERROR: Expires has no time zone offset")
 print((exp - datetime.now(timezone.utc)).days)
 PY
 )"
 
-echo "Expires: ${expires} (${days_left} days left)"
+printf 'Expires: %q (%s days left)\n' "${expires}" "${days_left}"
 if (( days_left < MIN_DAYS )); then
   echo "ERROR: security.txt expires in less than ${MIN_DAYS} days" >&2
   exit 1
@@ -304,7 +304,7 @@ security-txt-expiry:
     - bash scripts/check-security-txt.sh https://example.com/.well-known/security.txt 30
 ```
 
-Validate by pointing the script at a local file with a past `Expires` date; it must exit non-zero. Rollback is deleting the schedule; the job changes nothing.
+Validate by pointing the script at a local file with a past `Expires` date; it must exit non-zero. The script exits 2 for a bad argument (a `min-days-left` of more than five digits, a path that is not a readable file, including an existing file the user cannot read, a directory, an `http://` URL) and prints a rejected `Expires` value with control characters escaped, because the file comes from a web server you may not control. Rollback is deleting the schedule; the job changes nothing.
 
 ## Engineering checklist mapped to evidence
 

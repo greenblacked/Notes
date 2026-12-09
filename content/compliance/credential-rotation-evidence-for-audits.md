@@ -11,7 +11,7 @@ tags:
   - artifactory
   - sonarqube
 created: 2026-12-08
-modified: 2026-12-08
+modified: 2026-12-09
 draft: false
 ---
 
@@ -21,10 +21,10 @@ An auditor does not ask whether you have a rotation policy. They ask to see, for
 > This is general engineering guidance. Your auditor, assessor or legal counsel decides what satisfies a control or a legal obligation; check control numbers and wording against the current edition of the framework. The maximum ages below are examples, not requirements.
 
 > [!info] What was checked
-> The GitLab endpoints, parameters, response fields and anchors for personal, project and group access tokens and for issues were read in the GitLab documentation on 2026-12-08. So were the predefined variables `CI_SERVER_URL` and `CI_API_V4_URL`, the prerequisites for project access tokens, the access token scopes, the "Create issues" row of the permissions table, the `$CI_PIPELINE_SOURCE == "schedule"` rule examples and the pipeline schedule owner rules. The `gcloud` flags were read in the help text of `gcloud` 570.0.0 on the same day, and the JSON field names for service account keys (`validAfterTime`, `validBeforeTime`, `disabled`) and secret versions (`createTime`, `state`) in the API message definitions bundled with that SDK. The two scripts were run only against stub `gcloud` and `curl` commands that return sample JSON, never against Google Cloud, GitLab, Artifactory or SonarQube. The runs covered every usage error (exit 2), the age, expiry, disabled and exception statuses, the 90-day exception cap including its boundary, GitLab paging, issue creation and the evidence retrieval commands. The two `curl -K` authentication headers were sent to a local test server only. The GitLab URL and ID checks, the glob-safe lists, the owner lookup by credential key, the empty-run failure and the confidential issue and note calls were exercised against the same stubs.
+> The GitLab endpoints, parameters, response fields and anchors for personal, project and group access tokens and for issues were read in the GitLab documentation on 2026-12-08. So were the predefined variables `CI_SERVER_URL` and `CI_API_V4_URL`, the prerequisites for project access tokens, the access token scopes, the "Create issues" row of the permissions table, the `$CI_PIPELINE_SOURCE == "schedule"` rule examples and the pipeline schedule owner rules. The `gcloud` flags were read in the help text of `gcloud` 570.0.0 on the same day, and the JSON field names for service account keys (`validAfterTime`, `validBeforeTime`, `disabled`) and secret versions (`createTime`, `state`) in the API message definitions bundled with that SDK. The two scripts were run only against stub `gcloud` and `curl` commands that return sample JSON, never against Google Cloud, GitLab, Artifactory or SonarQube. The runs covered every usage error (exit 2), the age, expiry, disabled and exception statuses, the 90-day exception cap including its boundary, GitLab paging, issue creation and the evidence retrieval commands. The two `curl -K` authentication headers were sent to a local test server only. The GitLab URL and ID checks, the glob-safe lists, the owner lookup by credential key, the empty-run failure and the confidential issue and note calls were exercised against the same stubs. So were the checks added after review: name and token character checks, the page cap, rolled-over exception dates such as `2027-02-30`, cells that try to start a quick action (a line starting with `/close` after a newline, a NEL character or the Unicode line and paragraph separators U+2028 and U+2029, re-run on 2026-12-09), and reuse of an open issue only when its author is the token's own user. The `confidential`, `author.id` and `author.username` fields of the issue list response and the `id` and `username` fields of `GET /user` were read in the GitLab API documentation on 2026-12-09.
 
 > [!note] Not verified
-> Not checked, and marked again where they appear: the Artifactory token list endpoint and its response fields (read only as a search excerpt of the JFrog documentation), every SonarQube response field and whether SonarQube accepts a bearer token or basic authentication (this varies by version), the exact JSON that `gcloud ... --format=json` prints on a live project (the field names come from the SDK's API definitions, not from a live run), the IAM permission names for the read-only role, whether the `read_api` scope is enough for the GitLab list calls, that the issue list response carries a `confidential` field on your GitLab version (the script relies on it; the saved documentation copies used for the last review did not include the issues page, so it was not re-read), and every Google Cloud documentation page. When this note was written, `cloud.google.com` redirected to `docs.cloud.google.com`, which the network proxy refused, so the key listing and the `9999-12-31` expiry value, the organisation policy `iam.serviceAccountKeyExpiryHours`, the `SECRET_ROTATE` event and the Policy Intelligence page were not read. `shellcheck` was not available, so the scripts were run but not linted.
+> Not checked, and marked again where they appear: the Artifactory token list endpoint and its response fields (read only as a search excerpt of the JFrog documentation), every SonarQube response field and whether SonarQube accepts a bearer token or basic authentication (this varies by version), the exact JSON that `gcloud ... --format=json` prints on a live project (the field names come from the SDK's API definitions, not from a live run), the IAM permission names for the read-only role, whether the `read_api` scope is enough for the GitLab list calls, whether `GET /user` answers for a project access token (the page documents `id` and `username` but says nothing about bot users; the issue script then reuses no issue and opens a new one), and every Google Cloud documentation page. When this note was written, `cloud.google.com` redirected to `docs.cloud.google.com`, which could not be reached from the network the note was written on, so the key listing and the `9999-12-31` expiry value, the organisation policy `iam.serviceAccountKeyExpiryHours`, the `SECRET_ROTATE` event and the Policy Intelligence page were not read; each of those statements is marked as unread where it appears. `shellcheck` was not available, so the scripts were run but not linted.
 
 ## What the control says
 
@@ -137,6 +137,8 @@ if [[ -n "${GITLAB_PROJECT_IDS:-}" || "${COLLECT_GITLAB_PAT}" == "1" ]]; then
   [[ -n "${GITLAB_URL:-}" ]] || die "GITLAB_URL is required to scan GitLab tokens"
   [[ "${GITLAB_URL}" == https://* ]] || die "GITLAB_URL must start with https:// (the token is sent in a header)"
   [[ -n "${GITLAB_READ_TOKEN:-}" ]] || die "GITLAB_READ_TOKEN is required to scan GitLab tokens"
+  # The token goes into a curl config line: a quote or newline would add a second setting.
+  [[ "${GITLAB_READ_TOKEN}" =~ ^[A-Za-z0-9._-]+$ ]] || die "GITLAB_READ_TOKEN has characters a GitLab token never contains"
 fi
 # Split the lists without globbing and check every item before it reaches a command or a URL.
 # (GCP project IDs: 6 to 30 characters, lower case letters, digits and hyphens. The
@@ -163,6 +165,8 @@ collect_sa_keys() {
   accounts="$(gcloud iam service-accounts list --project="${project}" --format='value(email)')"
   while IFS= read -r sa; do
     [[ -n "${sa}" ]] || continue
+    # Names come from the project; one that starts with a hyphen would be read as a gcloud flag.
+    [[ "${sa}" =~ ^[A-Za-z0-9_][A-Za-z0-9_.@-]*$ ]] || die "service account name $(printf '%q' "${sa}") has unexpected characters"
     gcloud iam service-accounts keys list --iam-account="${sa}" --managed-by=user --format=json |
       jq -c --arg project "${project}" --arg sa "${sa}" '
         .[] | {
@@ -184,6 +188,7 @@ collect_secret_versions() {
   secrets="$(gcloud secrets list --project="${project}" --format='value(name.basename())')"
   while IFS= read -r secret; do
     [[ -n "${secret}" ]] || continue
+    [[ "${secret}" =~ ^[A-Za-z0-9_][A-Za-z0-9_-]*$ ]] || die "secret name $(printf '%q' "${secret}") has unexpected characters"
     gcloud secrets versions list "${secret}" --project="${project}" --filter='state=ENABLED' --format=json |
       jq -c --arg project "${project}" --arg secret "${secret}" '
         .[] | {
@@ -199,18 +204,20 @@ collect_secret_versions() {
   done <<<"${secrets}"
 }
 
-# GitLab: page through a list endpoint and print one JSON object per line.
+# GitLab: page through a list endpoint and print one JSON object per line. A server that
+# never returns an empty page would loop until the job timeout, so the page count is capped.
 gitlab_list() {
-  local path="$1" sep="?" page=1 body
+  local path="$1" sep="?" page=1 body max_pages=100
   [[ "${path}" == *\?* ]] && sep="&"
-  while :; do
+  while ((page <= max_pages)); do
     body="$(curl --fail --silent --show-error --proto '=https' --max-time 30 \
       -K <(printf 'header = "PRIVATE-TOKEN: %s"\n' "${GITLAB_READ_TOKEN}") \
       "${GITLAB_URL}/api/v4/${path}${sep}per_page=100&page=${page}")"
-    [[ "$(jq 'length' <<<"${body}")" -gt 0 ]] || break
+    [[ "$(jq 'length' <<<"${body}")" -gt 0 ]] || return 0
     jq -c '.[]' <<<"${body}"
     page=$((page + 1))
   done
+  die "${path}: still returning data after ${max_pages} pages of 100"
 }
 
 collect_gitlab_project_tokens() {
@@ -258,8 +265,12 @@ if [[ -n "${EXTRA_RECORDS_FILE:-}" ]]; then cat "${EXTRA_RECORDS_FILE}" >>"${RAW
 EXC='[]'
 if [[ -n "${EXCEPTIONS_FILE:-}" ]]; then
   CHECKED="$(jq -c --argjson now "${NOW_EPOCH}" --argjson cap "${EXCEPTION_MAX_DAYS}" '
+    # A date jq would silently roll over (2027-02-31 becomes 2027-03-03) is rejected: the
+    # parsed value must print back as the same string.
     def day: if type == "string" and test("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
-             then (. + "T00:00:00Z" | try fromdateiso8601 catch null) else null end;
+             then . as $s | (($s + "T00:00:00Z") | try fromdateiso8601 catch null)
+                  | if . != null and (strftime("%Y-%m-%d") == $s) then . else null end
+             else null end;
     map(. as $e | ($e.approved | day) as $a | ($e.until | day) as $u
       | {entry: $e, problem: (
           if (($e.credential_id // "") == "") or (($e.id // "") == "") then "credential_id and id are required"
@@ -368,11 +379,11 @@ gcloud secrets versions list db-password --project="${PROJECT_ID}" \
   | jq -r '.[] | [.name | split("/") | last, .createTime, .state] | @tsv'
 ```
 
-User-managed keys have no expiry unless something sets one: Google's examples show `validBeforeTime` as `9999-12-31T23:59:59Z` for them, which the script treats as `expires_at: null`. The organisation policy `iam.serviceAccountKeyExpiryHours` sets an expiry on keys created after it is enforced and leaves existing keys alone; Google warns it can cause outages, so enforce it only after key creation is already restricted ([[compliance/gcp-organization-policy-guardrails]]).
+User-managed keys have no expiry unless something sets one. Google's examples show `validBeforeTime` as `9999-12-31T23:59:59Z` for them (from a search excerpt of the Google page; not read, so check what your `gcloud` prints), and the script treats that value as `expires_at: null`. The organisation policy `iam.serviceAccountKeyExpiryHours` is described, in a search excerpt that I did not read in full, as setting an expiry on keys created after it is enforced and leaving existing keys alone, with a warning that it can cause outages (check the current page). Enforce it only after key creation is already restricted ([[compliance/gcp-organization-policy-guardrails]]).
 
 To find keys nobody uses, add the service account usage data from Policy Intelligence ([Google Cloud documentation](https://docs.cloud.google.com/policy-intelligence/docs/activity-analyzer-service-account-authentication), not read in detail for this note). A key that is old and unused should be deleted, not rotated.
 
-Secret Manager can also send a rotation reminder: `gcloud secrets create` has `--next-rotation-time` and `--rotation-period`, and the `SECRET_ROTATE` event is published to the topics set with `--topics`. That is a notification, not proof. Your own rotation job still has to add the version, and this report still has to show it happened.
+Secret Manager can also send a rotation reminder: `gcloud secrets create` has `--next-rotation-time` and `--rotation-period`, and the `SECRET_ROTATE` event is published to the topics set with `--topics` (the flags are in the `gcloud` help I read; the event behaviour is from a search excerpt of the Google notifications page, not read, so check it). That is a notification, not proof. Your own rotation job still has to add the version, and this report still has to show it happened.
 
 A read-only identity for the report needs permission to list service accounts and keys, and to list secrets and versions, and nothing that reads secret payloads. A custom role with `iam.serviceAccounts.list`, `iam.serviceAccountKeys.list`, `secretmanager.secrets.list` and `secretmanager.versions.list` should be enough; confirm the permission names in the IAM permissions reference before creating it.
 
@@ -412,7 +423,7 @@ ARTIFACTORY_URL="https://artifactory.example.com"   # change
 
 # Unverified: the JFrog "Get Tokens" page lists tokens with token_id, subject, issued_at and optional expiry,
 # both as epoch seconds. Confirm the path and fields on your version before use.
-curl --fail --silent --show-error -K <(printf 'header = "Authorization: Bearer %s"\n' "${ART_ADMIN_TOKEN}") \
+curl --fail --silent --show-error --proto '=https' --max-time 30 -K <(printf 'header = "Authorization: Bearer %s"\n' "${ART_ADMIN_TOKEN}") \
   "${ARTIFACTORY_URL}/access/api/v1/tokens" \
   | jq -c '.tokens[] | {
       credential_id: ("artifactory-token:" + .token_id),
@@ -426,12 +437,12 @@ SONAR_URL="https://sonar.example.com"   # change
 # unverified here, so try the two forms below and keep the one your server accepts. Inspect the raw output first.
 
 # Form 1, bearer token:
-curl --fail --silent --show-error -K <(printf 'header = "Authorization: Bearer %s"\n' "${SONAR_ADMIN_TOKEN}") \
+curl --fail --silent --show-error --proto '=https' --max-time 30 -K <(printf 'header = "Authorization: Bearer %s"\n' "${SONAR_ADMIN_TOKEN}") \
   "${SONAR_URL}/api/user_tokens/search?login=jdoe" | jq .
 
 # Form 2, basic authentication with the token as the user name and an empty password
 # (the form the sibling leaver runbook uses; -K keeps the token out of the process list):
-curl --fail --silent --show-error -K <(printf 'user = "%s:"\n' "${SONAR_ADMIN_TOKEN}") \
+curl --fail --silent --show-error --proto '=https' --max-time 30 -K <(printf 'user = "%s:"\n' "${SONAR_ADMIN_TOKEN}") \
   "${SONAR_URL}/api/user_tokens/search?login=jdoe" | jq .
 ```
 
@@ -460,7 +471,7 @@ Two small files make the report auditable. Keep both in Git, reviewed by merge r
 ]
 ```
 
-An exception names one credential, a ticket, the date it was approved and an end date, and stops counting at 00:00 UTC on the end date. The script enforces the same 90-day maximum as [[compliance/policy-exception-and-waiver-process]]: it ignores an entry that has no `approved` date, that is approved in the future, whose `until` is not after `approved`, or whose `until` is more than 90 days after `approved` (90 days exactly is accepted). Each ignored entry is logged as `REJECTED exception ...` and its credential is reported as usual, so it still turns the run red and gets an issue. Renewing means a new approval and a new entry, as that note describes, not editing the date. The `90` is the constant `EXCEPTION_MAX_DAYS` in the script; change it only together with that note. The approval route is also there. Pass the files with `OWNERS_FILE` and `EXCEPTIONS_FILE`.
+An exception names one credential, a ticket, the date it was approved and an end date, and stops counting at 00:00 UTC on the end date. The script enforces the same 90-day maximum as [[compliance/policy-exception-and-waiver-process]]: it ignores an entry whose dates are not real calendar dates (`2027-02-30` is rejected, not rolled over to March), that has no `approved` date, that is approved in the future, whose `until` is not after `approved`, or whose `until` is more than 90 days after `approved` (90 days exactly is accepted). Each ignored entry is logged as `REJECTED exception ...` and its credential is reported as usual, so it still turns the run red and gets an issue. Renewing means a new approval and a new entry, as that note describes, not editing the date. The `90` is the constant `EXCEPTION_MAX_DAYS` in the script; change it only together with that note. The approval route is also there. Pass the files with `OWNERS_FILE` and `EXCEPTIONS_FILE`.
 
 Owner keys are matched in this order: the full `credential_id`, then `system:scope:subject`, then, for service account keys only, the bare service account email. A GitLab token name alone never matches, because whoever creates a token chooses its name and the same name can exist in several projects; a credential that matches nothing stays `unassigned` and shows up in the finding below.
 
@@ -472,10 +483,12 @@ Authenticate to Google Cloud with workload identity federation, as in [[architec
 
 ```bash title="scripts/open-credential-issue.sh"
 #!/usr/bin/env bash
-# Open one confidential GitLab issue listing over-age credentials. When a confidential one is
-# already open, add the current table to it as a note instead of exiting silently. A
-# non-confidential issue with the same label is never written to: the table lists credential
-# IDs, so the script warns and opens a new confidential issue instead.
+# Open one confidential GitLab issue listing over-age credentials. When a confidential one
+# created by this token's own user is already open, add the current table to it as a note
+# instead of exiting silently. An issue that is not confidential, or was created by anyone
+# else, is never written to, even if it carries the label: the table lists credential IDs and
+# anyone who may create an issue can add a label. The script warns and opens a new
+# confidential issue instead.
 set -Eeuo pipefail
 trap 'echo "error: line ${LINENO}: ${BASH_COMMAND}" >&2; exit 2' ERR
 
@@ -487,23 +500,36 @@ LABEL="credential-age"
 [[ "${GITLAB_URL}" == https://* ]] || die "GITLAB_URL must start with https:// (the token is sent in a header)"
 [[ "${CI_PROJECT_ID:-}" =~ ^[0-9]+$ ]] || die "CI_PROJECT_ID is required: run inside GitLab CI"
 [[ -n "${ISSUE_TOKEN:-}" ]] || die "ISSUE_TOKEN is required"
+[[ "${ISSUE_TOKEN}" =~ ^[A-Za-z0-9._-]+$ ]] || die "ISSUE_TOKEN has characters a GitLab token never contains"
 [[ -r "${REPORT}" ]] || die "report file is not readable: ${REPORT}"
 
 gl() { curl --fail --silent --show-error --proto '=https' --max-time 30 -K <(printf 'header = "PRIVATE-TOKEN: %s"\n' "${ISSUE_TOKEN}") "$@"; }
 API="${GITLAB_URL}/api/v4/projects/${CI_PROJECT_ID}/issues"
 
-open_issues="$(gl --get --data-urlencode "labels=${LABEL}" --data-urlencode "state=opened" --data-urlencode "per_page=100" "${API}")"
-open_iid="$(jq -r '[.[] | select(.confidential == true)][0].iid // empty' <<<"${open_issues}")"
-[[ -z "${open_iid}" || "${open_iid}" =~ ^[0-9]+$ ]] || die "unexpected issue id from GitLab: ${open_iid}"
-public_count="$(jq -r '[.[] | select(.confidential != true)] | length' <<<"${open_issues}")"
-if [[ "${public_count}" =~ ^[1-9][0-9]*$ ]]; then
-  echo "warning: ${public_count} open ${LABEL} issue(s) are not confidential and are ignored; the table is never added to them. Review or close them." >&2
+# Who owns this token? Only an issue created by this same user is reused. If the call fails
+# (the users API page does not say whether it answers for a project access token), nothing is reused.
+own_user="$(trap - ERR; gl "${GITLAB_URL}/api/v4/user" | jq -r '.username // empty')" || own_user=""
+if [[ ! "${own_user}" =~ ^[A-Za-z0-9._-]+$ ]]; then
+  echo "warning: could not read the user of ISSUE_TOKEN (GET /user); no existing issue will be reused" >&2
+  own_user=""
 fi
 
+open_issues="$(gl --get --data-urlencode "labels=${LABEL}" --data-urlencode "state=opened" --data-urlencode "per_page=100" "${API}")"
+open_iid="$(jq -r --arg own "${own_user}" '[.[] | select(.confidential == true and $own != "" and .author.username == $own)][0].iid // empty' <<<"${open_issues}")"
+[[ -z "${open_iid}" || "${open_iid}" =~ ^[0-9]+$ ]] || die "unexpected issue id from GitLab: ${open_iid}"
+ignored_count="$(jq -r --arg own "${own_user}" '[.[] | select(.confidential != true or $own == "" or .author.username != $own)] | length' <<<"${open_issues}")"
+if [[ "${ignored_count}" =~ ^[1-9][0-9]*$ ]]; then
+  echo "warning: ${ignored_count} open ${LABEL} issue(s) are not confidential or were not created by this token's user: ignored, never written to. Review or close them." >&2
+fi
+
+# Cells are data: drop control characters and the Unicode line and paragraph separators (so no
+# line can start with a quick action such as /close)
+# and the characters that end a table cell or open markup, and cap the length.
 body="$(jq -r -s --arg pipeline "${CI_PIPELINE_URL:-n/a}" '
+  def cell: tostring | .[0:200] | gsub("[\\p{Cc}\\p{Zl}\\p{Zp}]"; " ") | gsub("[|`<>]"; "_");
   [.[] | select(.status == "over_age")] as $over
-  | "Pipeline: \($pipeline)\n\n| Credential | Owner | Age (days) | Max (days) |\n| --- | --- | --- | --- |\n"
-    + ($over | map("| \(.credential_id) | \(.owner) | \(.age_days) | \(.max_age_days) |") | join("\n"))
+  | "Pipeline: \($pipeline | cell)\n\n| Credential | Owner | Age (days) | Max (days) |\n| --- | --- | --- | --- |\n"
+    + ($over | map("| \(.credential_id | cell) | \(.owner | cell) | \(.age_days | cell) | \(.max_age_days | cell) |") | join("\n"))
     + "\n\nRotate each credential (overlap, then revoke the old one) or record an approved exception."' "${REPORT}")"
 
 if [[ -n "${open_iid}" ]]; then
@@ -523,7 +549,7 @@ gl --request POST \
 echo "Confidential issue created."
 ```
 
-The issue script uses [List all project issues](https://docs.gitlab.com/api/issues/#list-all-project-issues) (`labels`, `state=opened`) to avoid a second issue while one is open, and reads each returned issue's `confidential` field so that only a confidential issue is ever written to (a non-confidential issue with the label is ignored with a warning, and a new confidential issue is created), and [Create an issue](https://docs.gitlab.com/api/issues/#create-an-issue) (`title`, `labels`, `description`). It needs a project access token in the masked, protected CI variable `ISSUE_TOKEN`. The [access token scopes](https://docs.gitlab.com/security/tokens/access_token_scopes/) page describes `api` as complete read and write access to the API and `read_api` as read access, so creating the issue needs `api`. The GitLab [permissions table](https://docs.gitlab.com/user/permissions/#project-planning) lists "Create issues" for every project role, and says a Guest can set metadata such as labels only when creating an issue, so the Reporter role is enough, and it is also the lowest role that can see the confidential issue the script creates (a lower role would not find it and would open a duplicate each run); the API default role for a new project access token is Maintainer (40), so set the role explicitly. The job gets `GITLAB_URL` from the predefined variable `CI_SERVER_URL`, the base URL of the instance; the script adds `/api/v4`, and `CI_API_V4_URL` is the root that already includes it ([Predefined variables](https://docs.gitlab.com/ci/variables/predefined_variables/#predefined-variables)). The issue is created as confidential, because its body lists service account emails, secret names and token IDs; when one is already open, the script adds the current table to it as a note so new over-age credentials are not lost. Adding a note needs the same project role; check the permissions table for your version. That token is itself a static credential: add it to the inventory and give it a short expiry.
+The issue script uses [List all project issues](https://docs.gitlab.com/api/issues/#list-all-project-issues) (`labels`, `state=opened`) to avoid a second issue while one is open, and reads each returned issue's `confidential` and `author.username` fields, and asks `GET /user` which user the token belongs to. It writes only to a confidential issue that this same user created. A non-confidential issue, or one created by anyone else, is ignored with a warning and a new confidential issue is created. The label alone is not trusted, because anyone who may create an issue can add it (the permissions table says a Guest can set labels when creating one), and a marker in the issue text would be just as easy to copy. If the token is replaced by one for a different user, the old issue is no longer reused: close it. If `GET /user` fails, nothing is reused. See [Create an issue](https://docs.gitlab.com/api/issues/#create-an-issue) (`title`, `labels`, `description`) for the create call. It needs a project access token in the masked, protected CI variable `ISSUE_TOKEN`. The [access token scopes](https://docs.gitlab.com/security/tokens/access_token_scopes/) page describes `api` as complete read and write access to the API and `read_api` as read access, so creating the issue needs `api`. The GitLab [permissions table](https://docs.gitlab.com/user/permissions/#project-planning) lists "Create issues" for every project role, and says a Guest can set metadata such as labels only when creating an issue, so the Reporter role is enough to create it. Which roles can see a confidential issue is not something I confirmed: I expect Reporter and above, and newer GitLab versions add a Planner role between Guest and Reporter, so read the permissions table for your version before you pick the role. The API default role for a new project access token is Maintainer (40), so set the role explicitly. The job gets `GITLAB_URL` from the predefined variable `CI_SERVER_URL`, the base URL of the instance; the script adds `/api/v4`, and `CI_API_V4_URL` is the root that already includes it ([Predefined variables](https://docs.gitlab.com/ci/variables/predefined_variables/#predefined-variables)). The issue is created as confidential, because its body lists service account emails, secret names and token IDs; when one the token's user created is already open, the script adds the current table to it as a note so new over-age credentials are not lost. Credential IDs, owners and ages are written into the table with control characters, the Unicode line and paragraph separators (U+2028, U+2029), `|`, backticks and angle brackets replaced, so a hostile name cannot add a row or start a quick action such as `/close`. Adding a note needs the same project role; check the permissions table for your version. That token is itself a static credential: add it to the inventory and give it a short expiry.
 
 ```yaml title=".gitlab-ci.yml"
 stages:
@@ -598,8 +624,8 @@ Validate the pipeline before you rely on it:
 1. Validate the file with your GitLab project's CI lint before the first run.
 2. Run the scheduled pipeline once by hand (**Run** on the schedule) and confirm the object and its `.sha256` appear in the bucket.
 3. Lower `MAX_AGE_DAYS` to `1` for one run, confirm exit 1 and one issue, then restore it.
-4. Re-run with the same over-age data and confirm no second issue: the open one gets a note instead. Then make a test issue with the label non-confidential and confirm the script warns, leaves it untouched and creates a confidential one.
-5. Confirm the issue is marked confidential and that a user below Reporter cannot see it.
+4. Re-run with the same over-age data and confirm no second issue: the open one gets a note instead. Then make a test issue with the label non-confidential, and another confidential one created by a different user, and confirm the script warns, leaves both untouched and creates its own confidential one.
+5. Confirm the issue is marked confidential and that a user whose role your version's permissions table says cannot see confidential issues does not see it.
 
 ## Evidence retention
 
@@ -633,9 +659,9 @@ find evidence -name '*.sha256' -execdir sha256sum --check --strict {} +
 
 ## Pitfalls
 
-- **Keys with no expiry.** A user-managed service account key lives until someone deletes it, and the listing shows an expiry of `9999-12-31`. Age is the only check you have, so a missed scheduled run is a gap in the evidence. Alert on a schedule that has not produced a report in more than one interval.
+- **Keys with no expiry.** A user-managed service account key lives until someone deletes it, and the listing is expected to show an expiry of `9999-12-31` (not confirmed against a live listing; see above). Age is the only check you have, so a missed scheduled run is a gap in the evidence. Alert on a schedule that has not produced a report in more than one interval.
 - **Shared tokens.** One token used by several pipelines or teams has no single owner, a fuzzy `last_used_at`, and a rotation that needs everyone at once. Issue one credential per consumer, then the report can name who must act.
-- **Rotation that breaks consumers.** Replacing a credential in one place breaks every consumer that still holds the old one. Use overlap: add the new one, move consumers, then disable and finally revoke the old one ([[patterns/secret-rotation-without-downtime]]). Forcing expiry with `iam.serviceAccountKeyExpiryHours` on a live system can switch off workloads, so use the report first and enforce later. If a key already broke a workload, follow [[runbooks/service-account-key-expiry-recovery]].
+- **Rotation that breaks consumers.** Replacing a credential in one place breaks every consumer that still holds the old one. Use overlap: add the new one, move consumers, then disable and finally revoke the old one ([[patterns/secret-rotation-without-downtime]]). Forcing expiry with `iam.serviceAccountKeyExpiryHours` on a live system can switch off workloads (the outage warning is from an excerpt I did not read in full), so use the report first and enforce later. If a key already broke a workload, follow [[runbooks/service-account-key-expiry-recovery]].
 - **Projects outside the list.** A hard-coded `GCP_PROJECTS` misses new projects. Generate it from your folder or inventory (for example `gcloud projects list` with a filter on the parent) and fail when the list is empty. Credentials in projects you do not scan are an untested part of the population.
 - **Age is not safety.** A fresh credential can still be leaked, over-privileged or unused. This report proves rotation cadence. For a suspected leak use [[runbooks/leaked-credential-rotation]]; for who still has access, [[compliance/access-reviews-gcp-and-gke]] and [[compliance/leaver-credential-revocation-devops-tools]].
 - **Rotating the wrong thing.** Secret Manager versions record when the value in Secret Manager changed, not when the database or API accepted it. Check that the target moved too, and that consumers synced through [[patterns/external-secrets-with-secret-manager]].
@@ -661,7 +687,8 @@ find evidence -name '*.sha256' -execdir sha256sum --check --strict {} +
 - GitLab, [List all personal access tokens](https://docs.gitlab.com/api/personal_access_tokens/#list-all-personal-access-tokens): `GET /personal_access_tokens`, filters and response fields. Read 2026-12-08.
 - GitLab, [List all project access tokens](https://docs.gitlab.com/api/project_access_tokens/#list-all-project-access-tokens): `GET projects/:id/access_tokens`, `state` filter and response fields. Read 2026-12-08.
 - GitLab, [Rotate a project access token](https://docs.gitlab.com/api/project_access_tokens/#rotate-a-project-access-token) and [rotate a personal access token](https://docs.gitlab.com/api/personal_access_tokens/#rotate-a-personal-access-token): rotation endpoints. Page headings confirmed 2026-12-08.
-- GitLab, [List all project issues](https://docs.gitlab.com/api/issues/#list-all-project-issues) and [Create an issue](https://docs.gitlab.com/api/issues/#create-an-issue). Read 2026-12-08.
+- GitLab, [List all project issues](https://docs.gitlab.com/api/issues/#list-all-project-issues) and [Create an issue](https://docs.gitlab.com/api/issues/#create-an-issue). Read 2026-12-08; the `author` (`id`, `username`) and `confidential` fields of the response read 2026-12-09.
+- GitLab, [Users API](https://docs.gitlab.com/api/users/): the current user (`GET /user`) and its `id` and `username` fields. Read 2026-12-09; the page says nothing about bot users or required scopes.
 - GitLab, [Pipeline schedules](https://docs.gitlab.com/ci/pipelines/schedules/): the schedule owner and permissions. Read 2026-12-08.
 - GitLab, [Specify when jobs run with rules](https://docs.gitlab.com/ci/jobs/job_rules/): the `$CI_PIPELINE_SOURCE == "schedule"` rule examples. Read 2026-12-08.
 - GitLab, [List all group access tokens](https://docs.gitlab.com/api/group_access_tokens/#list-all-group-access-tokens): `GET /groups/:id/access_tokens`. Read 2026-12-08.
@@ -669,7 +696,7 @@ find evidence -name '*.sha256' -execdir sha256sum --check --strict {} +
 - GitLab, [Access token scopes](https://docs.gitlab.com/security/tokens/access_token_scopes/): `api` and `read_api`. Read 2026-12-08.
 - GitLab, [Roles and permissions](https://docs.gitlab.com/user/permissions/#project-planning): "Create issues" by role and the footnote on Guest metadata. Read 2026-12-08.
 - GitLab, [Predefined CI/CD variables](https://docs.gitlab.com/ci/variables/predefined_variables/#predefined-variables): `CI_SERVER_URL` and `CI_API_V4_URL`. Read 2026-12-08.
-- Google Cloud, [`gcloud iam service-accounts keys list`](https://docs.cloud.google.com/sdk/gcloud/reference/iam/service-accounts/keys/list), [`gcloud secrets versions list`](https://docs.cloud.google.com/sdk/gcloud/reference/secrets/versions/list), [`gcloud secrets create`](https://docs.cloud.google.com/sdk/gcloud/reference/secrets/create) (rotation flags) and [`gcloud storage cp`](https://docs.cloud.google.com/sdk/gcloud/reference/storage/cp). Flags checked in local `gcloud` 570.0.0 help, 2026-12-08; the web pages were not readable from the network this note was written on (see the callout above).
+- Google Cloud, [`gcloud iam service-accounts keys list`](https://docs.cloud.google.com/sdk/gcloud/reference/iam/service-accounts/keys/list), [`gcloud secrets versions list`](https://docs.cloud.google.com/sdk/gcloud/reference/secrets/versions/list), [`gcloud secrets create`](https://docs.cloud.google.com/sdk/gcloud/reference/secrets/create) (rotation flags) and [`gcloud storage cp`](https://docs.cloud.google.com/sdk/gcloud/reference/storage/cp). Flags checked in local `gcloud` 570.0.0 help, 2026-12-08; the web pages could not be reached from the network this note was written on (see the callout above).
 - Google Cloud, [List and get service account keys](https://docs.cloud.google.com/iam/docs/keys-list-get): key listing and the `9999-12-31T23:59:59Z` value (search excerpt).
 - Google Cloud, [Restrict IAM service account usage](https://docs.cloud.google.com/organization-policy/restrict-service-accounts): `iam.serviceAccountKeyExpiryHours` (search excerpt). The older `cloud.google.com/organization-policy/restrict-service-accounts` address returned HTTP 404 on 2026-12-08; this is the address the other notes use.
 - Google Cloud, [Set up notifications on a secret](https://docs.cloud.google.com/secret-manager/docs/event-notifications): the `SECRET_ROTATE` event (search excerpt).
