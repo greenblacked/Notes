@@ -22,7 +22,7 @@ Customers often send security questionnaires before they sign and again at renew
 > This is general engineering guidance. Your auditor, assessor or legal counsel decides what satisfies a control or a legal obligation; check control numbers and wording against the current edition of the framework. A questionnaire answer can be relied on by the customer and can end up as a representation in a contract: ask counsel which answers need legal review before you send them.
 
 > [!note] Not verified
-> Run locally: the script, the sample answer bank and the outputs shown below, with Python 3 and PyYAML 6.0.3, linted with `ruff`. Also run locally: the expired-answer filter of `csv`, a non-mapping item in the `answers` list (an error and exit 1 from `check` even without `--strict`; `csv` refuses with exit 1 and no output; re-run on 2026-12-09), the default, `--with-evidence` and `--public-only` column sets, the formula prefix, the credential check, the redirect and non-public-host refusals against a local TLS server, `--allow-drafts`, an invalid `--today` (exit 2), a `controls.yaml` that is a list (exit 2) and evidence links with an out-of-range port, a non-numeric port or an unbalanced IPv6 bracket (each reported as `link is not a valid URL`, exit 1), and that `pip install --require-hashes` rejects an unhashed `PyYAML==6.0.3`. The `pip-compile` step was not run. Also run locally after review (2026-12-09): evidence links spelled `HTTPS://user:pw@host/x?sig=1`, ` https://host/x?token=1` (leading space), `Http://`, `gs://`, `ftp://`, `//host/x`, `https://:pw@host/x`, and the forms with no `//`: `https:user:pw@host/x?sig=1`, `https:/user:pw@host/x` and `postgres:user:pw@db/x` (none prints a query string or password, with or without `--check-urls`; the three no-`//` forms print `https:<no host>` or `postgres:<no host>`), a host that does not resolve and a host behind `HTTPS_PROXY` (refused, and requested only with `--allow-unresolved`; the proxy case with a literal public address and the `NO_PROXY` bypass were exercised by calling `link_problem` directly, not through a live proxy), and a URL, address or email in a `public_safe` question. The link checker's success, 404, 403, HEAD-refused and server-error paths were exercised only against a local test server over plain `http`; the redirect, credential and non-public-host refusals were exercised against a local TLS server with a throw-away certificate. Checked on 2026-12-08 against the GitLab documentation: the approval setting names and tiers and the protected-branch permission names (page level, not anchors).
+> Run locally: the script, the sample answer bank and the outputs shown below, with Python 3 and PyYAML 6.0.3, linted with `ruff`. Also run locally: the expired-answer filter of `csv`, a non-mapping item in the `answers` list (an error and exit 1 from `check` even without `--strict`; `csv` refuses with exit 1 and no output; re-run on 2026-12-09), the default, `--with-evidence` and `--public-only` column sets, the formula prefix, the credential check, the redirect and non-public-host refusals against a local TLS server, `--allow-drafts`, an invalid `--today` (exit 2), a `controls.yaml` that is a list (exit 2) and evidence links with an out-of-range port, a non-numeric port or an unbalanced IPv6 bracket (each reported as `link is not a valid URL`, exit 1), and that `pip install --require-hashes` rejects an unhashed `PyYAML==6.0.3`. The `pip-compile` step was not run. Also run locally after review (2026-12-09): evidence links spelled `HTTPS://user:pw@host/x?sig=1`, ` https://host/x?token=1` (leading space), `Http://`, `gs://`, `ftp://`, `//host/x`, `https://:pw@host/x`, and the forms with no `//`: `https:user:pw@host/x?sig=1`, `https:/user:pw@host/x` and `postgres:user:pw@db/x` (none prints a query string or password, with or without `--check-urls`; the three no-`//` forms print `https:<no host>` or `postgres:<no host>`), a host that does not resolve and a host behind `HTTPS_PROXY` (refused, and requested only with `--allow-unresolved`; the proxy case with a literal public address and the `NO_PROXY` bypass were exercised by calling `link_problem` directly, not through a live proxy), and a URL, address or email in a `public_safe` question. The link checker's success, 404, 403, HEAD-refused and server-error paths were exercised only against a local test server over plain `http`; the redirect, credential and non-public-host refusals were exercised against a local TLS server with a throw-away certificate. Run locally on 2026-12-09 after the second review: a boolean (unquoted `yes`), integer, list, blank or null `question`, `answer`, `theme`, `owner` or `ticket`, and an evidence `title` or `link` that is not a string, each reproduced first against the earlier script (it passed `--strict` and `csv` wrote `True`, `12345` or `['a', 'b']`; a list as `status` or `response` crashed with a traceback) and then rejected by the fixed one (the answer ID and the type are named, `csv` exits 1 with nothing on stdout), with the sample bank, its checks on 2026-12-08 and 2027-05-01 and both `csv` exports (`--public-only` and `--with-evidence`) unchanged byte for byte. Run locally on 2026-12-09 after the third review, each case reproduced first against the earlier script and then fixed and re-run on the re-extracted one: `csv` wrote `response: yes` as `True`, a list `response` as `['implemented']`, `public_safe: "yes"` as `yes` and a string `control_ids` split into characters, and `control_ids: 5`, `control_ids: null` and `evidence: 5` printed the header and then crashed with a traceback. It now runs the same per-answer validation as `check` (quietly, offline) before it writes anything, and refuses with exit 1, empty stdout and the errors on stderr; the same refusal was checked for a nested `control_ids` list, an unknown `status`, a duplicate ID, a dead evidence file, an owner that is an email and a URL in a `public_safe` answer (the last three were exported before), while an expired answer is still left out and named. A non-UTF-8 or deeply nested bank or `controls.yaml` gave a traceback and now gives one message and exit 2. A link that the URL test does not recognise because of a leading zero-width space, `<`, or a quote, such as `<https://user:pw@host/x?sig=SECRET>`, was printed in full in the dead-link message and is now printed as a fixed placeholder; an evidence path with a NUL character or 5000 characters crashed and is now reported as not a usable path. Unchanged: the sample bank with `--strict` on 2026-12-08 (6 answers, 0 errors, 0 warnings) and its checks on 2027-05-01 (2 errors, 4 warnings), all three `csv` exports byte for byte, the `csv` stderr on 2027-05-01, the `--check-urls` output with and without `HTTPS_PROXY`, and every case of the validation table. Checked on 2026-12-08 against the GitLab documentation: the approval setting names and tiers and the protected-branch permission names (page level, not anchors).
 >
 > **Not verified**: the SIG and CAIQ descriptions (publisher pages were not reachable; no editions, sizes or dates are stated), the GKE and Google Cloud claims (documentation host `docs.cloud.google.com` not reachable; only the redirect to it was seen), the GitLab CI job syntax (never run in GitLab), the link check against real hosts, the SOC 2 and ISO/IEC 27001 statements (general knowledge), and whether an answer has contractual effect where you operate. Details are in [[#What was not verified]].
 >
@@ -34,7 +34,7 @@ Customers often send security questionnaires before they sign and again at renew
 - Treat the bank as the only source for answers. Triage each incoming question into reuse, adapt or new, and send a new answer only after its evidence exists and a second person has read it.
 - Write what the evidence shows, for the scope the customer buys, and no more. Name a SOC 2 report or an ISO/IEC 27001 certificate exactly, with scope and period, or do not mention it.
 - Run a CI check on every change and on a weekly schedule. It fails on expired answers, missing fields, unknown control IDs and evidence paths that do not exist, and it can request the HTTPS evidence links.
-- Export CSV from the YAML (approved, unexpired answers only, without evidence links) when a portal or a customer needs a spreadsheet. Never edit the CSV.
+- Export CSV from the YAML (approved, unexpired answers only, without evidence links, and only after the same validation as the check) when a portal or a customer needs a spreadsheet. Never edit the CSV.
 
 ## Questionnaire types and why a bank helps
 
@@ -88,7 +88,7 @@ Protect `answer-bank/` with CODEOWNERS so that the security lead approves every 
 
 ### CSV is an export, not a source
 
-Many questionnaire portals and customer spreadsheets want rows and columns. Generate them from the YAML (`check_answers.py csv`), with the same column names as the fields above, minus the internal ones: the default export has no `evidence` column, and `--public-only` also drops `owner` and `control_ids`. Cells that start with `=`, `+`, `-` or `@` get a leading `'` so a spreadsheet shows them as text instead of running them as a formula. A spreadsheet as the master loses what Git gives you: reviews, history, a diff per change, and dates that stay dates and booleans that stay booleans. The export contains only `approved` answers that have not expired: an answer whose `expires` date is before today (or `--today`) is left out and named on stderr, because an expired answer must not be sent. The `--public-only` flag also limits it to `public_safe: true` answers and has no evidence, owner or control ID columns, which is the file to give to a sales team or a trust page. Run `check` first: it fails on the same expired answers, so a missing row in the CSV is never the first sign.
+Many questionnaire portals and customer spreadsheets want rows and columns. Generate them from the YAML (`check_answers.py csv`), with the same column names as the fields above, minus the internal ones: the default export has no `evidence` column, and `--public-only` also drops `owner` and `control_ids`. Cells that start with `=`, `+`, `-` or `@` get a leading `'` so a spreadsheet shows them as text instead of running them as a formula. A spreadsheet as the master loses what Git gives you: reviews, history, a diff per change, and dates that stay dates and booleans that stay booleans. The export contains only `approved` answers that have not expired: an answer whose `expires` date is before today (or `--today`) is left out and named on stderr, because an expired answer must not be sent. The `--public-only` flag also limits it to `public_safe: true` answers and has no evidence, owner or control ID columns, which is the file to give to a sales team or a trust page. Before it writes anything, `csv` runs the same per-answer validation as `check` (offline, without `--controls` and without requesting URLs; evidence paths are resolved from the current directory, or from `--root`) and refuses with exit 1, an empty stdout and the errors on stderr if there is any error: not even the header is written, so a bad bank can never produce a half-written file or a cell such as `True`, `['implemented']` or a control ID split into letters. The one difference from `check` is the expiry: an expired answer is an error for `check`, but `csv` leaves it out and names it. Run `check` first anyway, with `--controls`: it fails on the same expired answers, so a missing row in the CSV is never the first sign.
 
 ## Triage process
 
@@ -155,13 +155,15 @@ The most common failure is not a false answer on purpose. It is a true internal 
 The script below is a single Python file with one dependency (PyYAML). It does the following:
 
 - Fails on every item of the `answers` list that is not a mapping (`ERROR answers[3]: is not a mapping (got str)`, the position counted from 0), instead of skipping it silently; `csv` refuses to export (exit 1, nothing written to stdout) while any such item exists.
+- Fails on text fields that are not real strings: `id`, `theme`, `question`, `answer` and `owner` (and `ticket`, when present) must be non-empty strings, and so must the `title` and `link` of each evidence item. An unquoted `answer: yes` is a YAML boolean, `question: 12345` an integer and `answer: [a, b]` a list; each fails with the answer ID and the type (`ERROR ANS-ENC-001: answer must be a non-empty string, got bool`) instead of being turned into the text `True`, `12345` or `['a', 'b']`. `csv` refuses the same way (exit 1, nothing written to stdout).
+- Is what `csv` runs before it exports, with a quiet reporter: any error, including a wrong type in `response`, `public_safe`, `control_ids` or `evidence`, refuses the export. Only the expiry differs (see the CSV section).
 - Fails on missing or invalid fields, duplicate IDs, an owner that is not a role slug, and control IDs that do not match the pattern or, with `--controls`, are not in the control set.
 - Fails on **stale** answers (`expires` in the past) and on a validity longer than 366 days; warns 30 days before expiry.
-- Fails on **dead evidence links**: a relative path that does not exist, a path that escapes the repository. Anything with a URL scheme, in any letter case (`HTTP://`, `gs://`, `ftp://`) or starting with `//`, is a URL and not a path: it fails unless it is `https`, and a link with a user name or password in it (`https://user:pw@host/...`, `https://:pw@host/...`) fails even offline. So does a scheme written without the `//` (`https:user:pw@host/x`, `https:/user:pw@host/x`, `postgres:user:pw@db/x`): it has no host, so it fails offline and is printed as `https:<no host>`, with none of the text after the scheme. With `--check-urls` it requests each `https://` link: 404 and 410 fail, connection errors fail, 401 and 403 warn (the page needs a login the runner does not have), 5xx and 429 warn. The request follows at most three redirects and only to `https://`. It refuses a host that resolves to a loopback, private, link-local or other non-public address (unless you pass `--allow-private`), and it also refuses a host it cannot prove public: one that does not resolve on the runner, or any host when `HTTPS_PROXY` is set, because the proxy then resolves the name and the runner sees nothing. Pass `--allow-unresolved` to accept those two cases; the proxy's allow-list is then your control. Failures print the scheme, host and path only, never the query string or credentials, whatever the spelling of the scheme, so a signed URL does not land in the job log.
+- Fails on **dead evidence links**: a relative path that does not exist, a path that escapes the repository. Anything with a URL scheme, in any letter case (`HTTP://`, `gs://`, `ftp://`) or starting with `//`, is a URL and not a path: it fails unless it is `https`, and a link with a user name or password in it (`https://user:pw@host/...`, `https://:pw@host/...`) fails even offline. So does a scheme written without the `//` (`https:user:pw@host/x`, `https:/user:pw@host/x`, `postgres:user:pw@db/x`): it has no host, so it fails offline and is printed as `https:<no host>`, with none of the text after the scheme. With `--check-urls` it requests each `https://` link: 404 and 410 fail, connection errors fail, 401 and 403 warn (the page needs a login the runner does not have), 5xx and 429 warn. The request follows at most three redirects and only to `https://`. It refuses a host that resolves to a loopback, private, link-local or other non-public address (unless you pass `--allow-private`), and it also refuses a host it cannot prove public: one that does not resolve on the runner, or any host when `HTTPS_PROXY` is set, because the proxy then resolves the name and the runner sees nothing. Pass `--allow-unresolved` to accept those two cases; the proxy's allow-list is then your control. Failures print the scheme, host and path only, never the query string or credentials, whatever the spelling of the scheme, so a signed URL does not land in the job log. A link that the URL test does not recognise, for example one that starts with a zero-width space, `<` or a quote, is treated as a path; if it contains `://`, `@` or `?` it is not printed at all (`<link withheld: it contains "://", "@" or "?">`), and a control character in a path is printed escaped.
 - Warns on wording that tends to overclaim (certified, fully, always, all, guaranteed) and fails when a `public_safe: true` answer, or its question (which `--public-only` exports too), contains a URL, IP address or email address.
 - Warns on every `draft` answer, because a draft must not be sent. The merge request job passes `--allow-drafts` so that a draft under review does not fail its own merge request; the scheduled job does not, so a draft left in the bank stays visible.
 - With `--strict`, treats warnings as failures.
-- Exits 2 (not a traceback) on an invalid `--today`, an unreadable file, or a `controls.yaml` that is not a mapping with a `controls` list.
+- Exits 2 (not a traceback) on an invalid `--today`, a file that is missing, not UTF-8, not valid YAML or nested too deeply, or a `controls.yaml` that is not a mapping with a `controls` list.
 
 It is a lint, not a judge. It cannot tell whether an answer is true; the reviewer and the owner do that. Its job is to make sure nothing expired or unlinked goes out unnoticed.
 
@@ -173,9 +175,13 @@ Commands:
   csv    export approved, unexpired answers as flat CSV (no evidence links unless asked;
          --public-only also drops owner and control IDs)
 
-Exit codes: 0 clean, 1 errors (or warnings with --strict; csv: an item of the answers
-list that is not a mapping), 2 usage or load error (including an invalid --today and a
-controls file that is not a mapping).
+csv runs the same per-answer validation as check before it writes anything (expiry aside:
+an expired answer is left out, not an error), and refuses with exit 1 and nothing on stdout
+if there is any error.
+
+Exit codes: 0 clean, 1 errors (or warnings with --strict; csv: any validation error), 2 usage
+or load error (an unreadable, non-UTF-8, invalid or too deeply nested file, an invalid
+--today, and a controls file that is not a mapping).
 """
 
 from __future__ import annotations
@@ -201,6 +207,10 @@ LOG = logging.getLogger("answer-bank")
 ID_RE = re.compile(r"^ANS-[A-Z]{2,6}-\d{3}$")
 CONTROL_RE = re.compile(r"^PLT-[A-Z]{2,6}-\d{2}$")
 ROLE_RE = re.compile(r"^[a-z][a-z0-9-]*$")
+# Free-text fields the schema documents as strings. YAML reads an unquoted yes, 12 or [a, b]
+# as a bool, int or list, and str() would hide that, so each must be a real non-empty string.
+TEXT_FIELDS = ("id", "theme", "question", "answer", "owner")
+OPTIONAL_TEXT_FIELDS = ("ticket",)  # a string when present
 STATUSES = {"approved", "draft", "retired"}
 RESPONSES = {"implemented", "partial", "not-implemented", "not-applicable"}
 REQUIRED = (
@@ -259,17 +269,24 @@ INTERNAL = [
 
 
 class Report:
-    def __init__(self) -> None:
+    """Counts findings and prints them, unless quiet (csv: stdout is the export)."""
+
+    def __init__(self, quiet: bool = False) -> None:
+        self.quiet = quiet
         self.errors = 0
         self.warnings = 0
+        self.problems: list[tuple[str, str]] = []  # every error, as (ref, message)
 
     def error(self, ref: str, msg: str) -> None:
         self.errors += 1
-        print(f"ERROR {ref}: {msg}")
+        self.problems.append((ref, msg))
+        if not self.quiet:
+            print(f"ERROR {ref}: {msg}")
 
     def warn(self, ref: str, msg: str) -> None:
         self.warnings += 1
-        print(f"WARN  {ref}: {msg}")
+        if not self.quiet:
+            print(f"WARN  {ref}: {msg}")
 
 
 def as_date(value: Any) -> dt.date | None:
@@ -299,11 +316,48 @@ def utc_today() -> dt.date:
     return dt.datetime.now(dt.timezone.utc).date()
 
 
+def is_text(value: Any) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def text_problem(label: str, value: Any) -> str:
+    """The error for a value that is_text() refused, naming what it actually is."""
+    hint = ""
+    if isinstance(value, str):
+        got = "a blank string"
+    elif value is None:
+        got = "null"
+        hint = " (the key is there but has no value)"
+    else:
+        got = type(value).__name__
+        if isinstance(value, bool):
+            hint = " (an unquoted yes, no, true or false is a YAML boolean; quote it)"
+    return f"{label} must be a non-empty string, got {got}{hint}"
+
+
+def text_problems(a: dict[str, Any]) -> list[str]:
+    """One message per text field of an answer that is not a non-empty string."""
+    keys = TEXT_FIELDS + tuple(k for k in OPTIONAL_TEXT_FIELDS if k in a)
+    return [text_problem(k, a.get(k)) for k in keys if not is_text(a.get(k))]
+
+
+def evidence_problems(item: dict[str, Any]) -> list[str]:
+    """Messages for an evidence item whose title or link is missing or not a string."""
+    if item.get("title") in (None, "") or item.get("link") in (None, ""):
+        return ["needs title and link"]
+    return [
+        text_problem(f"evidence {k}", item[k])
+        for k in ("title", "link")
+        if not is_text(item[k])
+    ]
+
+
 def load_yaml(path: Path) -> Any:
     try:
         with path.open(encoding="utf-8") as fh:
             return yaml.safe_load(fh)
-    except (OSError, yaml.YAMLError) as exc:
+    except (OSError, ValueError, yaml.YAMLError, RecursionError) as exc:
+        # ValueError includes UnicodeDecodeError (the file is not UTF-8)
         LOG.error("cannot load %s: %s", path, exc)
         raise SystemExit(2) from exc
 
@@ -336,6 +390,18 @@ def display_url(url: str) -> str:
     host = parts.hostname or ""
     port = f":{parts.port}" if parts.port else ""
     return f"{scheme}//{host}{port}{parts.path}"
+
+
+def path_display(link: str) -> str:
+    """A link treated as a path, for a message. One that looks like a URL is not echoed.
+
+    A leading invisible character, a bracket or a quote stops URL_RE matching, so the link
+    lands in the path branch; "://", "@" or "?" in it may still be a password or a signed query.
+    """
+    if any(marker in link for marker in ("://", "@", "?")):
+        return '<link withheld: it contains "://", "@" or "?">'
+    # a control character (a newline would fake a second log line) is shown escaped
+    return link if link.isprintable() else ascii(link)[1:-1]
 
 
 class LinkPolicy(NamedTuple):
@@ -452,10 +518,15 @@ def check_evidence(
         return
     for i, item in enumerate(ev, 1):
         where = f"{ref} evidence[{i}]"
-        if not isinstance(item, dict) or not item.get("title") or not item.get("link"):
+        if not isinstance(item, dict):
             rep.error(where, "needs title and link")
             continue
-        link = str(item["link"]).strip()
+        problems = evidence_problems(item)
+        for msg in problems:
+            rep.error(where, msg)
+        if problems:
+            continue
+        link = item["link"].strip()
         if URL_RE.match(link):
             # Any scheme, in any letter case, and any //host form is a URL, never a path. Only
             # scheme, host and path are printed: the rest may be a password or a signed query.
@@ -479,14 +550,23 @@ def check_evidence(
                 elif level == "warn":
                     rep.warn(where, f"{shown}: {msg}")
         else:
+            shown = path_display(link)
             rel = Path(link.split("#", 1)[0])
-            target = (root / rel).resolve()
-            if rel.is_absolute() or (
-                root.resolve() not in target.parents and target != root.resolve()
-            ):
-                rep.error(where, f"{link}: path must stay inside the repository")
-            elif not target.exists():
-                rep.error(where, f"{link}: file not found (dead evidence link)")
+            try:
+                target = (root / rel).resolve()
+                inside = not rel.is_absolute() and (
+                    root.resolve() in target.parents or target == root.resolve()
+                )
+                found = inside and target.exists()
+            except (OSError, ValueError):
+                # a NUL character or a name too long for the file system; the reason text can
+                # hold the path, so it is not printed
+                rep.error(where, f"{shown}: not a usable file path")
+                continue
+            if not inside:
+                rep.error(where, f"{shown}: path must stay inside the repository")
+            elif not found:
+                rep.error(where, f"{shown}: file not found (dead evidence link)")
 
 
 def check_answer(
@@ -499,7 +579,9 @@ def check_answer(
     timeout: float,
     allow_drafts: bool,
     policy: LinkPolicy,
+    export: bool = False,
 ) -> None:
+    """Validate one answer. With export (csv), an expired answer is not an error: it is left out."""
     ref = str(a.get("id", "<no id>"))
     missing = [k for k in REQUIRED if k not in a or a[k] in (None, "", [])]
     # public_safe may legitimately be false
@@ -507,19 +589,22 @@ def check_answer(
         k for k in missing if not (k == "public_safe" and a.get("public_safe") is False)
     ]
     if missing:
-        rep.error(ref, f"missing fields: {', '.join(missing)}")
+        rep.error(ref, f"missing, blank or null fields: {', '.join(missing)}")
         return
-    if not ID_RE.match(ref):
+    for msg in text_problems(a):
+        rep.error(ref, msg)
+    if is_text(a["id"]) and not ID_RE.match(ref):
         rep.error(ref, "id must look like ANS-ENC-001")
-    if a["status"] not in STATUSES:
+    # a list or mapping here is unhashable, so test the type before the set lookup
+    if not isinstance(a["status"], str) or a["status"] not in STATUSES:
         rep.error(ref, f"status must be one of {sorted(STATUSES)}")
-    if a["response"] not in RESPONSES:
+    if not isinstance(a["response"], str) or a["response"] not in RESPONSES:
         rep.error(ref, f"response must be one of {sorted(RESPONSES)}")
     if not isinstance(a["public_safe"], bool):
         rep.error(
             ref, "public_safe must be true or false (a YAML boolean, not a string)"
         )
-    if not ROLE_RE.match(str(a["owner"])):
+    if is_text(a["owner"]) and not ROLE_RE.match(a["owner"]):
         rep.error(
             ref,
             "owner must be a role slug such as platform-lead, not a person or email",
@@ -551,13 +636,14 @@ def check_answer(
                 f"expires is more than {MAX_VALIDITY_DAYS} days after last_reviewed",
             )
         if expires < today:
-            rep.error(ref, f"STALE: expired on {expires}; re-review or retire")
+            if not export:
+                rep.error(ref, f"STALE: expired on {expires}; re-review or retire")
         elif (expires - today).days <= WARN_DAYS:
             rep.warn(ref, f"expires on {expires} ({(expires - today).days} days)")
         if a["status"] == "draft" and expires >= today and not allow_drafts:
             rep.warn(ref, "draft answer: must not be sent to customers")
 
-    text = str(a["answer"])
+    text = a["answer"] if is_text(a["answer"]) else ""
     for pattern, msg in WORDING:
         m = pattern.search(text)
         if m:
@@ -565,8 +651,10 @@ def check_answer(
     if a["public_safe"] is True:
         # The question is exported with --public-only too, so it is checked like the answer.
         for field in ("question", "answer"):
+            if not is_text(a[field]):
+                continue  # already reported above
             for pattern, label in INTERNAL:
-                if pattern.search(str(a[field])):
+                if pattern.search(a[field]):
                     rep.error(
                         ref,
                         f"public_safe {field} contains {label}; move it to evidence or set public_safe: false",
@@ -577,6 +665,33 @@ def check_answer(
             "partial or not-implemented answer has no 'ticket' field for the gap or plan",
         )
     check_evidence(ref, a["evidence"], root, rep, urls, timeout, policy)
+
+
+def validate_bank(
+    answers: list[dict[str, Any]],
+    rejected: list[tuple[int, str]],
+    today: dt.date,
+    root: Path,
+    known: set[str] | None,
+    rep: Report,
+    urls: bool,
+    timeout: float,
+    allow_drafts: bool,
+    policy: LinkPolicy,
+    export: bool = False,
+) -> None:
+    """Every check of the bank, shared by check and csv, so csv cannot export what check refuses."""
+    for pos, kind in rejected:
+        rep.error(f"answers[{pos}]", f"is not a mapping (got {kind})")
+    seen: set[str] = set()
+    for a in answers:
+        aid = str(a.get("id", ""))
+        if aid in seen:
+            rep.error(aid, "duplicate id")
+        seen.add(aid)
+        check_answer(
+            a, today, root, known, rep, urls, timeout, allow_drafts, policy, export
+        )
 
 
 def cmd_check(args: argparse.Namespace) -> int:
@@ -591,25 +706,18 @@ def cmd_check(args: argparse.Namespace) -> int:
         known = {str(c.get("id")) for c in ctl["controls"] if isinstance(c, dict)}
     rep = Report()
     policy = LinkPolicy(args.allow_private, args.allow_unresolved)
-    for pos, kind in rejected:
-        rep.error(f"answers[{pos}]", f"is not a mapping (got {kind})")
-    seen: set[str] = set()
-    for a in answers:
-        aid = str(a.get("id", ""))
-        if aid in seen:
-            rep.error(aid, "duplicate id")
-        seen.add(aid)
-        check_answer(
-            a,
-            today,
-            Path(args.root),
-            known,
-            rep,
-            args.check_urls,
-            args.timeout,
-            args.allow_drafts,
-            policy,
-        )
+    validate_bank(
+        answers,
+        rejected,
+        today,
+        Path(args.root),
+        known,
+        rep,
+        args.check_urls,
+        args.timeout,
+        args.allow_drafts,
+        policy,
+    )
     print(
         f"{len(answers)} answers, {rep.errors} errors, {rep.warnings} warnings (as of {today})"
     )
@@ -624,13 +732,30 @@ def safe_cell(value: Any) -> str:
 
 def cmd_csv(args: argparse.Namespace) -> int:
     answers, rejected = load_answers(Path(args.bank))
-    if rejected:
-        # Refuse rather than export a bank that silently lacks entries.
-        for pos, kind in rejected:
-            LOG.error("answers[%d] is not a mapping (got %s)", pos, kind)
-        LOG.error("refusing to export: fix the items above (run the check command)")
-        return 1
     today = args.today or utc_today()
+    # Validate first, the way check does (offline, quietly), and refuse on any error: nothing
+    # is written, not even the header, so a bad bank cannot leave a half-written or wrong
+    # file (True for yes, a list or a string split into characters). An expired answer is not
+    # an error here: it is left out below.
+    rep = Report(quiet=True)
+    validate_bank(
+        answers,
+        rejected,
+        today,
+        Path(args.root),
+        known=None,
+        rep=rep,
+        urls=False,
+        timeout=0.0,
+        allow_drafts=True,
+        policy=LinkPolicy(),
+        export=True,
+    )
+    if rep.errors:
+        for ref, msg in rep.problems:
+            LOG.error("%s: %s", ref, msg)
+        LOG.error("refusing to export: fix the errors above (run the check command)")
+        return 1
     cols = [
         "id",
         "theme",
@@ -714,6 +839,9 @@ def main() -> int:
     c.set_defaults(func=cmd_check)
     e = sub.add_parser("csv", help="export approved, unexpired answers as CSV")
     e.add_argument("bank")
+    e.add_argument(
+        "--root", default=".", help="repository root for relative evidence paths"
+    )
     e.add_argument(
         "--public-only",
         action="store_true",
@@ -827,26 +955,38 @@ Two design choices to keep. The merge request job does not request URLs, so a fl
 
 Break one thing at a time on a test branch and confirm the job fails with the matching message, then restore it:
 
-| Change                                          | Expected                                                               |
-| ----------------------------------------------- | ---------------------------------------------------------------------- |
-| Set `expires` to yesterday                      | `ERROR ... STALE: expired on ...`                                      |
-| Delete or rename an evidence file               | `ERROR ... file not found (dead evidence link)`                        |
-| Set `owner: jane.doe@example.com`               | `ERROR ... owner must be a role slug`                                  |
-| Use a control ID that is not in `controls.yaml` | `ERROR ... not found in the control set`                               |
-| Write "SOC 2 certified" in an answer            | `WARN ... SOC 2 is an attestation report, not a certification`         |
-| Put a URL in a `public_safe: true` answer       | `ERROR ... public_safe answer contains a URL`                          |
-| Run `csv --today <date after an expiry>`        | `WARNING skipped ANS-...: expired ...` on stderr, row absent           |
-| Run `check --today 2026-13-45`                  | usage error, exit code 2, no traceback                                 |
-| Put `https://user:pw@host/x` as a link          | `ERROR ... link must not contain credentials`                          |
-| Put `HTTP://h/x?token=1`, `gs://b/x` or `//h/x` | `ERROR ... only https links are accepted`, no query printed            |
-| Put `https:user:pw@h/x` or `https:/user:pw@h/x` | `ERROR https:<no host>: link has no host`, offline, no password        |
-| Put `postgres:user:pw@db/x` as a link           | `ERROR postgres:<no host>: only https links are accepted`, no password |
-| `--check-urls` with `HTTPS_PROXY` set           | `ERROR ... requests go through a proxy`, unless `--allow-unresolved`   |
-| Put a URL in a `public_safe: true` question     | `ERROR ... public_safe question contains a URL`                        |
-| Put `https://h:99999/` or `https://[::1/x`      | `ERROR ... link is not a valid URL`, exit code 1, no traceback         |
-| Start an answer with `=` and run `csv`          | the cell starts with `'` in the export                                 |
-| Add the list item `"id: ANS-X"`                 | `ERROR answers[N]: is not a mapping`; `csv` exits 1                    |
-| Set `status: draft` on an answer                | `WARN ... draft answer` (not in the merge request job)                 |
+| Change                                                                                   | Expected                                                                                      |
+| ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Set `expires` to yesterday                                                               | `ERROR ... STALE: expired on ...`                                                             |
+| Delete or rename an evidence file                                                        | `ERROR ... file not found (dead evidence link)`                                               |
+| Set `owner: jane.doe@example.com`                                                        | `ERROR ... owner must be a role slug`                                                         |
+| Use a control ID that is not in `controls.yaml`                                          | `ERROR ... not found in the control set`                                                      |
+| Write "SOC 2 certified" in an answer                                                     | `WARN ... SOC 2 is an attestation report, not a certification`                                |
+| Put a URL in a `public_safe: true` answer                                                | `ERROR ... public_safe answer contains a URL`                                                 |
+| Run `csv --today <date after an expiry>`                                                 | `WARNING skipped ANS-...: expired ...` on stderr, row absent                                  |
+| Run `check --today 2026-13-45`                                                           | usage error, exit code 2, no traceback                                                        |
+| Put `https://user:pw@host/x` as a link                                                   | `ERROR ... link must not contain credentials`                                                 |
+| Put `HTTP://h/x?token=1`, `gs://b/x` or `//h/x`                                          | `ERROR ... only https links are accepted`, no query printed                                   |
+| Put `https:user:pw@h/x` or `https:/user:pw@h/x`                                          | `ERROR https:<no host>: link has no host`, offline, no password                               |
+| Put `postgres:user:pw@db/x` as a link                                                    | `ERROR postgres:<no host>: only https links are accepted`, no password                        |
+| `--check-urls` with `HTTPS_PROXY` set                                                    | `ERROR ... requests go through a proxy`, unless `--allow-unresolved`                          |
+| Put a URL in a `public_safe: true` question                                              | `ERROR ... public_safe question contains a URL`                                               |
+| Put `https://h:99999/` or `https://[::1/x`                                               | `ERROR ... link is not a valid URL`, exit code 1, no traceback                                |
+| Start an answer with `=` and run `csv`                                                   | the cell starts with `'` in the export                                                        |
+| Add the list item `"id: ANS-X"`                                                          | `ERROR answers[N]: is not a mapping`; `csv` exits 1                                           |
+| `csv` with `response: yes` or `public_safe: "yes"`                                       | exit 1, empty stdout, the same `ERROR ...` on stderr; no `True` in a cell                     |
+| `csv` with `control_ids: PLT-CHG-01` (a string)                                          | exit 1, empty stdout: `control_ids must be a non-empty list`                                  |
+| `csv` with `control_ids: 5`, `null` or `evidence: 5`                                     | exit 1, empty stdout, no header, no traceback                                                 |
+| `csv` with a dead evidence file or an email owner                                        | exit 1, empty stdout (the same errors as `check`)                                             |
+| Put `<https://user:pw@h/x?sig=SECRET>` or a zero-width space before `https://` as a link | `ERROR ... <link withheld: it contains "://", "@" or "?">: file not found`, no secret printed |
+| Put a NUL character or 5000 characters in an evidence path                               | `ERROR ... not a usable file path`, no traceback                                              |
+| Give a bank or `controls.yaml` that is not UTF-8, or nested 100000 levels                | one `ERROR cannot load ...`, exit code 2, no traceback                                        |
+| Write `answer: yes` (unquoted)                                                           | `ERROR ... answer must be a non-empty string, got bool`; `csv` exits 1                        |
+| Write `question: 12345` or `answer: [a, b]`                                              | `ERROR ... must be a non-empty string, got int` (or `list`); `csv` exits 1                    |
+| Set `theme`, `owner` or `ticket` to a non-string                                         | `ERROR ... theme must be a non-empty string, got bool` (or `owner`, `ticket`)                 |
+| Set an evidence `title` or `link` to a non-string                                        | `ERROR ... evidence[1]: evidence link must be a non-empty string, got int`                    |
+| Set `status` or `response` to a list                                                     | `ERROR ... status must be one of [...]`, no traceback                                         |
+| Set `status: draft` on an answer                                                         | `WARN ... draft answer` (not in the merge request job)                                        |
 
 ## Worked example: six answers
 
@@ -1036,7 +1176,7 @@ The same discipline applies when you are the one asking. When a vendor sends you
 ## Pitfalls
 
 - **Answering from the last questionnaire.** The old text was true on its date. The bank's `expires` field exists to stop this; the check fails on it.
-- **`yes` and `no` in YAML.** YAML 1.1 parsers, including PyYAML, read unquoted `yes` and `no` as booleans (`True`, `False`). During this note's test run, `response: yes` came out as the string `True` in the CSV. That is why the schema uses `implemented` and `not-implemented`. Quote every ambiguous scalar, and keep `public_safe` a real boolean.
+- **`yes` and `no` in YAML.** YAML 1.1 parsers, including PyYAML, read unquoted `yes` and `no` as booleans (`True`, `False`). During this note's test run, an earlier version of the script exported `response: yes` as the string `True` in the CSV. That is why the schema uses `implemented` and `not-implemented`. Quote every ambiguous scalar, and keep `public_safe` a real boolean. The check rejects `response: yes` (`response must be one of ...`) and refuses a `question`, `answer`, `theme`, `owner` or `ticket` that parses as anything but a string, and `csv` runs the same validation before it writes anything: it exits 1 with empty stdout instead of exporting the text `True`.
 - **Certificates and reports confused.** "SOC 2 certified" and "ISO 27001 compliant" are the usual overclaims. Name the report or certificate with scope, period and issuer, or say you have none.
 - **Provider claims presented as yours.** Google Cloud's reports cover Google's infrastructure. They do not show that your clusters, keys or IAM are configured correctly.
 - **Scope drift.** The answer is true for production, the customer buys a product that runs elsewhere. Register the scope at intake and check it again at the final read.

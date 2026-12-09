@@ -676,8 +676,9 @@ Add a pipeline schedule (the project's CI/CD schedules page) so expiry and drift
 Overlap check, run in the same job. A register entry for the same CVE clashes with a `not_affected` or `fixed` statement only when its `scope` and `package` overlap what the statement names, because the register is one entry per finding per scope and the same CVE can legitimately be a VEX decision for one image and an accepted risk for another. How the fields are matched:
 
 - **Scope against product.** The register `scope` is a glob over `<registry>/<repository>` with an optional `@<digest glob>` suffix, as in the register note's `registry.example.com/example-org/api@sha256:*`. `*` matches any characters, including `/`. The repository part is compared with the product's `repository_url` (percent-decoding it first), and a tag after the repository name is ignored, because the product identifier does not support tags. If both sides carry a digest, the digest glob must match it; a product without a digest covers every digest, so it overlaps any digest pattern. A product with no `repository_url` is compared by its purl name against the last path segment of the scope.
-- **Package against subcomponent.** The register `package` must equal the name in a subcomponent purl, that is the last path segment without `@version`, qualifiers or subpath (`libexample` for `pkg:deb/debian/libexample@1.2.3-1`). A statement with no subcomponents covers every package, so it overlaps any package.
-- **Missing fields cover everything.** A register entry without `scope`, or without `package`, is treated as covering every image, or every package. It is reported as a clash, with a `WARN` line on stderr naming the entry and the missing field, because an entry that matches everything is a policy change disguised as an exception (see the register note).
+- **Package against subcomponent, in the same product.** The register `package` must equal the name in a subcomponent purl, that is the last path segment without `@version`, qualifiers or subpath (`libexample` for `pkg:deb/debian/libexample@1.2.3-1`). A product with no subcomponents covers every package, so it overlaps any package.
+- **Scope and package must match the same product.** A statement can list several products, each with its own subcomponents. An entry clashes only if one product matches its scope and, among that product's own subcomponents, its package. A statement for product A with `liba` and product B with `libb` does not clash with an entry for scope A and package `libb`: the entry names a package that product A does not have. With no subcomponents on the matching product, or no package on the entry, the package axis covers everything.
+- **Missing fields cover everything.** A register entry whose `scope` or `package` is missing, null or blank (only whitespace) is treated as covering every image, or every package; surrounding whitespace is ignored. It is reported as a clash, with a `WARN` line on stderr naming the entry and the field, because an entry that matches everything is a policy change disguised as an exception (see the register note).
 - **Several entries.** A CVE may have many register entries; each is checked on its own, and each overlapping one is reported.
 
 ```python title="scripts/check_vex_register_overlap.py"
@@ -693,16 +694,21 @@ same AND the entry's scope and package overlap the statement's product and subco
   `repository_url`; the digest part, if both sides have one, with the product's `@sha256:...`.
   A product without a digest covers every digest, so it overlaps any digest pattern.
 - package: compared for equality with the last path segment of the subcomponent purl, without
-  version and qualifiers.
+  version and qualifiers, and only against the subcomponents of a product whose scope matched:
+  scope and package must match the SAME product of the statement.
 - A register entry with no scope, or no package, covers everything on that axis: it clashes,
-  and a WARN line says why. A statement with no subcomponents covers every package.
+  and a WARN line says why. A product with no subcomponents covers every package.
 - The CVE is compared without regard to case, and a statement clashes through its
   `vulnerability.aliases` as well as its `name`.
-- An empty register file means no exceptions (exit 0). A register or VEX file that is not the
-  expected shape is an input error (exit 2), not a traceback: a register entry without a
-  `finding`, or with a `scope` or `package` that is not a string; a `not_affected` or `fixed`
-  statement whose `vulnerability` is not an object, or whose `products` (or a product's
-  `subcomponents`) are not lists of objects with a string `@id`.
+- A scope or package that is only whitespace counts as left out (with the same WARN), and
+  surrounding whitespace is ignored.
+- An empty register file means no exceptions (exit 0). A register or VEX file that cannot be
+  read or is not the expected shape is an input error (exit 2), not a traceback: a file that is
+  missing, not valid UTF-8, not valid YAML or JSON or nested too deeply; a register entry
+  whose `finding` is not a non-blank string, or with a `scope` or `package` that is not a
+  string; a `not_affected` or `fixed` statement whose `vulnerability` is not an object, or
+  whose `products` (or a product's `subcomponents`) are not lists of objects with a non-empty
+  string `@id`.
 """
 
 import fnmatch
@@ -756,13 +762,27 @@ def scope_overlaps(scope: str, product_id: str) -> bool:
     return repo_ok and digest_ok
 
 
-def package_overlaps(package: str, stmt: dict) -> bool:
-    subs = [
-        s.get("@id", "")
-        for p in stmt.get("products", [])
-        for s in p.get("subcomponents", [])
-    ]
+def package_overlaps(package: str, product: dict) -> bool:
+    """Package against the subcomponents of this one product; none listed covers every package."""
+    subs = [s.get("@id", "") for s in product.get("subcomponents", [])]
     return not subs or any(package_name(s) == package.rsplit("/", 1)[-1] for s in subs)
+
+
+def statement_overlaps(scope: Any, package: Any, stmt: dict) -> bool:
+    """True when ONE product of the statement matches both the scope and the package.
+
+    Scope and package are tested against the same product. Testing them against different
+    products would clash a statement for product A + libA and product B + libB with a register
+    entry for scope A + libB, which names nothing the statement covers.
+    """
+    products = stmt.get("products", [])
+    if not products:  # nothing is named: only an entry without a scope can cover it
+        return not scope
+    return any(
+        (not scope or scope_overlaps(str(scope), p.get("@id", "")))
+        and (not package or package_overlaps(str(package), p))
+        for p in products
+    )
 
 
 def load_register(path: str) -> dict[str, list[dict]]:
@@ -770,7 +790,8 @@ def load_register(path: str) -> dict[str, list[dict]]:
     try:
         with open(path, encoding="utf-8") as fh:
             data: Any = yaml.safe_load(fh)
-    except (OSError, yaml.YAMLError) as exc:
+    except (OSError, ValueError, yaml.YAMLError, RecursionError) as exc:
+        # ValueError includes UnicodeDecodeError (the file is not UTF-8)
         raise InputError(f"cannot read {path}: {exc}") from exc
     if data is None:
         return {}
@@ -783,13 +804,17 @@ def load_register(path: str) -> dict[str, list[dict]]:
         raise InputError(f"{path}: 'exceptions' must be a list")
     register: dict[str, list[dict]] = {}
     for pos, entry in enumerate(entries):
-        if not isinstance(entry, dict) or not str(entry.get("finding") or "").strip():
-            raise InputError(f"{path}: exceptions[{pos}] needs a 'finding'")
+        finding = entry.get("finding") if isinstance(entry, dict) else None
+        if not isinstance(finding, str) or not finding.strip():
+            # a number, list or boolean would be turned into text that matches no CVE
+            raise InputError(
+                f"{path}: exceptions[{pos}] needs a 'finding' that is a non-blank string"
+            )
         for key in ("scope", "package"):
             # a list or number would be matched as text, match nothing and skip the clash
             if entry.get(key) is not None and not isinstance(entry[key], str):
                 raise InputError(f"{path}: exceptions[{pos}] '{key}' must be a string")
-        register.setdefault(str(entry["finding"]).strip().upper(), []).append(entry)
+        register.setdefault(finding.strip().upper(), []).append(entry)
     return register
 
 
@@ -797,7 +822,8 @@ def load_vex(path: str) -> dict:
     try:
         with open(path, encoding="utf-8") as fh:
             doc = json.load(fh)
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, RecursionError) as exc:
+        # ValueError includes UnicodeDecodeError and json.JSONDecodeError
         raise InputError(f"cannot read {path}: {exc}") from exc
     if not isinstance(doc, dict) or not isinstance(doc.get("statements", []), list):
         raise InputError(f"{path} must be an OpenVEX object with a 'statements' list")
@@ -814,6 +840,15 @@ def statement_ids(stmt: dict) -> list[str]:
     return list(dict.fromkeys(ids))
 
 
+def has_id(item: Any) -> bool:
+    """An object whose '@id' is a string with something in it."""
+    return (
+        isinstance(item, dict)
+        and isinstance(item.get("@id"), str)
+        and bool(item["@id"].strip())
+    )
+
+
 def check_statement_shape(stmt: dict, path: str) -> None:
     """Reject shapes the matching below cannot read, instead of a traceback or a skipped clash."""
     if not isinstance(stmt.get("vulnerability"), dict):
@@ -824,14 +859,12 @@ def check_statement_shape(stmt: dict, path: str) -> None:
     for product in products:
         subs = product.get("subcomponents", []) if isinstance(product, dict) else None
         if (
-            not isinstance(subs, list)
-            or not isinstance(product.get("@id", ""), str)
-            or not all(
-                isinstance(s, dict) and isinstance(s.get("@id", ""), str) for s in subs
-            )
+            not has_id(product)
+            or not isinstance(subs, list)
+            or not all(has_id(s) for s in subs)
         ):
             raise InputError(
-                f"{path}: each product must be an object with a string '@id' "
+                f"{path}: each product must be an object with a non-empty string '@id' "
                 "and a 'subcomponents' list of such objects"
             )
 
@@ -851,16 +884,13 @@ def run(argv: list[str]) -> int:
             name = stmt["vulnerability"].get("name") or "<no name>"
             entries = [e for i in statement_ids(stmt) for e in register.get(i, [])]
             for entry in entries:
-                scope, package = entry.get("scope"), entry.get("package")
-                if scope and not any(
-                    scope_overlaps(str(scope), p.get("@id", ""))
-                    for p in stmt.get("products", [])
-                ):
-                    continue
-                if package and not package_overlaps(str(package), stmt):
+                # whitespace only counts as left out; the loader made both strings or None
+                scope = (entry.get("scope") or "").strip()
+                package = (entry.get("package") or "").strip()
+                if not statement_overlaps(scope, package, stmt):
                     continue
                 notes = [
-                    f"WARN register entry {entry.get('id', '?')} has no {k}: treated as covering everything"
+                    f"WARN register entry {entry.get('id', '?')} has no {k} (missing, null or blank): treated as covering everything"
                     for k, v in (("scope", scope), ("package", package))
                     if not v
                 ]
@@ -922,8 +952,34 @@ During a critical advisory ([[management/critical-vulnerability-response-program
    - `scope: "registry.example.com/other-org/billing@sha256:*"` with `package: libexample`: exit 0, because the same CVE in a different scope is not a conflict.
    - `scope: "registry.example.com/acme-prod/payments-api@sha256:*"` with `package: libexample`: exit 1 and a `CLASH` line, same CVE, scope and package.
    - Same scope with `package: libother`: exit 0, the statement's subcomponent is another package.
-   - No `scope` key: exit 1, a `CLASH` line and a `WARN ... has no scope` line.
-7. After `vex-publish`, `cosign verify-attestation --type openvex ...` succeeds for the digest and `jf rt download` of the stored file matches the attested predicate (compare with `jq -S`).
+   - No `scope` key: exit 1, a `CLASH` line and a `WARN ... has no scope` line. A `scope` of only spaces (`"   "`) or `null` does the same, and so does a blank `package` (`has no package`). A scope or package with spaces around it, such as `"  registry.example.com/acme-prod/payments-api@sha256:*  "`, is matched as if it had none.
+   - `finding: 12345`, `finding: [CVE-2099-0001]` or `finding: true` (not a string): exit 2 and `needs a 'finding' that is a non-blank string`, no traceback.
+   - A `not_affected` or `fixed` statement whose product, or one of its subcomponents, has no `@id`, an empty one or one of only spaces: exit 2 and `each product must be an object with a non-empty string '@id'`.
+   - A register file that is not UTF-8, or YAML nested 100000 levels deep, and a VEX file nested the same way: exit 2 and one `cannot read ...` line, no traceback.
+7. Overlap check, scope and package against the same product. Make a copy of the sample statement with a second product, `billing`, that has its own subcomponent, in a temporary file made with `mktemp`, and keep the same register entry shape as above:
+
+   ```bash
+   two="$(mktemp)"
+   jq '.statements[0].products += [{"@id":"pkg:oci/billing?repository_url=registry.example.com/other-org/billing","subcomponents":[{"@id":"pkg:deb/debian/libbilling@4.5.6-1"}]}]' \
+     security/vex/payments-api.openvex.json > "$two"
+   ```
+
+   Then run `python3 -I scripts/check_vex_register_overlap.py vulnerability-exceptions.yaml "$two"` after each change to the entry (`P` is the `payments-api` scope from step 6, `B` is `registry.example.com/other-org/billing@sha256:*`):
+   - Scope `P` with `package: libbilling`: exit 0. This is the false clash: `libbilling` belongs to the `billing` product, which the scope `P` does not name. Matching scope against one product and package against another would report a clash here.
+   - Scope `P` with `package: libexample`: exit 1 and a `CLASH` line.
+   - Scope `B` with `package: libbilling`: exit 1. Scope `B` with `package: libexample`: exit 0.
+   - Remove the subcomponents of the `payments-api` product only. The `del()` runs on the two-product copy (`"$two"`), not on the sample, so that the `billing` product is still there and keeps its own subcomponent; write the result to a second temporary file and run the script on that one:
+
+     ```bash
+     nosub="$(mktemp)"
+     jq 'del(.statements[0].products[0].subcomponents)' "$two" > "$nosub"
+     ```
+
+     Scope `P` with any package, for example `libanything`: exit 1, because a product with no subcomponents covers every package, and the `billing` product's `libbilling` does not narrow it. Scope `B` with `package: libexample`: still exit 0.
+
+   - When you are done, `rm -f "$two" "$nosub"`.
+
+8. After `vex-publish`, `cosign verify-attestation --type openvex ...` succeeds for the digest and `jf rt download` of the stored file matches the attested predicate (compare with `jq -S`).
 
 ## Rollback
 
@@ -971,7 +1027,7 @@ During a critical advisory ([[management/critical-vulnerability-response-program
 
 ### What was and was not checked
 
-Checked on 2026-12-08 by reading the sources linked above (the Trivy, OpenVEX, vexctl, CycloneDX and Grype material from the projects' default branches, the GitLab keywords from GitLab's documentation source). Run: `check-vex.sh`, `check-vex-version.sh` (in a throw-away Git repository; re-run on 2026-12-09 after it was changed to compare with the merge base: a target that raised the version after the branch started, a changed file with and without a raised version, a shallow clone without the merge base, which exits 2, and the bad `version` and bad base-ref cases again), `bind-vex.sh`, `check_vex_register_overlap.py` (re-run on 2026-12-09 after the scope and package matching was added: different scope, same scope and package, same scope with another package, a missing scope, a tag in the scope, a digest-bound document and an empty register; re-run again after the case-insensitive and alias matching and the input checks were added, with a lower-case CVE, an alias-only clash, and a register that is a list, has a non-list `exceptions`, or has an entry without `finding`, each exiting 2 with one message and no traceback; then again with a `vulnerability` that is a string, `products` that is a string, a product that is a string or has a non-string `@id`, `subcomponents` that is a string, and a register `scope` or `package` that is a list or a number, each exiting 2 with one message), the CycloneDX `jq` filter with its wrapper, and the date-rebasing command, against the sample files in this note only (the CycloneDX wrapper also against `{}`, a missing file, invalid JSON, an empty file and a whitespace-only file, where it fails with exit 2, and against a future `lastUpdated`, which it reports; `check-vex.sh` also with statement timestamps removed, to exercise the fallback to the document timestamp, and with the hostile variants listed in the table above: a decimal or out-of-range `version`, an empty file, `statements`, `products` or `vulnerability` of the wrong JSON type (exit 1 with a `FAIL` line after the `jq` error), an empty expected-repository argument, a `repository_url` in the fragment, repeated or percent-encoded, and a bad alias). The Grype `vex-add` behaviour and the Trivy and go-vex purl handling were read from source (`root.go`, `grype/vex/openvex/implementation.go`, `grype/vex/status/status.go`, Trivy's VEX pages, go-vex `PurlMatches`), not run.
+Checked on 2026-12-08 by reading the sources linked above (the Trivy, OpenVEX, vexctl, CycloneDX and Grype material from the projects' default branches, the GitLab keywords from GitLab's documentation source). Run: `check-vex.sh`, `check-vex-version.sh` (in a throw-away Git repository; re-run on 2026-12-09 after it was changed to compare with the merge base: a target that raised the version after the branch started, a changed file with and without a raised version, a shallow clone without the merge base, which exits 2, and the bad `version` and bad base-ref cases again), `bind-vex.sh`, `check_vex_register_overlap.py` (re-run on 2026-12-09 after the second review found that scope and package were matched against different products of one statement. Reproduced first against the earlier script: a statement with product A and `liba` plus product B and `libb` falsely clashed with an entry for scope A and package `libb` (exit 1, expected 0), and a product with no subcomponents did not cover every package when another product of the statement listed some (exit 0, expected 1). Then fixed by matching both against the same product, and re-run on the re-extracted script: the false-clash case now exits 0, its mirror (scope B, package `liba`) exits 0, the real clashes exit 1, a bare product covers every package (exit 1), an empty `subcomponents` list covers every package, a missing scope or package exits 1 with its `WARN`, and a statement with no products clashes only with an entry that has no scope; the earlier cases (different scope 0, same scope and package 1, another package 0, no scope 1 with a `WARN`, a tag in the scope, a digest-bound document, an alias, a lower-case CVE, an empty register and the three input errors) gave identical output and exit codes before and after the change; the new validation step 7 was run with `jq`-built two-product and no-subcomponent copies of the sample. Earlier re-runs on 2026-12-09, after the scope and package matching was added: different scope, same scope and package, same scope with another package, a missing scope, a tag in the scope, a digest-bound document and an empty register; re-run again after the case-insensitive and alias matching and the input checks were added, with a lower-case CVE, an alias-only clash, and a register that is a list, has a non-list `exceptions`, or has an entry without `finding`, each exiting 2 with one message and no traceback; then again with a `vulnerability` that is a string, `products` that is a string, a product that is a string or has a non-string `@id`, `subcomponents` that is a string, and a register `scope` or `package` that is a list or a number, each exiting 2 with one message), the CycloneDX `jq` filter with its wrapper, and the date-rebasing command, against the sample files in this note only (the CycloneDX wrapper also against `{}`, a missing file, invalid JSON, an empty file and a whitespace-only file, where it fails with exit 2, and against a future `lastUpdated`, which it reports; `check-vex.sh` also with statement timestamps removed, to exercise the fallback to the document timestamp, and with the hostile variants listed in the table above: a decimal or out-of-range `version`, an empty file, `statements`, `products` or `vulnerability` of the wrong JSON type (exit 1 with a `FAIL` line after the `jq` error), an empty expected-repository argument, a `repository_url` in the fragment, repeated or percent-encoded, and a bad alias). `check_vex_register_overlap.py` was run again on 2026-12-09 after the third review, each case reproduced first against the earlier script and then fixed and re-run on the re-extracted one: a register `finding` that is a number, a list or a boolean was turned into text, matched nothing and exited 0, and now exits 2; a `scope` or `package` of only spaces counted as a real value that matched nothing, so a real clash exited 0, and now counts as left out (exit 1 with the `WARN`); a scope or package with spaces around it did not match (exit 0) and now does (exit 1); a `not_affected` statement whose product or subcomponent had no `@id`, an empty one or one of only spaces was accepted (exit 0, or a clash against an empty name) and now exits 2; a register that is not UTF-8, a register nested 100000 levels and a VEX file nested 100000 levels gave a traceback (exit 1) and now give one `cannot read` line and exit 2. Every other case of validation steps 6 and 7, with the two-product and no-subcomponent copies made with `mktemp` and `del()` run on the two-product copy, gave the same exit codes and the same output as before, apart from the reworded `WARN` text. The Grype `vex-add` behaviour and the Trivy and go-vex purl handling were read from source (`root.go`, `grype/vex/openvex/implementation.go`, `grype/vex/status/status.go`, Trivy's VEX pages, go-vex `PurlMatches`), not run.
 
 Not checked, and not run:
 
