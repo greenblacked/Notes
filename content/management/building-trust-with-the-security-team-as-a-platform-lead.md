@@ -274,6 +274,10 @@ today="${TODAY:-$(date +%F)}"
 
 failures=0
 line_no=0
+miss() {
+  echo "FAIL ${id:-line $line_no}: missing $1"
+  failures=$((failures + 1))
+}
 while IFS= read -r line || [[ -n "$line" ]]; do
   line_no=$((line_no + 1))
   line="${line%$'\r'}"
@@ -287,12 +291,12 @@ while IFS= read -r line || [[ -n "$line" ]]; do
   fi
   IFS=, read -r id control owner approver expires comp <<<"$line"
 
-  for field in id control owner approver expires comp; do
-    if [[ -z "${!field}" ]]; then
-      echo "FAIL ${id:-line $line_no}: missing ${field}"
-      failures=$((failures + 1))
-    fi
-  done
+  [[ -n "$id" ]] || miss id
+  [[ -n "$control" ]] || miss control
+  [[ -n "$owner" ]] || miss owner
+  [[ -n "$approver" ]] || miss approver
+  [[ -n "$expires" ]] || miss expires
+  [[ -n "$comp" ]] || miss comp
 
   if [[ -n "$expires" ]]; then
     if [[ ! "$expires" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then

@@ -44,7 +44,7 @@ The Anchor team had six people. Their platform was GitOps-driven, every change w
 
 The manager's first move was a norms-mapping session, two hours, both teams in one room. Each team separately wrote down how it actually worked across ten dimensions: how decisions get made, how code and config are reviewed, on-call, incident handling, planning, documentation, tooling, meetings, autonomy and quality bar. The instruction was to write what happens, not what the handbook says. Then the two lists went on a wall side by side and people walked along them reading.
 
-Two things came out of that hour that the manager had not expected. The first was how much the teams agreed without knowing it. Both cared about not breaking production, both disliked meetings that existed for reporting, and both wrote down incident timelines, one in a ticket and the other in a chat thread. The second was the sheer size of the gap on a few dimensions. Review was the starkest. On the Anchor side a change to the cluster configuration needed an approver who had not written it. On the Relay side, a change to a job could be made by whoever owned that job and mentioned afterwards in the channel. Each side read the other's norm as a failure of character: the Anchor engineers thought Relay was reckless, the Relay engineers thought Anchor did not trust its own people.
+Two things came out of that session that the manager had not expected. The first was how much the teams agreed without knowing it. Both cared about not breaking production, both disliked meetings that existed for reporting, and both wrote down incident timelines, one in a ticket and the other in a chat thread. The second was the sheer size of the gap on a few dimensions. Review was the starkest. On the Anchor side a change to the cluster configuration needed an approver who had not written it. On the Relay side, a change to a job could be made by whoever owned that job and mentioned afterwards in the channel. Each side read the other's norm as a failure of character: the Anchor engineers thought Relay was reckless, the Relay engineers thought Anchor did not trust its own people.
 
 The manager said so in the room: the gap was about what each team's work had taught it to expect, not about care or competence. That landed because it was mostly true. Strict review made sense for a GitOps repository where a merge is a deployment, and autonomy made sense for jobs where a mistake was visible within minutes and easy to re-run.
 
@@ -72,7 +72,7 @@ The operating side was the alert standard and the rota design. The options were:
 
 Nothing about this was free. Shadowing meant most of the ten people doing double duty for a month. During the separate-rota month the Relay rotation of four was thin, and when one engineer went on leave the manager covered two nights personally. The stricter standard meant the Relay estate was re-tuned for a few weeks, which pushed delivery work back, and the manager told the stakeholders about that at the start rather than explaining it afterwards.
 
-By week 10 there was one rota, written handovers for everyone, and the terms question was still with HR. One unresolved piece matters: for a while, engineers sat on the same rota with different standby terms. The manager said so in the team meeting and said it was being worked on. Hiding it would have been worse, because they would have found out.
+By week 10 there was one rota, written handovers for everyone, and the terms question was still with HR. One unresolved piece matters: for a while, engineers sat on the same rota with different standby terms. The manager said so in the team meeting, in wording agreed with HR beforehand, and said it was being worked on. Hiding it would have been worse, because they would have found out.
 
 ### Weeks 5 to 7: the people who went quiet
 
@@ -199,7 +199,6 @@ How we review
 How we are on call
 - One rota. Written handover at every changeover.
 - A page needs a person. Alerts that do not are fixed or removed.
-- After a bad night, recovery time is taken, not requested. [provisional: terms are with HR]
 
 How we handle incidents
 - One incident channel. Timeline written as we go.
@@ -214,7 +213,7 @@ How we disagree
 - Nobody is asked to defend the way their old team did it.
 
 Not yet decided
-- On-call terms [HR]. CI tooling [consolidation plan, date]. Job titles [HR].
+- On-call terms [HR]. Recovery time after a bad night [HR]. CI tooling [consolidation plan, date]. Job titles [HR].
 ```
 
 ### 30/60/90-day integration checklist

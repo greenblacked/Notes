@@ -118,7 +118,7 @@ These are the limits the team wrote down after the token incident. They are gene
 - **Stopping.** The target stops at every traced call, so a busy process can become very slow. Measure the effect on a lab process, as exercise 7 does, and do not quote a multiplier from anyone else's machine.
 - **Privacy.** A trace of `read`, `write`, `sendto` and `recvfrom` shows data. With a long `-s` it can include tokens, headers, passwords and customer data. Keep `-s` small, write to a file in a directory only you can read, filter to the calls you need, and redact before sharing. Treat a trace file as sensitive until you have read all of it.
 - **Disk.** A trace of a busy process grows fast. Write to a filesystem with room and watch it. `-o` is safer than a terminal or a pipe you forgot.
-- **Who may attach.** You can trace your own process. Tracing another user's process needs root or a capability, and on kernels with the Yama security module a non-root tracer may be limited to its own descendants. Whether your host has that module and what it is set to, check there: `cat /proc/sys/kernel/yama/ptrace_scope` fails if the file does not exist.
+- **Who may attach.** You can trace your own process. Tracing another user's process needs root or a capability, and on kernels with the Yama security module a non-root tracer may be limited to its own descendants (value 1), to nothing at all without CAP_SYS_PTRACE (2), or not allowed at all (3). Whether your host has that module and what it is set to, check there: `cat /proc/sys/kernel/yama/ptrace_scope` fails if the file does not exist.
 - **Detaching.** `Ctrl-C` on strace detaches it and the target keeps running. What happens to the target if strace is killed with `SIGKILL` can vary, so test it on a lab process on your kernel before relying on it.
 - **`lsof` cost.** Prefer `-p <pid>` with `-n -P`. The `+D` option walks a whole directory tree and is documented as slow, and `-O` is documented as risky; check the manual before using either.
 - **Change control.** On a shared or production host, an attach is a change. Use [[standards/production-change-checklist]] for the risk class, the approver, the time limit and the way back, and say in the ticket what the trace will capture.
@@ -152,7 +152,7 @@ Run these in Lab A as a normal user, not root, because the permission exercise c
    1
    ```
 
-   If you see something else: the last line may be `No such file or directory` if your kernel has no Yama module, which is fine; note the value if there is one, because a value of 1 or higher limits tracing of processes you did not start. `STOP: you are root` means switch user before going on. Then create the directory and the program.
+   If you see something else: the last line may be `No such file or directory` if your kernel has no Yama module, which is fine; note the value if there is one. With 0 or 1 the exercises work, because strace starts its own child. With 2 only a process with CAP_SYS_PTRACE (in practice root) can trace anything, so as a normal user strace fails with `Operation not permitted`: use a lab VM set to 0 or 1, or lower it for the session with `sudo sysctl kernel.yama.ptrace_scope=1` and restore the old value afterwards. With 3 tracing is disabled until reboot. `STOP: you are root` means switch user before going on. Then create the directory and the program.
 
    ```bash
    WORK="$(mktemp -d)"
@@ -544,8 +544,10 @@ Run these in Lab A as a normal user, not root, because the permission exercise c
    real    0m11.501s
    % time     seconds  usecs/call     calls    errors syscall
    ------ ----------- ----------- --------- --------- ----------------
-    96.31    1.240115           6    200000           stat
+    96.31    1.240115           6    200000           newfstatat
    ```
+
+   On x86_64 with glibc 2.33 or newer, Python's `os.stat` shows up as `newfstatat` (or `statx`); older systems show `stat`.
 
    If you see something else: a large ratio is the point, and it is why a timing-sensitive bug can behave differently under the tracer. Write your own ratio on the plan, labelled with the machine. A summary like this one is a cheap first look when you do not yet know what to filter on, and it still stops the target on every call.
 
@@ -620,7 +622,7 @@ Senior reading: [[learn/linux-processes-memory-and-disk|Linux 04]] for process s
 
 - strace(1) manual page (https://man7.org/linux/man-pages/man1/strace.1.html): `-f`, `-c`, `-T`, `-tt`, `-y` and `-yy`, `-s`, `-o`, `-P`, `-e trace=`, `-e status=` and `-e inject=`. Read the page for your installed version.
 - ptrace(2) manual page (https://www.man7.org/linux/man-pages/man2/ptrace.2.html): how tracing works, the single-tracer rule and the permission model.
-- Linux kernel documentation, Yama (https://docs.kernel.org/admin-guide/LSM/Yama.html): `ptrace_scope` and what each value restricts.
+- Linux kernel documentation, Yama (https://docs.kernel.org/admin-guide/LSM/Yama.html): `ptrace_scope` and what each value restricts (0 classic, 1 descendants only, 2 admin-only, 3 no attach).
 - proc(5) manual page (https://man7.org/linux/man-pages/man5/proc.5.html): `status`, `limits`, `fd` and the access rules for `/proc/<pid>`.
 - lsof(8) manual page and the lsof project documentation: `-p`, `-n`, `-P`, `+D`, `-O` and `+L1`.
 - errno(3) and open(2) manual pages: the meaning of `ENOENT`, `EACCES` and `EMFILE`.

@@ -184,15 +184,16 @@ I would not rehearse if I could not make the copy resemble production where it m
 
 ## Hands-on exercises
 
-Run these in Lab A, on a machine where Docker works. They are zsh and Bash compatible, none uses `exit`, `return`, `set -e` or `set -u`, and every loop is bounded and prints a message when it gives up. Outputs are illustrative: your timings, process IDs and counts will differ, and the row counts suit a laptop.
+Run these in Lab A, on a machine where Docker works. They are zsh and Bash compatible, top-level lines use no `exit`, `set -e` or `set -u`, the helper functions use `return`, and `rehearse_restore` runs `set -eu` and `exit` inside its own subshell, so none of them can close your terminal. Every loop is bounded and prints a message when it gives up. Outputs are illustrative: your timings, process IDs and counts will differ, and the row counts suit a laptop.
 
 1. **Start the container and wait for it.** Make a working directory, generate a throwaway password and start the container, bound to `127.0.0.1` only.
 
    ```bash
    WORK="$(mktemp -d)"
-   PGPASSWORD_LAB="$(openssl rand -hex 16)"
    [ -z "$(docker ps -aq --filter name='^mig-lab$')" ] || echo "WARNING: a container named mig-lab already exists; remove it with docker rm -f mig-lab if it came from an earlier run of this lesson" >&2
-   docker run -d --name mig-lab -e POSTGRES_PASSWORD="$PGPASSWORD_LAB" -p 127.0.0.1:55432:5432 postgres:17-alpine
+   export POSTGRES_PASSWORD="$(openssl rand -hex 16)"
+   docker run -d --name mig-lab -e POSTGRES_PASSWORD postgres:17-alpine
+   unset POSTGRES_PASSWORD
 
    TRY=1; MAXTRY=30; READY=no
    while [ "$TRY" -le "$MAXTRY" ] && [ "$READY" = no ]; do
@@ -201,7 +202,7 @@ Run these in Lab A, on a machine where Docker works. They are zsh and Bash compa
    [ "$READY" = yes ] && echo "ready after $TRY attempt(s)" || echo "not ready after $MAXTRY attempts; read docker logs mig-lab" >&2
    ```
 
-   The readiness check goes over TCP on purpose: the image starts a temporary initialisation server that listens on the socket only, so a socket check can pass early and then fail at the restart. The password matters only for the published port; inside the container the socket needs none in the image's default setup (check the image page if `psql` asks for one).
+   The readiness check goes over TCP on purpose: the image starts a temporary initialisation server that listens on the socket only, so a socket check can pass early and then fail at the restart. The image needs a password to start, so one is generated and passed by name, which keeps the value out of the command line. No port is published, because every command goes through `docker exec`; inside the container the socket needs no password in the image's default setup (check the image page if `psql` asks for one).
 
    Expected output (illustrative):
 
@@ -210,7 +211,7 @@ Run these in Lab A, on a machine where Docker works. They are zsh and Bash compa
    ready after 4 attempt(s)
    ```
 
-   If you see something else: `name is already in use` means an earlier container exists, so run `docker rm -f mig-lab` and repeat. A port conflict means something else holds 55432; pick another port. `not ready after 30 attempts` means a slow machine or a crash, so run `docker logs mig-lab`. Then define the two helpers used from here on, `labsql` for `-c` calls and `labsqlf` for feeding it a file on stdin, and check the load tool exists.
+   If you see something else: `name is already in use` means an earlier container exists, so run `docker rm -f mig-lab` and repeat. `not ready after 30 attempts` means a slow machine or a crash, so run `docker logs mig-lab`. Then define the two helpers used from here on, `labsql` for `-c` calls and `labsqlf` for feeding it a file on stdin, and check the load tool exists.
 
    ```bash
    labsql() { docker exec mig-lab psql -U postgres -d postgres -X -v ON_ERROR_STOP=1 "$@"; }
@@ -546,7 +547,7 @@ Run these in Lab A, on a machine where Docker works. They are zsh and Bash compa
 
     rehearse_restore() (
       set -eu
-      scratch_db="orders_rehearsal_${BASHPID:-$}_$RANDOM"
+      scratch_db="orders_rehearsal_${BASHPID:-$$}_$RANDOM"
       timed docker exec mig-lab pg_dump -U postgres -Fc -t orders -f /tmp/orders.dump postgres || exit 1
       docker exec mig-lab createdb -U postgres "$scratch_db" || exit 1
       trap 'docker exec mig-lab dropdb -U postgres "$scratch_db"' EXIT
@@ -661,7 +662,6 @@ Run these in Lab A, on a machine where Docker works. They are zsh and Bash compa
 
     ```bash
     docker rm -f mig-lab
-    unset PGPASSWORD_LAB
     unset -f labsql labsqlf run_ddl start_load
     case "${WORK:-}" in */tmp.*) [ -d "$WORK" ] && rm -rf "$WORK" ;; *) echo "WORK is not a mktemp path; not removing anything" >&2 ;; esac
     ```

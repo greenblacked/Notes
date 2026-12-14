@@ -80,7 +80,7 @@ For trust, the choices are to explain, to apologise, or to fix and show. The lea
 
 For the autonomy team, the options are to insist, to ignore them, or to offer a conditional exception. Insisting produces a fight that the platform may or may not win and will not enjoy. Ignoring them leaves an unmanaged hole. The lead offers an exception with conditions. The team keeps its own tooling, but must meet the security baseline the path enforces, provide evidence of that on a schedule, and agree a date on which the exception is reviewed. The team lead agrees the same afternoon, which tells the platform lead how much the real issue had been respect.
 
-Stated plainly, the plan takes roughly a quarter of the team's capacity is committed to adoption work, and the response to each kind of no is different, so the lead has to run four small projects instead of one large campaign.
+Stated plainly, the plan commits a sizeable share of the team's quarter to adoption work (about a month for the staged rollout, eight engineer-weeks of embedded help, plus the reliability work), and the response to each kind of no is different, so the lead has to run four small projects instead of one large campaign.
 
 ### Week 6: the sunset date
 

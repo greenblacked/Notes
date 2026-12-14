@@ -112,7 +112,7 @@ The existing scale tells you what each level means. A scorecard decides what you
 ```markdown title="scorecard.md"
 # Scorecard: <role>, <stage>, <interviewer>
 
-Candidate ID: <anonymised ID, not the name, in the scoring document>
+Candidate ID: <pseudonymous candidate ID, not the name; the ID still identifies the candidate, so retention and access rules apply>
 Date: <date> Questions asked: <Q ids> Hints used: <count, which rungs>
 
 ## Per competency

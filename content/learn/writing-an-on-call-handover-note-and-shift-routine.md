@@ -163,7 +163,7 @@ Run these in Lab A, in Bash or zsh. `WORK` is set only in the shell where you ra
    ```bash
    WORK="$(mktemp -d "${TMPDIR:-/tmp}/handover-lab.XXXXXX")"
    echo "$WORK"
-   cat > "$WORK/my-routine.txt" <<'EOF'
+   cat > "${WORK:?mktemp failed; stop}/my-routine.txt" <<'EOF'
    Write your steps here, one per line, each with a minute offset from the boundary.
    EOF
    ```
@@ -575,7 +575,8 @@ Run these in Lab A, in Bash or zsh. `WORK` is set only in the shell where you ra
        if u.scheme != "http" or u.hostname != "127.0.0.1":
            print("refusing: this lab script talks to 127.0.0.1 only", file=sys.stderr)
            return 2
-       opener = urllib.request.build_opener(NoRedirect)
+       # empty ProxyHandler: ignore http_proxy so the request really goes to loopback
+       opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect)
        drift = 0
        try:
            with opener.open(url, timeout=5) as r:

@@ -117,7 +117,7 @@ On whether to talk about the previous manager at all, some say never, because an
 
 ## Early signs the turnaround has stalled
 
-Promising a turnaround date is the one I see most. It is natural to tell your manager the team will be healthy by quarter end, and it commits you to a date you cannot control, on a measure nobody has defined. Say what you will stop, what you will start and when you will report back on evidence.
+Promising a turnaround date is a common early mistake. It is natural to tell your manager the team will be healthy by quarter end, and it commits you to a date you cannot control, on a measure nobody has defined. Say what you will stop, what you will start and when you will report back on evidence.
 
 Rescuing by doing the work yourself feels responsible and spends the one thing you cannot spare, your attention to the whole team. It also tells the team you do not trust them to finish, which is what they already suspect. The early sign is that you are in the code at weekends and have stopped holding 1:1s because there is no time.
 

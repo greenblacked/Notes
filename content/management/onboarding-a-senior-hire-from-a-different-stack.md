@@ -80,7 +80,7 @@ Around the third month the hire went quiet in design reviews. They still posted 
 
 The fix was small. The lead wrote down why the registry had not been adopted before (a past attempt that nobody maintained), what evidence would change that, and that the hire's drift count was the first piece of it. The hire went from quiet to engaged within a couple of weeks.
 
-### Month 6: what the checkpoints found
+### Day 90 and after: what the checkpoints found
 
 At day 90 the checkpoint was two-sided. The hire reported changing their mind on two things: central review gates were not the only way to control drift, and Friday deploys were safe here because the guardrails and rollback were genuinely quick. The team reported changing its mind on one thing: version pinning was now policy, and the "that is how we do it here" answers were replaced in reviews by a one-line reason. One norm change landed with evidence: a lightweight check that flagged a template version more than two releases behind. A norm the hire wanted to change, a stricter second reviewer on production applies, was documented as a decision not to change, with the reason, and revisited at six months.
 

@@ -222,7 +222,7 @@ The orphan loop at the end only warns. A file for a host that has left the inven
 
 ### Version 3: Python, for when the inventory grows teeth
 
-The group moved to Python when a fourth column arrived (a list of tags) and somebody wanted to reject duplicate host names. Parsing that in Bash is possible and unpleasant, and the tests the group wanted are awkward to write for a shell script. A second rough guide: when the script needs real data structures, input validation beyond a regex or unit tests, move to Python and keep the Bash version only until the two agree.
+The group moved to Python when they wanted tests that inject failures, typed parsing and a policy of rejecting the whole run on any bad line. Doing that in Bash is possible and unpleasant, and the tests the group wanted are awkward to write for a shell script. A second rough guide: when the script needs real data structures, input validation beyond a regex or unit tests, move to Python and keep the Bash version only until the two agree.
 
 ```bash
 cat > "${WORK:?run exercise 1 first}/genconf.py" <<'LAB_EOF'
