@@ -90,6 +90,8 @@ Variables at the top, then a log bucket with explicit retention, a sink that rou
 
 Who may touch it: run the script with `roles/logging.configWriter` on the project, not Owner or `roles/logging.admin`. Give readers access through a log view on the bucket with `roles/logging.viewAccessor` under an IAM condition, not project-wide `roles/logging.viewer` or `roles/logging.privateLogViewer`, and prefer a dedicated audit project. A same-project bucket needs no grant for the sink; if the bucket sits in another project, the sink's writer identity needs `roles/logging.bucketWriter` on the destination (check the current Cloud Logging docs).
 
+The sink filter is not an access control: it matches `logName`, resource labels and payload fields, but any principal that can call `entries.write` on the project (for example with `roles/logging.logWriter`, which carries `logging.logEntries.create`) can set those values and forge `ai_human_decision` records with invented reviewer IDs, and the sink will route them into the audit bucket. Writer isolation is the control: keep the audit entries in a dedicated audit project where only the trusted collector or service identity holds `roles/logging.logWriter`, and check who can write with `gcloud projects get-iam-policy "${PROJECT_ID}"`, including basic roles (Owner, Editor) that also include write access. Treat a reviewer ID as authentic only when it comes from the authenticated approval service, not from a caller-supplied field. Verify the role names against the current Cloud Logging IAM docs.
+
 Retention beyond the default 30 days is billed in Cloud Logging, so 400 days is a cost decision as well as a policy one; check current pricing before you choose it.
 
 ```bash title="ai-audit-logs.sh"
@@ -102,7 +104,7 @@ BUCKET="ai-audit"
 RETENTION_DAYS="${RETENTION_DAYS:-400}" # at least 184 days to cover any six calendar months; set from your own policy
 SINK="ai-audit-sink"
 EXCLUSION="ai-audit-only"
-# Bind the filter to the emitting log and workload, so another writer in the project cannot forge audit entries.
+# The filter only routes matching entries; it does not authenticate who wrote them. Writer isolation (see above) is what keeps forged entries out.
 AI_FILTER="logName=\"projects/${PROJECT_ID}/logs/ai-audit\" AND resource.type=\"k8s_container\" AND resource.labels.namespace_name=\"ai-services\" AND (jsonPayload.event_type=\"ai_request\" OR jsonPayload.event_type=\"ai_human_decision\")"
 DESTINATION="logging.googleapis.com/projects/${PROJECT_ID}/locations/${LOCATION}/buckets/${BUCKET}"
 
@@ -378,6 +380,7 @@ Collect and retain evidence once, following [[audit-evidence-collection-and-rete
 - A disclosure that exists in one client and not another. Test every surface, including mobile and voice.
 - Using dates from memory or from one article. The Omnibus moved the high-risk dates and added a separate date for Article 50(2) on older systems; read Article 113 and Article 111 as amended.
 - Locking retention before the legal basis and deletion path are agreed.
+- Relying on the sink filter to prove who wrote an audit entry. It only routes; anyone with write permission on the project can forge matching entries, so isolate writers and take reviewer IDs from the authenticated approval service.
 
 ## Related
 
