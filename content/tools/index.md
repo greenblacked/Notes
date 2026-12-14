@@ -5,7 +5,7 @@ tags:
   - tools
   - meta
 created: 2026-10-10
-modified: 2026-10-21
+modified: 2026-12-14
 draft: false
 ---
 
@@ -55,6 +55,8 @@ Notes in this section compare tools and record why one was preferred. They are t
 - [[k9s-kubectx-stern-toolbox|k9s, kubectx and stern toolbox]]: A terminal kit for daily Kubernetes work, with k9s for cluster views, kubectx and kubens for context switching and stern for multi-pod logs, plus safety habits.
 - [[opentofu-migration-notes|OpenTofu migration notes for GCS-backed Terraform]]: A gated per-workspace move from Terraform to OpenTofu with a GCS backend: compatibility checks, state backup, CI image changes, validation and rollback.
 - [[crane-skopeo-oras-registry-toolbox|crane, skopeo and ORAS registry toolbox]]: daemonless registry tools for digests, promotion by copy, mirroring and OCI artifacts: crane, skopeo and ORAS recipes with safety habits.
+- [[dynatrace-platform-grail-davis-and-openpipeline|Dynatrace platform: Grail, Davis AI and OpenPipeline]]: how to think about the current Dynatrace platform as an operator: Grail and DQL, buckets, Davis AI, OpenPipeline, Workflows, migration from classic and DPS, with cost and permission risks.
+- [[dynatrace-kubernetes-observability-and-application-security|Dynatrace for Kubernetes observability and application security]]: the Dynatrace Operator and DynaKube modes, runtime vulnerability analytics, posture management, OpenTelemetry and Terraform, compared with the GKE-native and Prometheus stack.
 
 ## Writing a comparison
 

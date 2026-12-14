@@ -6,7 +6,7 @@ tags:
   - standards
   - meta
 created: 2026-10-10
-modified: 2026-11-25
+modified: 2026-12-14
 verified: 2026-10-11
 draft: false
 ---
@@ -171,12 +171,12 @@ An operational claim must be traceable to a case. A note **outside** `content/ex
 
 Tags are lowercase and hyphen-separated. Use the existing ones before inventing new ones.
 
-| Kind     | Tags                                                                                                                                                                                             |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Type     | `adr`, `patterns`, `tools`, `standards`, `runbooks`, `experiences`, `architecture`, `compliance`, `ai`, `management`, `learning`, `meta`                                                         |
-| Platform | `kubernetes`, `gitops`, `gke`, `gcp`, `terraform`, `helm`, `docker`, `gitlab-ci`, `jenkins`, `artifactory`, `sonarqube`, `prometheus`, `spinnaker`, `chef`, `opentelemetry`, `linux`, `postgres` |
-| Concern  | `security`, `networking`, `observability`, `reliability`, `ci-cd`, `incident-management`, `on-call`, `cost`, `supply-chain`, `policy-as-code`, `audit`                                           |
-| People   | `leadership`, `hiring`, `career`, `team-process`, `delivery`                                                                                                                                     |
+| Kind     | Tags                                                                                                                                                                                                          |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Type     | `adr`, `patterns`, `tools`, `standards`, `runbooks`, `experiences`, `architecture`, `compliance`, `ai`, `management`, `learning`, `meta`                                                                      |
+| Platform | `kubernetes`, `gitops`, `gke`, `gcp`, `terraform`, `helm`, `docker`, `gitlab-ci`, `jenkins`, `artifactory`, `sonarqube`, `prometheus`, `spinnaker`, `chef`, `opentelemetry`, `dynatrace`, `linux`, `postgres` |
+| Concern  | `security`, `networking`, `observability`, `reliability`, `ci-cd`, `incident-management`, `on-call`, `cost`, `supply-chain`, `policy-as-code`, `audit`                                                        |
+| People   | `leadership`, `hiring`, `career`, `team-process`, `delivery`                                                                                                                                                  |
 
 Add a new tag by adding it to this table in the same change that first uses it. See [[tags|the tags page]] for browsing.
 
