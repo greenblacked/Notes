@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ## [Unreleased]
 
+### Added
+
+- **Five notes on AI and compliance.** ISO/IEC 42001 for engineering teams, a mapping of the NIST AI RMF and its Generative AI Profile to platform controls, the EU AI Act's logging, human oversight and transparency duties, GDPR for LLM and RAG pipelines, and an audit evidence pack for AI services with a CI job. They extend the control mapping for AI services, are unrated, and each lists what was not verified against official text.
+- **Four more compliance notes.** The EU Cyber Resilience Act for software producers (with a disclosure intake path, a security.txt check and an evidence checklist), VEX statements for scanner findings (reviewed, expiring OpenVEX or CycloneDX records per image digest), credential rotation evidence for audits (token, key and secret age reports with a scheduled check), and answering customer security questionnaires from an evidence-backed answer bank with a stale-answer check. All four are unrated and each lists what was not verified.
+
 ## [0.17.0] - 2026-12-04
 
 ### Added
