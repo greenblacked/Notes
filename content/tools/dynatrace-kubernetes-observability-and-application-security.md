@@ -40,7 +40,7 @@ The Operator runs in its own namespace (`dynatrace` in the usual layout) and wat
 | `hostMonitoring`        | Host monitoring only, without injection into application pods (unverified, see Not verified)                                   | No application-level data from injection                            |
 | `applicationMonitoring` | Application-only injection through the webhook, without host monitoring                                                        | No host-level data; the lightest way to get injected traces         |
 | `classicFullStack`      | Set under `.spec.oneAgent.classicFullStack`                                                                                    | The classic mode; check whether the current docs still recommend it |
-| `kubernetesMonitoring`  | The kubernetes-monitoring ActiveGate capability, which monitors the Kubernetes API; not a OneAgent mode                       | Do not confuse it with the modes above                              |
+| `kubernetesMonitoring`  | The kubernetes-monitoring ActiveGate capability, which monitors the Kubernetes API; not a OneAgent mode                        | Do not confuse it with the modes above                              |
 
 Names and nesting of the DynaKube fields come from summaries that were not read directly from the documentation pages. Check the DynaKube API reference for the version of the Operator you install before you write a manifest, and let `kubectl explain` be your second check once the CRD is in a cluster.
 
