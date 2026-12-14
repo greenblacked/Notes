@@ -14,15 +14,15 @@ draft: false
 
 Dynatrace is a commercial observability platform, and the part that changed most is the platform underneath the agents: one data lakehouse (Grail), one query language (DQL), a causal AI engine (Davis), an ingest pipeline you configure (OpenPipeline), an automation engine (Workflows) and apps that sit on top. This note is for an SRE who runs GKE, GitLab CI and Terraform and has to decide how much of that to adopt, what to check first and where it can hurt. The Kubernetes side (Operator, DynaKube, security, OpenTelemetry) is in [[dynatrace-kubernetes-observability-and-application-security]].
 
-> [!warning] Checked against search summaries, not the documentation pages
-> The official documentation hosts could not be read when this note was written. Everything below comes from search result summaries of docs.dynatrace.com, dynatrace.com/news and developer.dynatrace.com pages, plus the GitHub release pages, when checked 2026-12-14. No command was run against a Dynatrace environment. Treat limits, defaults, names and capability claims as leads to confirm in the current documentation. The list of open items is under Not verified.
+> [!info] Checked against search summaries, not the documentation pages
+> The official documentation hosts could not be read when this note was written. The claims below come from summaries of docs.dynatrace.com, dynatrace.com/news and developer.dynatrace.com pages and of GitHub release pages, not read directly from the documentation pages, when checked 2026-12-14. No command was run against a Dynatrace environment. Treat limits, defaults, names and capability claims as leads to confirm in the current documentation. The list of open items is under Not verified.
 
 ## Short answer
 
-- Think of the latest platform as four layers: **ingest** (OpenPipeline), **store and query** (Grail buckets, DQL), **analysis** (Davis AI, Smartscape topology) and **act** (Workflows). Each layer has its own permissions and its own cost lever.
+- Think of the latest platform as four layers: **ingest** (OpenPipeline), **store and query** (Grail buckets, DQL), **analysis** (Davis AI, Smartscape topology) and **act** (Workflows). Most layers have their own permissions and their own cost lever.
 - The two things that surprise teams are query cost and workflow permissions. Under usage-based pricing, queries are metered by the data they scan, and a workflow runs with the permissions of its actor.
 - Migrating from classic is a planned project with a capability-mapping page, not an upgrade switch. Rebuild integrations, do not edit them in place.
-- For how this compares with the stack the repo already documents, see [[dynatrace-kubernetes-observability-and-application-security#Comparison with the GKE-native and Prometheus stack|the comparison table]] and [[prometheus-vs-cloud-monitoring]]. The comparison is from search summaries, so it is a starting point, not a verdict.
+- For how this compares with the stack the repo already documents, see [[dynatrace-kubernetes-observability-and-application-security#Comparison with the GKE-native and Prometheus stack|the comparison table]] and [[prometheus-vs-cloud-monitoring]]. The comparison is from summaries not read directly from the documentation pages, so it is a starting point, not a verdict.
 
 ## Grail and DQL
 
@@ -67,9 +67,9 @@ Treat the generative part as a query-writing assistant. A generated DQL query is
 
 The Davis CoPilot API page is inconsistent on whether it is preview or generally available, and a successor named Dynatrace Assist was seen but not confirmed. Check the current status in the product before you build automation on it.
 
-### Dynatrace Intelligence (announced January 2026)
+### Dynatrace Intelligence (vendor announcement)
 
-At Perform 2026 Dynatrace announced Dynatrace Intelligence, described in a vendor press release as an agentic operations layer built on Davis and causal AI with Smartscape. The release lists agents, agentic workflows with approvals, an Assist interface and a Dynatrace MCP Server. This is marketing material with no independent benchmark. What to do with it:
+Dynatrace announced Dynatrace Intelligence in a vendor press release, which describes it as an agentic operations layer built on Davis and causal AI with Smartscape. The release lists agents, agentic workflows with approvals, an Assist interface and a Dynatrace MCP Server. This is marketing material with no independent benchmark. What to do with it:
 
 - Read it as a roadmap statement. Ask for a demo on your own data before it enters a decision.
 - Any agent that can change something should sit behind an approval step. That is also the Workflows guidance below.
@@ -77,7 +77,7 @@ At Perform 2026 Dynatrace announced Dynatrace Intelligence, described in a vendo
 
 ## OpenPipeline
 
-OpenPipeline is where ingested data is shaped before it lands in Grail. The documented flow is:
+OpenPipeline is where ingested data is shaped before it lands in Grail. The flow, per the data-flow page summary, is:
 
 ```mermaid
 flowchart LR
@@ -85,12 +85,11 @@ flowchart LR
   P --> R[Routing]
   R --> L[Pipeline]
   L --> B[Grail buckets]
-  L -. optional .-> O[Your object storage]
 ```
 
-- Pre-processing runs after the primary Grail tag rules and before routing.
+- Per the data-flow page summary, pre-processing runs after the primary Grail tag rules and before routing.
 - Routing is either **static** (everything from a source goes to one fixed pipeline) or **dynamic** (conditions choose the pipeline).
-- The pipeline is where you drop, mask, enrich or transform records, and the result goes to a bucket. Forwarding to your own object storage is optional.
+- The pipeline is where you drop, mask, enrich or transform records, and the result goes to a bucket.
 
 This is the right place for cost control and data hygiene: drop health checks, mask personal data, and send long-retention data to its own bucket. It also makes it a change-managed system. A wrong routing condition can silently send data to the wrong bucket or drop it, so review the configuration like code (see Terraform in the Kubernetes note) and test with a small source first.
 
@@ -109,7 +108,7 @@ For GKE this fits ticket creation, enrichment, and notifications. Rollbacks and 
 
 ## Built-in apps and Smartscape
 
-In SaaS environments the platform ships apps such as Notebooks, Dashboards, Logs, Services and Smartscape. Some depend on licensing or platform generation:
+In SaaS environments the platform ships apps such as Notebooks, Dashboards, Logs, Services and Smartscape. Some depend on licensing or platform generation. Per the documentation summaries, and to be checked on each app's requirements page:
 
 - The Clouds app needs DPS.
 - The new Kubernetes app needs the latest platform on Grail and AppEngine, and DPS with the Kubernetes Platform Monitoring capability.
@@ -122,22 +121,22 @@ Smartscape is the topology model Davis uses for causal analysis. A service that 
 Moving from the classic platform to the latest platform is a planned migration that needs several teams, not a flag.
 
 - Dynatrace publishes a capability-mapping page from classic features to latest ones. Start there, and turn it into a checklist per team.
-- Classic access tokens are being replaced by platform tokens, and a hybrid period is supported. Inventory every token in CI variables and Terraform state now, with the owner and scopes of each.
+- Per the documentation summaries, classic access tokens are being replaced by platform tokens, with a hybrid period supported; check the current token guidance. Inventory every token in CI variables and Terraform state now, with the owner and scopes of each.
 - Do not edit classic cloud integrations in place. Build the new integration next to the old one, compare the data, then retire the old one.
 - Dynatrace Managed was not part of the research, so the migration path for it is not covered here.
 
 ## DPS licensing concept
 
-Dynatrace Platform Subscription (DPS) is consumption-based. It is typically a multi-year contract with an annual minimum commitment, drawn down at rate-card prices, and unused commitment does not roll over. Usage is recorded as Billing Usage Events in Grail, so you can query your own consumption with DQL. How usage is rounded was not confirmed, and no prices are quoted here.
+Per the DPS documentation summary, Dynatrace Platform Subscription (DPS) is consumption-based, and usage is recorded as Billing Usage Events in Grail, so you can query your own consumption with DQL. Commitment length, minimums, the rate card and what happens to unused commitment are contract matters: your contract decides, so read it. No prices are quoted here.
 
 What it means for you: cost is driven by what you ingest, retain and query, so each of those needs an owner. Compare it with the model in [[opencost-vs-kubecost-vs-gke-cost-allocation]] and [[finops-cost-allocation-and-guardrails]]: showback by team or namespace is as useful here as on GCP.
 
 ## Tooling: dtctl and dt-app
 
 - **dtctl** is an open-source command line tool (dynatrace-oss/dtctl, per the documentation) that runs DQL and manages buckets. The documentation calls it generally available. Which tag is the latest was not confirmed.
-- **dt-app** is the app toolkit for building apps on the platform: `npx dt-app create`, `npx dt-app dev` and `npx dt-app deploy`.
+- **dt-app** is the app toolkit for building apps on the platform. The documented subcommands are `create`, `dev` and `deploy`.
 
-Pin the version of both in CI, like any other tool (see [[mise-vs-asdf-vs-dev-containers]]), and keep their tokens in CI variables, never in the repository.
+Pin both in CI, like any other tool (see [[mise-vs-asdf-vs-dev-containers]]). Install dt-app as a pinned devDependency from a committed lockfile (`npm ci`) and run it as `npx --no-install dt-app <subcommand>`, so CI never downloads an unpinned copy. Keep the tokens of both in CI variables, never in the repository.
 
 ## Operating advice
 
@@ -161,7 +160,7 @@ Cost and permission risks:
 - **Retention drift**: a bucket with long retention for a high-volume source is the usual way a bill grows.
 - **Workflow actors**: see above; also review who can change a workflow, not only who can run it.
 - **Token sprawl**: platform tokens, classic tokens and MCP or CLI credentials all need an owner, a scope and an expiry.
-- **Commitment**: unused DPS commitment does not roll over, so a pilot sized too large costs money either way.
+- **Commitment**: read the DPS terms in your contract before you size a pilot, including what happens to unused commitment.
 
 ## Related
 
@@ -183,17 +182,25 @@ Nothing in this note was checked against the documentation pages. In addition, t
 - Whether the Davis CoPilot API is preview or generally available. UNVERIFIED.
 - Whether Dynatrace Assist is the successor of Davis CoPilot. UNVERIFIED.
 - The scope and delivery state of Dynatrace Intelligence: vendor press release only, no independent benchmark. UNVERIFIED.
+- The announcement date and event of Dynatrace Intelligence: the press release summary pointed to Perform 2026 in January 2026. UNVERIFIED.
 - Whether OpenPipeline pre-processing and dynamic routing apply to built-in sources. UNVERIFIED.
+- The ordering of pre-processing after the primary Grail tag rules and before routing, from the data-flow page summary. UNVERIFIED.
+- Optional forwarding of pipeline output to your own object storage. UNVERIFIED.
+- That the Clouds app needs DPS, the requirements of the new Kubernetes app, and the scoping of Services and Smartscape with segments. UNVERIFIED.
+- That classic access tokens are being replaced by platform tokens, and the hybrid period. UNVERIFIED.
 - Whether a new Distributed Tracing app exists. UNVERIFIED.
-- The rounding rules for DPS usage. UNVERIFIED.
-- Which tag of dtctl is the latest, and the status of Monaco (the configuration-as-code tool). UNVERIFIED.
+- DPS terms: commitment length, annual minimum, rate-card drawdown, treatment of unused commitment, and the rounding rules for usage. UNVERIFIED.
+- Which tag of dtctl is the latest. UNVERIFIED.
+- The npm package name of dt-app. UNVERIFIED.
+- That `fetch dt.system.buckets` runs as written and lists retention. UNVERIFIED: run it in your environment.
 - The field names in the DQL example and the exact `makeTimeseries` arguments. UNVERIFIED.
-- The migration path for Dynatrace Managed, and the contents of the dynatrace-for-ai repository: not researched.
+- The migration path for Dynatrace Managed: not researched.
 - The URL of the OpenPipeline routing page: it was seen in a search summary but its exact path was not recorded.
+- Several documentation URLs in Sources were seen only in search results and were not opened. Confirm they resolve.
 
 ## Sources
 
-All pages below were read as search summaries only, when checked 2026-12-14.
+None of the pages below were read directly from the documentation pages; they were known through summaries, when checked 2026-12-14.
 
 - [DQL guide](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/dql-guide): pipeline model and command order.
 - [Operate: setup](https://docs.dynatrace.com/latest/operate/setup): buckets and retention, with conflicting figures.

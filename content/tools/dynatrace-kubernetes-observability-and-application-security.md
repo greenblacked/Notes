@@ -17,8 +17,8 @@ draft: false
 
 A GKE team can watch clusters with Managed Service for Prometheus, Cloud Monitoring, an OpenTelemetry Collector and Falco or Security Command Center, or with one vendor agent stack. Dynatrace is the second kind: a Kubernetes operator deploys agents, injects them into pods and feeds a platform that also does security analysis. This note explains how that works, what an operator must check, and where it differs from the stack the repo already documents. The platform itself (Grail, DQL, Davis, OpenPipeline) is in [[dynatrace-platform-grail-davis-and-openpipeline]].
 
-> [!warning] Checked against search summaries, not the documentation pages
-> The official documentation hosts could not be read when this note was written. Everything below comes from search result summaries of docs.dynatrace.com and dynatrace.com pages, plus GitHub release pages read through a page summariser, when checked 2026-12-14. Nothing was installed or run. DynaKube field names, version floors and limits in particular must be confirmed in the current documentation and API reference. The list of open items is under Not verified.
+> [!info] Checked against search summaries, not the documentation pages
+> The official documentation hosts could not be read when this note was written. The claims below come from summaries of docs.dynatrace.com and dynatrace.com pages and of GitHub release pages, not read directly from the documentation pages, when checked 2026-12-14. Nothing was installed or run. DynaKube field names, version floors and limits in particular must be confirmed in the current documentation and API reference. The list of open items is under Not verified.
 
 ## Short answer
 
@@ -37,11 +37,12 @@ The Operator runs in its own namespace (`dynatrace` in the usual layout) and wat
 | Mode                    | What it does, per the documentation summaries                                                                                  | Watch for                                                           |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
 | `cloudNativeFullStack`  | Host monitoring plus application injection by the mutating webhook; the Operator deploys OneAgent, ActiveGate and code modules | Widest scope: agents on nodes plus injection into pods              |
-| `applicationMonitoring` | Application-only injection through the webhook, without host monitoring                                                        | On OpenShift with the CSI driver an SCC is needed first             |
+| `hostMonitoring`        | Host monitoring only, without injection into application pods (unverified, see Not verified)                                   | No application-level data from injection                            |
+| `applicationMonitoring` | Application-only injection through the webhook, without host monitoring                                                        | No host-level data; the lightest way to get injected traces         |
 | `classicFullStack`      | Set under `.spec.oneAgent.classicFullStack`                                                                                    | The classic mode; check whether the current docs still recommend it |
-| `kubernetesMonitoring`  | An ActiveGate capability that monitors the Kubernetes API, not a OneAgent mode                                                 | Do not confuse it with the three modes above                        |
+| `kubernetesMonitoring`  | The kubernetes-monitoring ActiveGate capability, which monitors the Kubernetes API; not a OneAgent mode                       | Do not confuse it with the modes above                              |
 
-Names and nesting of the DynaKube fields come from search summaries. Check the DynaKube API reference for the version of the Operator you install before you write a manifest, and let `kubectl explain` be your second check once the CRD is in a cluster.
+Names and nesting of the DynaKube fields come from summaries that were not read directly from the documentation pages. Check the DynaKube API reference for the version of the Operator you install before you write a manifest, and let `kubectl explain` be your second check once the CRD is in a cluster.
 
 ### Kubernetes application tiers
 
@@ -71,8 +72,20 @@ The webhook mutates pods at admission. Treat it like any other mutating admissio
 - Injection changes the pod spec, so a rollout of the injected workloads is part of enabling it. Plan it like a deployment, not a settings change.
 - ActiveGate and Operator upgrades should be rolled through a non-production cluster first. Run the safe checks above, then compare agent versions in the Dynatrace UI. See [[gke-node-pool-upgrade-strategies]] for the same habit applied to nodes.
 
+```bash title="failure policy of every mutating webhook in the cluster"
+kubectl get mutatingwebhookconfigurations \
+  -o custom-columns=NAME:.metadata.name,POLICY:.webhooks[*].failurePolicy
+```
+
+Find the entry the Operator created and read its policy: `Fail` can block pod creation while the webhook is down, `Ignore` lets pods through uninjected.
+
 > [!tip] Keep the DynaKube in Git
 > Manage the Operator chart and the DynaKube manifest through your GitOps tool and review them like any workload. Pin the Operator version, and do not let it float.
+
+### Credentials and privileges
+
+- The Secret that holds the DynaKube tokens never goes into Git in plaintext. Deliver it with External Secrets, Secret Manager or sealed secrets (see [[vault-vs-gcp-secret-manager]]), give each token the smallest scopes that work and set an expiry.
+- The full-stack modes run node-level agents that need elevated privileges, so the `dynatrace` namespace may need a Pod Security Admission exemption ([[pod-security-admission]]). Confirm this in the Dynatrace documentation, scope any exemption to that namespace only, and prefer `applicationMonitoring` where you do not need host data.
 
 ## Application security
 
@@ -89,9 +102,9 @@ A Runtime Application Protection feature was not found in the sources, so it is 
 
 ### Kubernetes Security Posture Management
 
-Dynatrace presents this as Kubernetes Security Essentials, a security posture management profile. It is on by default for monitored clusters, and it checks misconfigurations without a node-level collector. When a node-level check is needed, the Operator deploys the Node Configuration Collector automatically. Since Operator 1.9.0, KSPM is enabled automatically on the first deploy of a DynaKube that is configured for it.
+Dynatrace presents this as Kubernetes Security Essentials, a security posture management profile. Per the summaries, it can check misconfigurations without a node-level collector, and where node checks are needed the Operator deploys the Node Configuration Collector. Whether it is enabled by default, and from which Operator version, is not confirmed (see Not verified), so check what your DynaKube turns on before you rely on it.
 
-Minimum versions of Dynatrace, the Operator and ActiveGate, and limits on nodes and pods, appeared in search summaries but conflict or are unconfirmed, so they are listed only under Not verified. Check them before you enable it on a large cluster.
+Minimum versions of Dynatrace, the Operator and ActiveGate, and limits on nodes and pods, appeared in summaries not read directly from the documentation pages, and conflict or are unconfirmed, so they are listed only under Not verified. Check them before you enable it on a large cluster.
 
 Compare with the repo's own posture and benchmark tooling in [[threat-detection-and-response-gcp-gke]], and keep admission policy where it is: posture management reports, it does not block.
 
@@ -102,7 +115,7 @@ There are two paths, and mixing them makes the data hard to follow.
 - **Operator with automatic OTLP configuration.** Dynatrace recommends the Operator for Kubernetes monitoring. For applications instrumented with an OpenTelemetry SDK, the Operator configures OTLP export automatically. It enriches the data through `metadata.dynatrace.com` pod annotations that a `k8sattributes` processor can read.
 - **Dynatrace OpenTelemetry Collector distribution.** A Dynatrace build of the Collector (github.com/Dynatrace/dynatrace-otel-collector, listed with v0.62.0 as the latest release when checked 2026-12-14) for teams that run OpenTelemetry without the Operator. It deploys as a container image or a host binary. Its data is not integrated into the Kubernetes app and appears in the separate OpenTelemetry Dashboards app. Issues on its GitHub repository are not covered by support contracts.
 
-If you already run the Collector gateway described in [[observability-pipeline-opentelemetry]], the lowest-lock-in design is to keep the SDKs and the gateway and add a Dynatrace exporter as one more destination, with sampling decided in the gateway ([[opentelemetry-tail-sampling-operations]]). The exporter route was not researched, so confirm it in the Dynatrace OpenTelemetry documentation. The trade is that data sent this way may not appear in the Kubernetes app in the same way as data from the Operator.
+If you already run the Collector gateway described in [[observability-pipeline-opentelemetry]], the lowest-lock-in design is to keep the SDKs and the gateway and add an `otlphttp` exporter pointed at the Dynatrace OTLP ingest endpoint (confirm the endpoint and authentication in the Dynatrace OpenTelemetry docs) as one more destination, with sampling decided in the gateway ([[opentelemetry-tail-sampling-operations]]). The trade is that data sent this way may not appear in the Kubernetes app in the same way as data from the Operator.
 
 ## Terraform provider
 
@@ -126,7 +139,7 @@ Good candidates for code are the settings that drift when edited by hand. Which 
 | Operational work     | Operator, ActiveGate and webhook upgrades; platform migration        | Many components to upgrade and size                                  |
 | Terraform and GitOps | Provider for configuration; Operator and DynaKube by GitOps          | Mature: Google provider, Helm, GitOps                                |
 
-The comparison reflects search summaries on the Dynatrace side and the repo's own notes on the other. It says nothing about which is cheaper, because no prices were checked and the cost model of each depends on volume.
+The comparison reflects summaries not read directly from the documentation pages on the Dynatrace side and the repo's own notes on the other. It says nothing about which is cheaper, because no prices were checked and the cost model of each depends on volume.
 
 ## When to choose which
 
@@ -146,7 +159,7 @@ A middle path is OpenTelemetry end to end, with the Collector gateway as the sta
 
 ## Recommendation
 
-Run a time-boxed pilot on one non-production GKE cluster with the Operator in the lowest tier that answers your question, version-pinned and managed in Git. Check three things before you decide: webhook behaviour during a node or Operator upgrade, the cost per namespace after two weeks, and whether runtime vulnerability results agree with your image scanner. Keep OpenTelemetry as the instrumentation standard so that the decision stays reversible.
+Run a time-boxed pilot on one non-production GKE cluster with the Operator in the lowest tier that answers your question, version-pinned and managed in Git. Check three things before you decide: webhook behaviour during a node or Operator upgrade, the consumption attributable to the pilot after two weeks (check whether per-namespace allocation is available), and whether runtime vulnerability results agree with your image scanner. Keep OpenTelemetry as the instrumentation standard so that the decision stays reversible.
 
 ## Related
 
@@ -163,22 +176,32 @@ Run a time-boxed pilot on one non-production GKE cluster with the Operator in th
 Nothing in this note was checked against the documentation pages. In addition, these items are open, conflict or are unconfirmed:
 
 - DynaKube `apiVersion`, field names and nesting for each mode. UNVERIFIED: check the API reference.
-- The release notes for Operator 1.10 and 1.11, including any breaking or CRD change. UNVERIFIED. The version listing was read through a page summariser.
+- The release notes for Operator 1.10 and 1.11, including any breaking or CRD change. UNVERIFIED. The version listing was not read directly from the releases page.
+- The `hostMonitoring` row in the modes table (host monitoring only, no injection). UNVERIFIED.
 - Whether `hostMonitoring` and `applicationMonitoring` can be combined in one cluster: a third-party source says they cannot. UNVERIFIED and left out of the body.
+- The exact DynaKube field name for the kubernetes-monitoring ActiveGate capability. UNVERIFIED.
+- That on OpenShift with the CSI driver an SCC is needed first for `applicationMonitoring`. UNVERIFIED.
 - The failure policy of the webhook the Operator creates, and which namespaces it selects by default. UNVERIFIED.
 - Behaviour and supported modes on GKE Autopilot. UNVERIFIED.
+- That Kubernetes Security Essentials is on by default for monitored clusters. UNVERIFIED.
+- That since Operator 1.9.0 KSPM is enabled automatically on the first deploy of a DynaKube configured for it. UNVERIFIED.
 - KSPM version floors (Dynatrace 1.305 or later, Operator 1.5.0 or later, ActiveGate 1.321 or later) from summaries. UNVERIFIED.
 - KSPM limits of 100 nodes and 3,000 pods from summaries. UNVERIFIED.
 - Whether Runtime Application Protection exists: not found in the sources.
-- The Dynatrace exporter route from an existing Collector gateway. Not researched.
+- The `otlphttp` exporter route from an existing Collector gateway: the Dynatrace OTLP ingest endpoint, authentication and which signals it accepts. Not researched.
+- The `metadata.dynatrace.com` pod annotations and the `k8sattributes` enrichment as described. UNVERIFIED.
+- The name and scope of the separate OpenTelemetry Dashboards app. UNVERIFIED.
+- Whether per-namespace consumption or cost allocation is available in Dynatrace. UNVERIFIED.
+- Whether the full-stack modes need a Pod Security Admission exemption for the `dynatrace` namespace. UNVERIFIED.
 - That v0.62.0 of the Dynatrace OpenTelemetry Collector and v1.109.0 of the Terraform provider are current: both listings were seen on 2026-12-14 only, and the Terraform page summary may have been truncated.
 - Which configuration resources the Terraform provider supports. Not checked.
 - Support terms for the Dynatrace OpenTelemetry Collector beyond the note that GitHub issues are not covered by support contracts.
 - Prices and subscription terms for any feature above: none were checked.
+- Several documentation URLs in Sources were seen only in search results and were not opened. Confirm they resolve.
 
 ## Sources
 
-All pages below were read as search summaries or page summaries only, when checked 2026-12-14.
+None of the pages below were read directly from the documentation pages; they were known through summaries, when checked 2026-12-14.
 
 - [Dynatrace Operator releases](https://github.com/Dynatrace/dynatrace-operator/releases): listed v1.11.1 as Latest.
 - [Cloud native full-stack on Kubernetes](https://docs.dynatrace.com/docs/shortlink/how-it-works-k8s-cloud-native-fullstack): mode behaviour.
