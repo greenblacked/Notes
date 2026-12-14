@@ -10,7 +10,7 @@ tags:
   - gitlab-ci
   - artifactory
 created: 2026-12-08
-modified: 2026-12-09
+modified: 2026-12-11
 draft: false
 aliases:
   - security-questionnaire-answer-bank
@@ -22,7 +22,7 @@ Customers often send security questionnaires before they sign and again at renew
 > This is general engineering guidance. Your auditor, assessor or legal counsel decides what satisfies a control or a legal obligation; check control numbers and wording against the current edition of the framework. A questionnaire answer can be relied on by the customer and can end up as a representation in a contract: ask counsel which answers need legal review before you send them.
 
 > [!note] Not verified
-> Run locally: the script, the sample answer bank and the outputs shown below, with Python 3 and PyYAML 6.0.3, linted with `ruff`. Also run locally: the expired-answer filter of `csv`, a non-mapping item in the `answers` list (an error and exit 1 from `check` even without `--strict`; `csv` refuses with exit 1 and no output; re-run on 2026-12-09), the default, `--with-evidence` and `--public-only` column sets, the formula prefix, the credential check, the redirect and non-public-host refusals against a local TLS server, `--allow-drafts`, an invalid `--today` (exit 2), a `controls.yaml` that is a list (exit 2) and evidence links with an out-of-range port, a non-numeric port or an unbalanced IPv6 bracket (each reported as `link is not a valid URL`, exit 1), and that `pip install --require-hashes` rejects an unhashed `PyYAML==6.0.3`. The `pip-compile` step was not run. Also run locally after review (2026-12-09): evidence links spelled `HTTPS://user:pw@host/x?sig=1`, ` https://host/x?token=1` (leading space), `Http://`, `gs://`, `ftp://`, `//host/x`, `https://:pw@host/x`, and the forms with no `//`: `https:user:pw@host/x?sig=1`, `https:/user:pw@host/x` and `postgres:user:pw@db/x` (none prints a query string or password, with or without `--check-urls`; the three no-`//` forms print `https:<no host>` or `postgres:<no host>`), a host that does not resolve and a host behind `HTTPS_PROXY` (refused, and requested only with `--allow-unresolved`; the proxy case with a literal public address and the `NO_PROXY` bypass were exercised by calling `link_problem` directly, not through a live proxy), and a URL, address or email in a `public_safe` question. The link checker's success, 404, 403, HEAD-refused and server-error paths were exercised only against a local test server over plain `http`; the redirect, credential and non-public-host refusals were exercised against a local TLS server with a throw-away certificate. Run locally on 2026-12-09 after the second review: a boolean (unquoted `yes`), integer, list, blank or null `question`, `answer`, `theme`, `owner` or `ticket`, and an evidence `title` or `link` that is not a string, each reproduced first against the earlier script (it passed `--strict` and `csv` wrote `True`, `12345` or `['a', 'b']`; a list as `status` or `response` crashed with a traceback) and then rejected by the fixed one (the answer ID and the type are named, `csv` exits 1 with nothing on stdout), with the sample bank, its checks on 2026-12-08 and 2027-05-01 and both `csv` exports (`--public-only` and `--with-evidence`) unchanged byte for byte. Run locally on 2026-12-09 after the third review, each case reproduced first against the earlier script and then fixed and re-run on the re-extracted one: `csv` wrote `response: yes` as `True`, a list `response` as `['implemented']`, `public_safe: "yes"` as `yes` and a string `control_ids` split into characters, and `control_ids: 5`, `control_ids: null` and `evidence: 5` printed the header and then crashed with a traceback. It now runs the same per-answer validation as `check` (quietly, offline) before it writes anything, and refuses with exit 1, empty stdout and the errors on stderr; the same refusal was checked for a nested `control_ids` list, an unknown `status`, a duplicate ID, a dead evidence file, an owner that is an email and a URL in a `public_safe` answer (the last three were exported before), while an expired answer is still left out and named. A non-UTF-8 or deeply nested bank or `controls.yaml` gave a traceback and now gives one message and exit 2. A link that the URL test does not recognise because of a leading zero-width space, `<`, or a quote, such as `<https://user:pw@host/x?sig=SECRET>`, was printed in full in the dead-link message and is now printed as a fixed placeholder; an evidence path with a NUL character or 5000 characters crashed and is now reported as not a usable path. Unchanged: the sample bank with `--strict` on 2026-12-08 (6 answers, 0 errors, 0 warnings) and its checks on 2027-05-01 (2 errors, 4 warnings), all three `csv` exports byte for byte, the `csv` stderr on 2027-05-01, the `--check-urls` output with and without `HTTPS_PROXY`, and every case of the validation table. Checked on 2026-12-08 against the GitLab documentation: the approval setting names and tiers and the protected-branch permission names (page level, not anchors).
+> Run locally: the script, the sample answer bank and the outputs shown below, with Python 3 and PyYAML 6.0.3, linted with `ruff`. Also run locally: the expired-answer filter of `csv`, a non-mapping item in the `answers` list (an error and exit 1 from `check` even without `--strict`; `csv` refuses with exit 1 and no output; re-run on 2026-12-09), the default, `--with-evidence` and `--public-only` column sets, the formula prefix, the credential check, the redirect and non-public-host refusals against a local TLS server, `--allow-drafts`, an invalid `--today` (exit 2), a `controls.yaml` that is a list (exit 2) and evidence links with an out-of-range port, a non-numeric port or an unbalanced IPv6 bracket (each reported as `link is not a valid URL`, exit 1), and that `pip install --require-hashes` rejects an unhashed `PyYAML==6.0.3`. The `pip-compile` step was not run. Also run locally (2026-12-09): evidence links spelled `HTTPS://user:pw@host/x?sig=1`, ` https://host/x?token=1` (leading space), `Http://`, `gs://`, `ftp://`, `//host/x`, `https://:pw@host/x`, and the forms with no `//`: `https:user:pw@host/x?sig=1`, `https:/user:pw@host/x` and `postgres:user:pw@db/x` (none prints a query string or password, with or without `--check-urls`; the three no-`//` forms print `https:<no host>` or `postgres:<no host>`), a host that does not resolve and a host behind `HTTPS_PROXY` (refused, and requested only with `--allow-unresolved`; the proxy case with a literal public address and the `NO_PROXY` bypass were exercised by calling `link_problem` directly, not through a live proxy), and a URL, address or email in a `public_safe` question. The link checker's success, 404, 403, HEAD-refused and server-error paths were exercised only against a local test server over plain `http`; the redirect, credential and non-public-host refusals were exercised against a local TLS server with a throw-away certificate. Run locally on 2026-12-09: a boolean (unquoted `yes`), integer, list, blank or null `question`, `answer`, `theme`, `owner` or `ticket`, and an evidence `title` or `link` that is not a string, each reproduced first against the earlier script (it passed `--strict` and `csv` wrote `True`, `12345` or `['a', 'b']`; a list as `status` or `response` crashed with a traceback) and then rejected by the fixed one (the answer ID and the type are named, `csv` exits 1 with nothing on stdout), with the sample bank, its checks on 2026-12-08 and 2027-05-01 and both `csv` exports (`--public-only` and `--with-evidence`) unchanged byte for byte. Run locally on 2026-12-09, each case reproduced first against the earlier script and then fixed and re-run on the re-extracted one: `csv` wrote `response: yes` as `True`, a list `response` as `['implemented']`, `public_safe: "yes"` as `yes` and a string `control_ids` split into characters, and `control_ids: 5`, `control_ids: null` and `evidence: 5` printed the header and then crashed with a traceback. It now runs the same per-answer validation as `check` (quietly, offline) before it writes anything, and refuses with exit 1, empty stdout and the errors on stderr; the same refusal was checked for a nested `control_ids` list, an unknown `status`, a duplicate ID, a dead evidence file, an owner that is an email and a URL in a `public_safe` answer (the last three were exported before), while an expired answer is still left out and named. A non-UTF-8 or deeply nested bank or `controls.yaml` gave a traceback and now gives one message and exit 2. A link that the URL test does not recognise because of a leading zero-width space, `<`, or a quote, such as `<https://user:pw@host/x?sig=SECRET>`, was printed in full in the dead-link message and is now printed as a fixed placeholder; an evidence path with a NUL character or 5000 characters crashed and is now reported as not a usable path. Unchanged: the sample bank with `--strict` on 2026-12-08 (6 answers, 0 errors, 0 warnings) and its checks on 2027-05-01 (2 errors, 4 warnings), all three `csv` exports byte for byte, the `csv` stderr on 2027-05-01, the `--check-urls` output with and without `HTTPS_PROXY`, and every case of the validation table. Run locally on 2026-12-11, each case reproduced first against the earlier script and then rejected by the fixed one, re-extracted from this note: an answer ID with a newline (it printed a second `ERROR` line, and now prints the ID with the newline escaped, in `check`, `csv` and the duplicate-ID message), an ID, an owner or a control ID with a trailing newline (each passed, and now fails), a `theme` that is not kebab case, including a URL, address and email in the `theme` of a `public_safe` answer that `csv --public-only` wrote out, an evidence link of `.` or of a directory (each passed, and now fails), and `--check-urls` on an `https` link with a space, a control character or a non-ASCII character in the path (a traceback that printed the path and query, and now the fixed text `link cannot be requested (malformed link or response)` and exit 1; the link is a literal address, with `--allow-private`). The sample bank on 2026-12-08 with `--strict` (6 answers, 0 errors, 0 warnings), its checks on 2027-05-01 (2 errors, 4 warnings) and all three `csv` exports are unchanged byte for byte, and `ruff check` and `ruff format --check` pass on the extracted script. Checked on 2026-12-08 against the GitLab documentation: the approval setting names and tiers and the protected-branch permission names (page level, not anchors).
 >
 > **Not verified**: the SIG and CAIQ descriptions (publisher pages were not reachable; no editions, sizes or dates are stated), the GKE and Google Cloud claims (documentation host `docs.cloud.google.com` not reachable; only the redirect to it was seen), the GitLab CI job syntax (never run in GitLab), the link check against real hosts, the SOC 2 and ISO/IEC 27001 statements (general knowledge), and whether an answer has contractual effect where you operate. Details are in [[#What was not verified]].
 >
@@ -56,7 +56,7 @@ One YAML file, `answer-bank/answers.yaml`, with a top-level `answers` list. Git 
 | Field           | Required                        | Meaning                                                                                                                                                                                                                              |
 | --------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `id`            | yes                             | `ANS-<THEME>-<NNN>`, for example `ANS-ENC-001`. Never reused.                                                                                                                                                                        |
-| `theme`         | yes                             | Question theme in kebab case: `encryption-at-rest`, `change-management`, `access-control`.                                                                                                                                           |
+| `theme`         | yes                             | Question theme in kebab case (the check enforces it): `encryption-at-rest`, `change-management`, `access-control`.                                                                                                                   |
 | `question`      | yes                             | The canonical question the answer responds to, in neutral words.                                                                                                                                                                     |
 | `response`      | yes                             | `implemented`, `partial`, `not-implemented` or `not-applicable`. Not `yes` and `no`: see [[#Pitfalls]].                                                                                                                              |
 | `answer`        | yes                             | The text sent to customers. Self-contained and scoped.                                                                                                                                                                               |
@@ -157,9 +157,9 @@ The script below is a single Python file with one dependency (PyYAML). It does t
 - Fails on every item of the `answers` list that is not a mapping (`ERROR answers[3]: is not a mapping (got str)`, the position counted from 0), instead of skipping it silently; `csv` refuses to export (exit 1, nothing written to stdout) while any such item exists.
 - Fails on text fields that are not real strings: `id`, `theme`, `question`, `answer` and `owner` (and `ticket`, when present) must be non-empty strings, and so must the `title` and `link` of each evidence item. An unquoted `answer: yes` is a YAML boolean, `question: 12345` an integer and `answer: [a, b]` a list; each fails with the answer ID and the type (`ERROR ANS-ENC-001: answer must be a non-empty string, got bool`) instead of being turned into the text `True`, `12345` or `['a', 'b']`. `csv` refuses the same way (exit 1, nothing written to stdout).
 - Is what `csv` runs before it exports, with a quiet reporter: any error, including a wrong type in `response`, `public_safe`, `control_ids` or `evidence`, refuses the export. Only the expiry differs (see the CSV section).
-- Fails on missing or invalid fields, duplicate IDs, an owner that is not a role slug, and control IDs that do not match the pattern or, with `--controls`, are not in the control set.
+- Fails on missing or invalid fields, duplicate IDs, an owner that is not a role slug, a `theme` that is not kebab case and control IDs that do not match the pattern or, with `--controls`, are not in the control set. Each of `id`, `theme`, `owner` and the control IDs must match its pattern in full, so a trailing newline fails, and the answer ID is printed with control characters escaped so that it cannot fake a second log line.
 - Fails on **stale** answers (`expires` in the past) and on a validity longer than 366 days; warns 30 days before expiry.
-- Fails on **dead evidence links**: a relative path that does not exist, a path that escapes the repository. Anything with a URL scheme, in any letter case (`HTTP://`, `gs://`, `ftp://`) or starting with `//`, is a URL and not a path: it fails unless it is `https`, and a link with a user name or password in it (`https://user:pw@host/...`, `https://:pw@host/...`) fails even offline. So does a scheme written without the `//` (`https:user:pw@host/x`, `https:/user:pw@host/x`, `postgres:user:pw@db/x`): it has no host, so it fails offline and is printed as `https:<no host>`, with none of the text after the scheme. With `--check-urls` it requests each `https://` link: 404 and 410 fail, connection errors fail, 401 and 403 warn (the page needs a login the runner does not have), 5xx and 429 warn. The request follows at most three redirects and only to `https://`. It refuses a host that resolves to a loopback, private, link-local or other non-public address (unless you pass `--allow-private`), and it also refuses a host it cannot prove public: one that does not resolve on the runner, or any host when `HTTPS_PROXY` is set, because the proxy then resolves the name and the runner sees nothing. Pass `--allow-unresolved` to accept those two cases; the proxy's allow-list is then your control. Failures print the scheme, host and path only, never the query string or credentials, whatever the spelling of the scheme, so a signed URL does not land in the job log. A link that the URL test does not recognise, for example one that starts with a zero-width space, `<` or a quote, is treated as a path; if it contains `://`, `@` or `?` it is not printed at all (`<link withheld: it contains "://", "@" or "?">`), and a control character in a path is printed escaped.
+- Fails on **dead evidence links**: a relative path that is not an existing file (a directory, including `.`, fails too), a path that escapes the repository. Anything with a URL scheme, in any letter case (`HTTP://`, `gs://`, `ftp://`) or starting with `//`, is a URL and not a path: it fails unless it is `https`, and a link with a user name or password in it (`https://user:pw@host/...`, `https://:pw@host/...`) fails even offline. So does a scheme written without the `//` (`https:user:pw@host/x`, `https:/user:pw@host/x`, `postgres:user:pw@db/x`): it has no host, so it fails offline and is printed as `https:<no host>`, with none of the text after the scheme. With `--check-urls` it requests each `https://` link: 404 and 410 fail, connection errors fail, 401 and 403 warn (the page needs a login the runner does not have), 5xx and 429 warn. The request follows at most three redirects and only to `https://`. It refuses a host that resolves to a loopback, private, link-local or other non-public address (unless you pass `--allow-private`), and it also refuses a host it cannot prove public: one that does not resolve on the runner, or any host when `HTTPS_PROXY` is set, because the proxy then resolves the name and the runner sees nothing. Pass `--allow-unresolved` to accept those two cases; the proxy's allow-list is then your control. A link that cannot be requested at all (a space, a control character or a non-ASCII character in the path) is reported as `link cannot be requested (malformed link or response)`, with no path or query. Failures print the scheme, host and path only, never the query string or credentials, whatever the spelling of the scheme, so a signed URL does not land in the job log. A link that the URL test does not recognise, for example one that starts with a zero-width space, `<` or a quote, is treated as a path; if it contains `://`, `@` or `?` it is not printed at all (`<link withheld: it contains "://", "@" or "?">`), and a control character in a path is printed escaped.
 - Warns on wording that tends to overclaim (certified, fully, always, all, guaranteed) and fails when a `public_safe: true` answer, or its question (which `--public-only` exports too), contains a URL, IP address or email address.
 - Warns on every `draft` answer, because a draft must not be sent. The merge request job passes `--allow-drafts` so that a draft under review does not fail its own merge request; the scheduled job does not, so a draft left in the bank stays visible.
 - With `--strict`, treats warnings as failures.
@@ -189,6 +189,7 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime as dt
+import http.client
 import ipaddress
 import logging
 import re
@@ -204,9 +205,11 @@ import yaml
 
 LOG = logging.getLogger("answer-bank")
 
-ID_RE = re.compile(r"^ANS-[A-Z]{2,6}-\d{3}$")
-CONTROL_RE = re.compile(r"^PLT-[A-Z]{2,6}-\d{2}$")
-ROLE_RE = re.compile(r"^[a-z][a-z0-9-]*$")
+# Matched with fullmatch(), never match(): "$" also accepts a trailing newline.
+ID_RE = re.compile(r"ANS-[A-Z]{2,6}-\d{3}")
+CONTROL_RE = re.compile(r"PLT-[A-Z]{2,6}-\d{2}")
+ROLE_RE = re.compile(r"[a-z][a-z0-9-]*")
+THEME_RE = ROLE_RE  # a theme is kebab case too
 # Free-text fields the schema documents as strings. YAML reads an unquoted yes, 12 or [a, b]
 # as a bool, int or list, and str() would hide that, so each must be a real non-empty string.
 TEXT_FIELDS = ("id", "theme", "question", "answer", "owner")
@@ -392,6 +395,11 @@ def display_url(url: str) -> str:
     return f"{scheme}//{host}{port}{parts.path}"
 
 
+def printable(text: str) -> str:
+    """Text for a message: a control character (a newline would fake a log line) is escaped."""
+    return text if text.isprintable() else ascii(text)[1:-1]
+
+
 def path_display(link: str) -> str:
     """A link treated as a path, for a message. One that looks like a URL is not echoed.
 
@@ -400,8 +408,7 @@ def path_display(link: str) -> str:
     """
     if any(marker in link for marker in ("://", "@", "?")):
         return '<link withheld: it contains "://", "@" or "?">'
-    # a control character (a newline would fake a second log line) is shown escaped
-    return link if link.isprintable() else ascii(link)[1:-1]
+    return printable(link)
 
 
 class LinkPolicy(NamedTuple):
@@ -501,6 +508,11 @@ def check_url(url: str, timeout: float, policy: LinkPolicy) -> tuple[str, str]:
             return "error", f"HTTP {exc.code}"
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             return "error", f"unreachable: {exc}"
+        except (http.client.HTTPException, ValueError):
+            # A space or control character in the path (InvalidURL) or a non-ASCII one
+            # (UnicodeError, a ValueError). The exception text holds the path and query, so
+            # it is not printed.
+            return "error", "link cannot be requested (malformed link or response)"
     return "warn", "HEAD refused and GET not tried"
 
 
@@ -554,17 +566,17 @@ def check_evidence(
             rel = Path(link.split("#", 1)[0])
             try:
                 target = (root / rel).resolve()
-                inside = not rel.is_absolute() and (
-                    root.resolve() in target.parents or target == root.resolve()
-                )
-                found = inside and target.exists()
+                inside = not rel.is_absolute() and root.resolve() in target.parents
+                found = inside and target.is_file()
             except (OSError, ValueError):
                 # a NUL character or a name too long for the file system; the reason text can
                 # hold the path, so it is not printed
                 rep.error(where, f"{shown}: not a usable file path")
                 continue
             if not inside:
-                rep.error(where, f"{shown}: path must stay inside the repository")
+                rep.error(
+                    where, f"{shown}: path must point to a file inside the repository"
+                )
             elif not found:
                 rep.error(where, f"{shown}: file not found (dead evidence link)")
 
@@ -582,7 +594,8 @@ def check_answer(
     export: bool = False,
 ) -> None:
     """Validate one answer. With export (csv), an expired answer is not an error: it is left out."""
-    ref = str(a.get("id", "<no id>"))
+    raw_id = str(a.get("id", "<no id>"))
+    ref = printable(raw_id)  # every message below starts with it, so it is never raw
     missing = [k for k in REQUIRED if k not in a or a[k] in (None, "", [])]
     # public_safe may legitimately be false
     missing = [
@@ -593,7 +606,7 @@ def check_answer(
         return
     for msg in text_problems(a):
         rep.error(ref, msg)
-    if is_text(a["id"]) and not ID_RE.match(ref):
+    if is_text(a["id"]) and not ID_RE.fullmatch(raw_id):
         rep.error(ref, "id must look like ANS-ENC-001")
     # a list or mapping here is unhashable, so test the type before the set lookup
     if not isinstance(a["status"], str) or a["status"] not in STATUSES:
@@ -604,7 +617,9 @@ def check_answer(
         rep.error(
             ref, "public_safe must be true or false (a YAML boolean, not a string)"
         )
-    if is_text(a["owner"]) and not ROLE_RE.match(a["owner"]):
+    if is_text(a["theme"]) and not THEME_RE.fullmatch(a["theme"]):
+        rep.error(ref, "theme must be kebab case such as encryption-at-rest")
+    if is_text(a["owner"]) and not ROLE_RE.fullmatch(a["owner"]):
         rep.error(
             ref,
             "owner must be a role slug such as platform-lead, not a person or email",
@@ -617,7 +632,7 @@ def check_answer(
         rep.error(ref, "control_ids must be a non-empty list")
     else:
         for cid in ids:
-            if not CONTROL_RE.match(str(cid)):
+            if not CONTROL_RE.fullmatch(str(cid)):
                 rep.error(ref, f"control id {cid!r} must look like PLT-CHG-01")
             elif known is not None and cid not in known:
                 rep.error(ref, f"control id {cid} not found in the control set")
@@ -687,7 +702,7 @@ def validate_bank(
     for a in answers:
         aid = str(a.get("id", ""))
         if aid in seen:
-            rep.error(aid, "duplicate id")
+            rep.error(printable(aid), "duplicate id")
         seen.add(aid)
         check_answer(
             a, today, root, known, rep, urls, timeout, allow_drafts, policy, export
@@ -949,7 +964,7 @@ answer-bank-freshness:
   # A failed scheduled pipeline notifies the pipeline's owner; point that at the security lead.
 ```
 
-Two design choices to keep. The merge request job does not request URLs, so a flaky external site cannot block a legitimate change, and it is not strict, so the date moving cannot block an unrelated one. The scheduled job fails on expiry (and on answers about to expire) and on dead links, because a merge request job only runs when someone touches the bank. If your runners sit outside the network that hosts the evidence (a private GitLab, an Artifactory behind SSO), the link check will report 401 or 403 as warnings, or connection errors as failures; either run the job on a runner inside that network (and pass `--allow-private` to the link pass of the scheduled job, only there) or keep those links as paths in the evidence repository instead of URLs. A runner inside the internal network is also why the checker limits redirects and non-public targets: a linked external page must not be able to steer it at internal endpoints. That limit is not complete (a name can resolve differently when the connection is made). Behind an egress proxy it cannot see the address at all, so it refuses every URL unless you pass `--allow-unresolved`; in that case the proxy's allow-list is the control, not this script. Keep the runner's egress rules as well. Do not store signed or token-bearing URLs as evidence links: use the path of the stored evidence instead.
+Two design choices to keep. The merge request job does not request URLs, so a flaky external site cannot block a legitimate change, and it is not strict, so an answer that is merely nearing expiry cannot block an unrelated change; an answer that has already expired still fails it, so renew it before merging. The scheduled job fails on expiry (and on answers about to expire) and on dead links, because a merge request job only runs when someone touches the bank. If your runners sit outside the network that hosts the evidence (a private GitLab, an Artifactory behind SSO), the link check will report 401 or 403 as warnings, or connection errors as failures; either run the job on a runner inside that network (and pass `--allow-private` to the link pass of the scheduled job, only there) or keep those links as paths in the evidence repository instead of URLs. A runner inside the internal network is also why the checker limits redirects and non-public targets: a linked external page must not be able to steer it at internal endpoints. That limit is not complete (a name can resolve differently when the connection is made). Behind an egress proxy it cannot see the address at all, so it refuses every URL unless you pass `--allow-unresolved`; in that case the proxy's allow-list is the control, not this script. Keep the runner's egress rules as well. Do not store signed or token-bearing URLs as evidence links: use the path of the stored evidence instead.
 
 ### Validation
 
@@ -960,6 +975,10 @@ Break one thing at a time on a test branch and confirm the job fails with the ma
 | Set `expires` to yesterday                                                               | `ERROR ... STALE: expired on ...`                                                             |
 | Delete or rename an evidence file                                                        | `ERROR ... file not found (dead evidence link)`                                               |
 | Set `owner: jane.doe@example.com`                                                        | `ERROR ... owner must be a role slug`                                                         |
+| Set `theme: Encryption At Rest`, or a `theme` that is a URL                              | `ERROR ... theme must be kebab case`                                                          |
+| Set an ID, owner or control ID that ends in a newline                                    | `ERROR ... must look like ...` or `owner must be a role slug`                                 |
+| Set an evidence link to `.` or to a directory                                            | `ERROR ... path must point to a file ...` or `file not found`                                 |
+| `--check-urls` on `https://8.8.8.8/a b?sig=1` with `--allow-private`                     | `ERROR ... link cannot be requested (malformed link or response)`, no query                   |
 | Use a control ID that is not in `controls.yaml`                                          | `ERROR ... not found in the control set`                                                      |
 | Write "SOC 2 certified" in an answer                                                     | `WARN ... SOC 2 is an attestation report, not a certification`                                |
 | Put a URL in a `public_safe: true` answer                                                | `ERROR ... public_safe answer contains a URL`                                                 |

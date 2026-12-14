@@ -10,7 +10,7 @@ tags:
   - artifactory
   - audit
 created: 2026-12-08
-modified: 2026-12-09
+modified: 2026-12-11
 draft: false
 aliases:
   - VEX
@@ -192,7 +192,7 @@ if [ "$#" -eq 3 ]; then
   expected_repo="$3"
 fi
 [ -r "$vex_file" ] || { echo "cannot read $vex_file" >&2; exit 2; }
-[[ "$max_days" =~ ^[0-9]+$ ]] || usage
+[[ "$max_days" =~ ^[0-9]{1,5}$ ]] || { echo "max-days must be a whole number of at most 5 digits" >&2; usage; }
 max_days=$((10#$max_days)) # base 10: a leading zero such as 08 is not an octal number
 command -v jq >/dev/null || { echo "jq is required" >&2; exit 2; }
 # An empty file, invalid JSON or a non-object would make the filter below print nothing, which
@@ -332,6 +332,7 @@ The third argument is the repository the file may speak for; pass it as a litera
 | Empty file, or a JSON array or `null`                                       | `FAIL ... is empty, not valid JSON or not a JSON object`                                                         |
 | A field of the wrong JSON type, such as `statements` or `products` a string | `FAIL ... a field has the wrong JSON type`, after the `jq` error                                                 |
 | `repository_url` in the fragment, repeated, or beside another qualifier     | `must be pkg:oci/<name>[@sha256:<hex>]?repository_url=<repository>`                                              |
+| `max-days` of more than five digits, or not a number (exit 2, not 1)        | `max-days must be a whole number of at most 5 digits`                                                            |
 | An alias that is not a single identifier                                    | `vulnerability aliases must be a list of single identifiers`                                                     |
 
 The script uses `date -u +%F`, which works on GNU and BSD `date`, and needs only `jq` 1.6 or newer for `strptime`, `mktime` and `fromdateiso8601` (tested here with 1.7). Rejecting `1.0` needs `jq` 1.7, which keeps a number as it was written; `jq` 1.6 prints it as `1`, so there `1.0` passes while `1.5` is still rejected. It checks the shape of your convention, not the full OpenVEX schema; run `vexctl validate` as well where you have it.
@@ -353,8 +354,8 @@ OpenVEX requires you to raise `version` whenever the document changes, and the a
 #      the branch has to be rebased and the version raised again.
 # Both comparisons see the target only as it is when the pipeline runs. A merge request that
 # lands afterwards is not visible here: see the note below the script.
-# Every version must be a plain integer; anything else, or a base ref that is not a commit, is
-# an error (exit 2), never "OK".
+# Every version must be a plain integer; anything else, a base ref that is not a commit, or a
+# path that Git does not track, is an error (exit 2), never "OK".
 # Usage: check-vex-version.sh <base-ref> <openvex.json>
 set -Eeuo pipefail
 
@@ -363,6 +364,15 @@ base="$1"
 file="$2"
 
 [ -r "${file}" ] || { echo "cannot read ${file}" >&2; exit 2; }
+# Look the file up in Git by its path from the repository root, whatever way it was written
+# (absolute, ./, //, .., a symlink, or a path relative to a subdirectory). A path that Git does
+# not know must not read as "the file is new": it is an error.
+command -v realpath >/dev/null || { echo "realpath is required" >&2; exit 2; }
+resolved="$(realpath -- "${file}")" || { echo "cannot resolve ${file}" >&2; exit 2; }
+# --literal-pathspecs: the path is a file name, never a glob (security/vex/q[1].json must not match q1.json).
+listed="$(git --literal-pathspecs ls-files --full-name --error-unmatch -- "${resolved}")" || { echo "${file} is not a file that Git tracks in this repository: run from inside it, with a committed path" >&2; exit 2; }
+[ "$(printf '%s\n' "${listed}" | wc -l)" -eq 1 ] && [ -n "${listed}" ] || { echo "${file} did not resolve to exactly one tracked file" >&2; exit 2; }
+rel="${listed}"
 [[ "${base}" != -* ]] || { echo "base ref must not start with '-'" >&2; exit 2; }
 # A missing target branch (a failed fetch, a typo) must not look like "the file is new".
 git rev-parse --verify --quiet "${base}^{commit}" >/dev/null || { echo "base ref ${base} is not a commit: fetch the target branch first" >&2; exit 2; }
@@ -371,11 +381,11 @@ git rev-parse --verify --quiet "${base}^{commit}" >/dev/null || { echo "base ref
 merge_base="$(git merge-base "${base}" HEAD)" || { echo "no merge base between ${base} and HEAD: fetch the full history (GIT_DEPTH: \"0\" in GitLab CI)" >&2; exit 2; }
 
 in_base=0
-git cat-file -e "${merge_base}:${file}" 2>/dev/null && in_base=1
+git cat-file -e "${merge_base}:${rel}" 2>/dev/null && in_base=1
 in_tip=0
-git cat-file -e "${base}:${file}" 2>/dev/null && in_tip=1
+git cat-file -e "${base}:${rel}" 2>/dev/null && in_tip=1
 
-if [ "${in_base}" -eq 1 ] && git diff --quiet "${merge_base}" -- "${file}"; then
+if [ "${in_base}" -eq 1 ] && git diff --quiet "${merge_base}" -- ":(top,literal)${rel}"; then
   echo "OK ${file} is unchanged"
   exit 0
 fi
@@ -389,11 +399,11 @@ fi
 new="$(jq -r '.version | tojson' "${file}")" || { echo "cannot read version of ${file}" >&2; exit 2; }
 old=""
 if [ "${in_base}" -eq 1 ]; then
-  old="$(git show "${merge_base}:${file}" | jq -r '.version | tojson')" || { echo "cannot read version of ${file} at ${merge_base}" >&2; exit 2; }
+  old="$(git show "${merge_base}:${rel}" | jq -r '.version | tojson')" || { echo "cannot read version of ${file} at ${merge_base}" >&2; exit 2; }
 fi
 tip=""
 if [ "${in_tip}" -eq 1 ]; then
-  tip="$(git show "${base}:${file}" | jq -r '.version | tojson')" || { echo "cannot read version of ${file} at ${base}" >&2; exit 2; }
+  tip="$(git show "${base}:${rel}" | jq -r '.version | tojson')" || { echo "cannot read version of ${file} at ${base}" >&2; exit 2; }
 fi
 for v in "${new}" "${old}" "${tip}"; do
   [ -z "${v}" ] && continue # a version that does not exist (file absent there) is not compared
@@ -434,8 +444,14 @@ Tested in a throw-away Git repository (a bare "origin" with `main`, and clones w
 | The same, with the second raised to 2                                                           | 0    | `OK ... version new -> 2 (target tip 1)`                       |
 | Target tip has a `version` that is not an integer (`"x"`)                                       | 2    | `version must be a plain integer >= 1`                         |
 | Target deleted the file, branch changed and raised it                                           | 0    | `OK ... (target tip absent)`                                   |
+| Changed file, version not raised, path as absolute, `//`, `..` or a symlink                     | 1    | `FAIL ... changed but version is 1 (was 1)`                    |
+| The same file given relative to a subdirectory (`vex/p.json` run from `security/`)              | 1    | `FAIL ... changed but version is 1 (was 1)`                    |
+| Changed `security/vex/q[1].json` with version left at 1, while `q1.json` is also tracked        | 1    | `FAIL ... changed but version is 1 (was 1)`                    |
+| A path Git does not track (untracked file, or a file outside the repository)                    | 2    | `... is not a file that Git tracks in this repository`         |
 
 The race case was reproduced first against the earlier script, which compared only with the merge base: the second merge request printed `OK` (exit 0, expected 1), as did the equal-to-tip and both-add-the-file cases and a target tip with a non-integer `version`. After the change those exit 1, 1 and 2, and every earlier case gave the same exit code and the same result.
+
+The script looks the file up in Git by its path from the repository root: it resolves the argument with `realpath`, then converts it with `git ls-files --full-name --error-unmatch`, and uses that path for every `git` lookup. The path is a file name, not a pattern: `ls-files` runs with `--literal-pathspecs` and the diff uses `:(top,literal)`, so `q[1].json` does not also match `q1.json`, and the script exits 2 unless exactly one tracked file results. Before this, a path that was not spelled exactly as the root-relative path (absolute, `security//vex/p.json`, `security/vex/../vex/p.json`, a symlink, or a relative path run from a subdirectory) made both lookups fail as if the file did not exist, so a changed file with its version left alone printed `OK ... is new on this branch` (exit 0, expected 1). Now those spellings exit 1 like the plain path, and a path that Git does not know exits 2. `realpath` is in GNU coreutils and on current macOS; on an older macOS install coreutils or run from the repository root with the plain path.
 
 The first comparison is with the merge base of the target branch and `HEAD`, so a version that the target branch raised after the merge request started does not fail a merge request that never touched the file. The second is with the target tip: the version on the branch has to be strictly above it. This is what catches two merge requests that both raise `1` to `2`: each passes against its own merge base, but once the first is merged the second no longer raises anything. When the target changed the file since the merge base to a version at or above the branch's, the message tells the author to rebase and raise the version again; every version is checked against the integer pattern before `-le` is used, and a bad one exits 2.
 
@@ -458,6 +474,9 @@ src="$1"
 digest="$2"
 [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "digest must look like sha256:<64 hex>" >&2; exit 2; }
 
+# An empty file or a non-object would make jq print nothing and exit 0: that must not read as a bound document.
+jq -e 'type == "object"' "$src" >/dev/null || { echo "cannot read source $src, or it is empty, not valid JSON or not a JSON object" >&2; exit 2; }
+
 # Refuse a source that is already bound: binding twice would give ...@sha256:<a>@sha256:<b>.
 if jq -e '[.statements[].products[]."@id" | test("@sha256(:|%3[Aa])")] | any' "$src" >/dev/null; then
   echo "source $src already has a digest in a product identifier: bind the Git source, not a bound file" >&2
@@ -473,7 +492,7 @@ jq --arg digest "$digest" --arg now "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '
 ' "$src"
 ```
 
-Against the sample and the all-zero digest, each product becomes `pkg:oci/payments-api@sha256:0000...0000?repository_url=registry.example.com/acme-prod/payments-api`, the shape of the single-digest example on Trivy's OCI attestation page (plain `:` and `/`; see the note on identifier spelling above). Run it only on the Git source: it refuses a source whose product identifiers already carry a digest, because binding twice would produce `...@sha256:<a>@sha256:<b>?...`, which the publish-time `@sha256:` check would accept. A document-level `timestamp` is replaced with the binding time, so the script first copies the old one onto any statement that has none; otherwise the statements would silently inherit the new date and their `review-by` window would restart.
+Against the sample and the all-zero digest, each product becomes `pkg:oci/payments-api@sha256:0000...0000?repository_url=registry.example.com/acme-prod/payments-api`, the shape of the single-digest example on Trivy's OCI attestation page (plain `:` and `/`; see the note on identifier spelling above). Run it only on the Git source: it exits 2 on a source that is empty, not valid JSON or not a JSON object (otherwise `jq` would print nothing and exit 0, leaving an empty "bound" file), and it refuses a source whose product identifiers already carry a digest, because binding twice would produce `...@sha256:<a>@sha256:<b>?...`, which the publish-time `@sha256:` check would accept. A document-level `timestamp` is replaced with the binding time, so the script first copies the old one onto any statement that has none; otherwise the statements would silently inherit the new date and their `review-by` window would restart.
 
 ## Consuming statements in the gate
 
@@ -731,10 +750,11 @@ Add a pipeline schedule (the project's CI/CD schedules page) so expiry and drift
 
 Overlap check, run in the same job. A register entry for the same CVE clashes with a `not_affected` or `fixed` statement only when its `scope` and `package` overlap what the statement names, because the register is one entry per finding per scope and the same CVE can legitimately be a VEX decision for one image and an accepted risk for another. How the fields are matched:
 
-- **Scope against product.** The register `scope` is a glob over `<registry>/<repository>` with an optional `@<digest glob>` suffix, as in the register note's `registry.example.com/example-org/api@sha256:*`. `*` matches any characters, including `/`. The repository part is compared with the product's `repository_url` (percent-decoding it first), and a tag after the repository name is ignored, because the product identifier does not support tags. If both sides carry a digest, the digest glob must match it; a product without a digest covers every digest, so it overlaps any digest pattern. A product with no `repository_url` is compared by its purl name against the last path segment of the scope.
-- **Package against subcomponent, in the same product.** The register `package` must equal the name in a subcomponent purl, that is the last path segment without `@version`, qualifiers or subpath (`libexample` for `pkg:deb/debian/libexample@1.2.3-1`). A product with no subcomponents covers every package, so it overlaps any package.
+- **Scope against product.** The register `scope` is a glob over `<registry>/<repository>` with an optional `@<digest glob>` suffix, as in the register note's `registry.example.com/example-org/api@sha256:*`. `*` matches any characters, including `/`. The repository part is compared with the product's `repository_url` (percent-decoding it first), the registry host (the part before the first `/`) without regard to case and the path as written; a scope with no `/` is compared with the last segment of the repository, and a tag after the repository name is ignored, because the product identifier does not support tags. If both sides carry a digest, the digest glob must match it; a product without a digest covers every digest, so it overlaps any digest pattern. A product with no `repository_url` is compared by its purl name against the last path segment of the scope.
+- **Package against subcomponent, in the same product.** The register `package` must equal the name in a subcomponent purl, that is the last path segment without `@version`, qualifiers or subpath (`libexample` for `pkg:deb/debian/libexample@1.2.3-1`), compared without regard to case. A register `package` written with an `@version` or a `pkg:type/` prefix is reduced the same way (`PyYAML`, `pyyaml@6.0` and `pkg:pypi/pyyaml` all name `pyyaml`). A product with no subcomponents covers every package, so it overlaps any package.
 - **Scope and package must match the same product.** A statement can list several products, each with its own subcomponents. An entry clashes only if one product matches its scope and, among that product's own subcomponents, its package. A statement for product A with `liba` and product B with `libb` does not clash with an entry for scope A and package `libb`: the entry names a package that product A does not have. With no subcomponents on the matching product, or no package on the entry, the package axis covers everything.
 - **Missing fields cover everything.** A register entry whose `scope` or `package` is missing, null or blank (only whitespace) is treated as covering every image, or every package; surrounding whitespace is ignored. It is reported as a clash, with a `WARN` line on stderr naming the entry and the field, because an entry that matches everything is a policy change disguised as an exception (see the register note).
+- **Near misses are visible.** When a register entry has the same CVE as a statement but its scope or package does not overlap, there is no clash and the exit code is unaffected, but a `WARN` line on stderr names the entry, so a mistyped scope does not pass in silence.
 - **Several entries.** A CVE may have many register entries; each is checked on its own, and each overlapping one is reported.
 
 ```python title="scripts/check_vex_register_overlap.py"
@@ -747,15 +767,21 @@ same AND the entry's scope and package overlap the statement's product and subco
 
 - scope: a glob (`*` matches any characters, including `/`) over `<registry>/<repository>`, with
   an optional `@<digest glob>` suffix. The repository part is compared with the product's
-  `repository_url`; the digest part, if both sides have one, with the product's `@sha256:...`.
-  A product without a digest covers every digest, so it overlaps any digest pattern.
-- package: compared for equality with the last path segment of the subcomponent purl, without
-  version and qualifiers, and only against the subcomponents of a product whose scope matched:
-  scope and package must match the SAME product of the statement.
+  `repository_url`, with the registry host compared without regard to case; a scope without a
+  `/` is compared with the last segment of the repository. The digest part, if both sides have
+  one, is compared with the product's `@sha256:...`. A product without a digest covers every
+  digest, so it overlaps any digest pattern.
+- package: compared for equality, without regard to case, with the last path segment of the
+  subcomponent purl, without version and qualifiers. The register package may carry an
+  `@version` or a `pkg:type/` prefix; both are ignored. It is compared only against the
+  subcomponents of a product whose scope matched: scope and package must match the SAME
+  product of the statement.
 - A register entry with no scope, or no package, covers everything on that axis: it clashes,
   and a WARN line says why. A product with no subcomponents covers every package.
 - The CVE is compared without regard to case, and a statement clashes through its
-  `vulnerability.aliases` as well as its `name`.
+  `vulnerability.aliases` as well as its `name`. When the CVE matches but the scope or the
+  package does not, there is no clash (exit 0) and a WARN line names the entry, so a near miss
+  is visible.
 - A scope or package that is only whitespace counts as left out (with the same WARN), and
   surrounding whitespace is ignored.
 - An empty register file means no exceptions (exit 0). A register or VEX file that cannot be
@@ -807,11 +833,22 @@ def package_name(purl: str) -> str:
     return unquote(body.rsplit("/", 1)[-1].split("@", 1)[0])
 
 
+def fold_host(repository: str) -> str:
+    """Lower-case the registry host (the part before the first '/'); the path stays as written."""
+    host, sep, rest = repository.partition("/")
+    return host.lower() + sep + rest
+
+
 def scope_overlaps(scope: str, product_id: str) -> bool:
     repo_glob, digest_glob = split_scope(scope)
     repository, name, digest = parse_product(product_id)
-    if repository:
-        repo_ok = fnmatch.fnmatchcase(repository, repo_glob)
+    # a scope with no registry is also tried against the image name
+    if repository and "/" not in repo_glob:
+        repo_ok = fnmatch.fnmatchcase(repository, repo_glob) or fnmatch.fnmatchcase(
+            repository.rsplit("/", 1)[-1], repo_glob
+        )
+    elif repository:
+        repo_ok = fnmatch.fnmatchcase(fold_host(repository), fold_host(repo_glob))
     else:  # no repository_url: fall back to the image name against the last segment
         repo_ok = fnmatch.fnmatchcase(name, repo_glob.rsplit("/", 1)[-1])
     digest_ok = not (digest_glob and digest) or fnmatch.fnmatchcase(digest, digest_glob)
@@ -821,7 +858,9 @@ def scope_overlaps(scope: str, product_id: str) -> bool:
 def package_overlaps(package: str, product: dict) -> bool:
     """Package against the subcomponents of this one product; none listed covers every package."""
     subs = [s.get("@id", "") for s in product.get("subcomponents", [])]
-    return not subs or any(package_name(s) == package.rsplit("/", 1)[-1] for s in subs)
+    # package_name drops a pkg:type/ prefix and an @version
+    wanted = package_name(package).casefold()
+    return not subs or any(package_name(s).casefold() == wanted for s in subs)
 
 
 def statement_overlaps(scope: Any, package: Any, stmt: dict) -> bool:
@@ -944,6 +983,12 @@ def run(argv: list[str]) -> int:
                 scope = (entry.get("scope") or "").strip()
                 package = (entry.get("package") or "").strip()
                 if not statement_overlaps(scope, package, stmt):
+                    print(
+                        f"WARN register entry {entry.get('id', '?')} has the same finding as "
+                        f"{name} in {path} but its scope or package does not overlap: "
+                        "not a clash, check the spelling",
+                        file=sys.stderr,
+                    )
                     continue
                 notes = [
                     f"WARN register entry {entry.get('id', '?')} has no {k} (missing, null or blank): treated as covering everything"
@@ -1005,9 +1050,10 @@ During a critical advisory ([[management/critical-vulnerability-response-program
 4. Change the statement to `under_investigation`: the finding is reported again.
 5. Change the subcomponent version to one the image does not contain: the finding is reported again. This proves a statement hides only what it names.
 6. Overlap check, with a register entry for `CVE-2099-0001` and the sample VEX file (run `python3 -I scripts/check_vex_register_overlap.py vulnerability-exceptions.yaml security/vex/payments-api.openvex.json` after each change to the entry, and check the exit code):
-   - `scope: "registry.example.com/other-org/billing@sha256:*"` with `package: libexample`: exit 0, because the same CVE in a different scope is not a conflict.
+   - `scope: "registry.example.com/other-org/billing@sha256:*"` with `package: libexample`: exit 0, because the same CVE in a different scope is not a conflict. When the CVE matches but the scope or the package does not overlap, a `WARN ... does not overlap: not a clash, check the spelling` line goes to stderr, so a mistyped scope is visible; the exit code stays 0.
    - `scope: "registry.example.com/acme-prod/payments-api@sha256:*"` with `package: libexample`: exit 1 and a `CLASH` line, same CVE, scope and package.
-   - Same scope with `package: libother`: exit 0, the statement's subcomponent is another package.
+   - Same scope with `package: libother`: exit 0 with a `WARN` line, the statement's subcomponent is another package.
+   - A near miss in spelling still clashes: `package: LibExample`, `package: libexample@1.2.3-1` and `package: pkg:deb/debian/LibExample` (case is ignored, an `@version` and a `pkg:type/` prefix are stripped), `scope: "Registry.Example.com/acme-prod/payments-api"` (the registry host is compared without regard to case; the path is not) and `scope: payments-api` (a scope without a `/` is compared with the last segment of the repository, so `payments-api@sha256:*` works too) each give exit 1 and a `CLASH` line.
    - No `scope` key: exit 1, a `CLASH` line and a `WARN ... has no scope` line. A `scope` of only spaces (`"   "`) or `null` does the same, and so does a blank `package` (`has no package`). A scope or package with spaces around it, such as `"  registry.example.com/acme-prod/payments-api@sha256:*  "`, is matched as if it had none.
    - `finding: 12345`, `finding: [CVE-2099-0001]` or `finding: true` (not a string): exit 2 and `needs a 'finding' that is a non-blank string`, no traceback.
    - A `not_affected` or `fixed` statement whose product, or one of its subcomponents, has no `@id`, an empty one or one of only spaces: exit 2 and `each product must be an object with a non-empty string '@id'`.
@@ -1083,7 +1129,7 @@ During a critical advisory ([[management/critical-vulnerability-response-program
 
 ### What was and was not checked
 
-Checked on 2026-12-08 by reading the sources linked above (the Trivy, OpenVEX, vexctl, CycloneDX and Grype material from the projects' default branches, the GitLab keywords from GitLab's documentation source). Run: `check-vex.sh`, `check-vex-version.sh` (in a throw-away Git repository; re-run on 2026-12-09 after the third change, which also compares with the target tip. Reproduced first against the earlier script: two merge requests that both raised `version` from 1 to 2, the first merged, and the second printed `OK` (exit 0, expected 1). Then fixed, the script re-extracted from this note and re-run: that race now exits 1 with the rebase message, the same race with the second raised to 3 or 4 exits 0, a branch equal to the new tip exits 1, two merge requests adding the same new file at 1 exit 1 (0 once the second is raised to 2), a target tip with a non-integer `version` exits 2, a target that deleted the file exits 0, and the earlier cases below (new file, unchanged, same version, raised, shallow clone, target raised while the branch did not touch the file, the bad `version` and bad base-ref cases) gave the same exit codes; this checks the script against a local bare repository only, not a GitLab merge request pipeline, a protected branch or a merge train. Earlier on 2026-12-09, after it was changed to compare with the merge base: a target that raised the version after the branch started, a changed file with and without a raised version, a shallow clone without the merge base, which exits 2, and the bad `version` and bad base-ref cases again), `bind-vex.sh`, `check_vex_register_overlap.py` (re-run on 2026-12-09 after the second review found that scope and package were matched against different products of one statement. Reproduced first against the earlier script: a statement with product A and `liba` plus product B and `libb` falsely clashed with an entry for scope A and package `libb` (exit 1, expected 0), and a product with no subcomponents did not cover every package when another product of the statement listed some (exit 0, expected 1). Then fixed by matching both against the same product, and re-run on the re-extracted script: the false-clash case now exits 0, its mirror (scope B, package `liba`) exits 0, the real clashes exit 1, a bare product covers every package (exit 1), an empty `subcomponents` list covers every package, a missing scope or package exits 1 with its `WARN`, and a statement with no products clashes only with an entry that has no scope; the earlier cases (different scope 0, same scope and package 1, another package 0, no scope 1 with a `WARN`, a tag in the scope, a digest-bound document, an alias, a lower-case CVE, an empty register and the three input errors) gave identical output and exit codes before and after the change; the new validation step 7 was run with `jq`-built two-product and no-subcomponent copies of the sample. Earlier re-runs on 2026-12-09, after the scope and package matching was added: different scope, same scope and package, same scope with another package, a missing scope, a tag in the scope, a digest-bound document and an empty register; re-run again after the case-insensitive and alias matching and the input checks were added, with a lower-case CVE, an alias-only clash, and a register that is a list, has a non-list `exceptions`, or has an entry without `finding`, each exiting 2 with one message and no traceback; then again with a `vulnerability` that is a string, `products` that is a string, a product that is a string or has a non-string `@id`, `subcomponents` that is a string, and a register `scope` or `package` that is a list or a number, each exiting 2 with one message), the CycloneDX `jq` filter with its wrapper, and the date-rebasing command, against the sample files in this note only (the CycloneDX wrapper also against `{}`, a missing file, invalid JSON, an empty file and a whitespace-only file, where it fails with exit 2, and against a future `lastUpdated`, which it reports; `check-vex.sh` also with statement timestamps removed, to exercise the fallback to the document timestamp, and with the hostile variants listed in the table above: a decimal or out-of-range `version`, an empty file, `statements`, `products` or `vulnerability` of the wrong JSON type (exit 1 with a `FAIL` line after the `jq` error), an empty expected-repository argument, a `repository_url` in the fragment, repeated or percent-encoded, and a bad alias). `check_vex_register_overlap.py` was run again on 2026-12-09 after the third review, each case reproduced first against the earlier script and then fixed and re-run on the re-extracted one: a register `finding` that is a number, a list or a boolean was turned into text, matched nothing and exited 0, and now exits 2; a `scope` or `package` of only spaces counted as a real value that matched nothing, so a real clash exited 0, and now counts as left out (exit 1 with the `WARN`); a scope or package with spaces around it did not match (exit 0) and now does (exit 1); a `not_affected` statement whose product or subcomponent had no `@id`, an empty one or one of only spaces was accepted (exit 0, or a clash against an empty name) and now exits 2; a register that is not UTF-8, a register nested 100000 levels and a VEX file nested 100000 levels gave a traceback (exit 1) and now give one `cannot read` line and exit 2. Every other case of validation steps 6 and 7, with the two-product and no-subcomponent copies made with `mktemp` and `del()` run on the two-product copy, gave the same exit codes and the same output as before, apart from the reworded `WARN` text. The Grype `vex-add` behaviour and the Trivy and go-vex purl handling were read from source (`root.go`, `grype/vex/openvex/implementation.go`, `grype/vex/status/status.go`, Trivy's VEX pages, go-vex `PurlMatches`), not run.
+Checked on 2026-12-08 by reading the sources linked above (the Trivy, OpenVEX, vexctl, CycloneDX and Grype material from the projects' default branches, the GitLab keywords from GitLab's documentation source). Run: `check-vex.sh`, `check-vex-version.sh` (in a throw-away Git repository; re-run on 2026-12-09 once it also compared with the target tip. Reproduced first against the earlier script: two merge requests that both raised `version` from 1 to 2, the first merged, and the second printed `OK` (exit 0, expected 1). Then fixed, the script re-extracted from this note and re-run: that race now exits 1 with the rebase message, the same race with the second raised to 3 or 4 exits 0, a branch equal to the new tip exits 1, two merge requests adding the same new file at 1 exit 1 (0 once the second is raised to 2), a target tip with a non-integer `version` exits 2, a target that deleted the file exits 0, and the earlier cases below (new file, unchanged, same version, raised, shallow clone, target raised while the branch did not touch the file, the bad `version` and bad base-ref cases) gave the same exit codes; earlier on 2026-12-09, once it compared with the merge base: a target that raised the version after the branch started, a changed file with and without a raised version, a shallow clone without the merge base, which exits 2, and the bad `version` and bad base-ref cases again. Re-run on 2026-12-11 after the path lookup was changed: a changed file with its version left at 1 and the path written as absolute, `//`, `..`, a symlink, or relative to a subdirectory printed `OK ... is new on this branch` (exit 0, expected 1) against the earlier script, and now exits 1 like the plain and `./` spellings; an untracked file and a file outside the repository exit 2; a changed `q[1].json` with its version left at 1, with `q1.json` also tracked, printed `OK ... is new on this branch` (exit 0, expected 1) against the earlier script and now exits 1; the unchanged, raised, new-file and race cases gave the same results before and after. This checks the script against local repositories only, not a GitLab merge request pipeline, a protected branch or a merge train), `bind-vex.sh` (run on 2026-12-11 against a zero-byte source, a JSON array, a JSON string and invalid JSON, which now all exit 2 with no output, where the zero-byte file earlier exited 0 with an empty output; the sample with the all-zero digest gave byte-identical output before and after), `check_vex_register_overlap.py` (re-run on 2026-12-09 once scope and package were matched against the same product. Reproduced first against the earlier script: a statement with product A and `liba` plus product B and `libb` falsely clashed with an entry for scope A and package `libb` (exit 1, expected 0), and a product with no subcomponents did not cover every package when another product of the statement listed some (exit 0, expected 1). Then fixed by matching both against the same product, and re-run on the re-extracted script: the false-clash case now exits 0, its mirror (scope B, package `liba`) exits 0, the real clashes exit 1, a bare product covers every package (exit 1), an empty `subcomponents` list covers every package, a missing scope or package exits 1 with its `WARN`, and a statement with no products clashes only with an entry that has no scope; the earlier cases (different scope 0, same scope and package 1, another package 0, no scope 1 with a `WARN`, a tag in the scope, a digest-bound document, an alias, a lower-case CVE, an empty register and the three input errors) gave identical output and exit codes before and after the change; validation step 7 was run with `jq`-built two-product and no-subcomponent copies of the sample. Also on 2026-12-09, after the scope and package matching was added: different scope, same scope and package, same scope with another package, a missing scope, a tag in the scope, a digest-bound document and an empty register; then with the case-insensitive CVE and alias matching and the input checks, with a lower-case CVE, an alias-only clash, and a register that is a list, has a non-list `exceptions`, or has an entry without `finding`, each exiting 2 with one message and no traceback; then with a `vulnerability` that is a string, `products` that is a string, a product that is a string or has a non-string `@id`, `subcomponents` that is a string, and a register `scope` or `package` that is a list or a number, each exiting 2 with one message. Run again on 2026-12-09, each case reproduced first against the earlier script and then fixed and re-run on the re-extracted one: a register `finding` that is a number, a list or a boolean was turned into text, matched nothing and exited 0, and now exits 2; a `scope` or `package` of only spaces counted as a real value that matched nothing, so a real clash exited 0, and now counts as left out (exit 1 with the `WARN`); a scope or package with spaces around it did not match (exit 0) and now does (exit 1); a `not_affected` statement whose product or subcomponent had no `@id`, an empty one or one of only spaces was accepted (exit 0, or a clash against an empty name) and now exits 2; a register that is not UTF-8, a register nested 100000 levels and a VEX file nested 100000 levels gave a traceback (exit 1) and now give one `cannot read` line and exit 2. Run on 2026-12-11 against the earlier script and the new one: a register `package` of `LibExample`, `libexample@1.2.3-1`, `pkg:deb/debian/libexample@1.2.3-1` or `pkg:deb/debian/LibExample`, a scope with the registry host as `Registry.Example.com`, and a scope of `payments-api` or `payments-api@sha256:*` all exited 0 with no message before and exit 1 with a `CLASH` line now; a different path case (`Acme-Prod`), a different scope and a different package still exit 0, now with a `WARN` line; a different CVE prints nothing; the exact spelling, the missing scope and package, the `*` and `registry.example.com*` globs, the two-product and no-subcomponent copies of validation step 7 and the two input errors tried gave the same exit codes as before), the CycloneDX `jq` filter with its wrapper, and the date-rebasing command, against the sample files in this note only (the CycloneDX wrapper also against `{}`, a missing file, invalid JSON, an empty file and a whitespace-only file, where it fails with exit 2, and against a future `lastUpdated`, which it reports; `check-vex.sh` also with statement timestamps removed, to exercise the fallback to the document timestamp, and with the hostile variants listed in the table above: a decimal or out-of-range `version`, an empty file, `statements`, `products` or `vulnerability` of the wrong JSON type (exit 1 with a `FAIL` line after the `jq` error), an empty expected-repository argument, a `repository_url` in the fragment, repeated or percent-encoded, and a bad alias; on 2026-12-11 also `max-days` of `100000`, `12345678901234567890` and `abc`, which now exit 2 with one message (the 20-digit value earlier produced a negative limit), while `007`, `90`, `99999` and an empty value gave the same results as before). The Grype `vex-add` behaviour and the Trivy and go-vex purl handling were read from source (`root.go`, `grype/vex/openvex/implementation.go`, `grype/vex/status/status.go`, Trivy's VEX pages, go-vex `PurlMatches`), not run.
 
 Not checked, and not run:
 

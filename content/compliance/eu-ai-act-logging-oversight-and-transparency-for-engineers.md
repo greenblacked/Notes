@@ -12,7 +12,7 @@ tags:
   - gitlab-ci
   - observability
 created: 2026-12-07
-modified: 2026-12-08
+modified: 2026-12-11
 draft: false
 ---
 
@@ -322,8 +322,8 @@ stages: [test]
 
 ai-disclosure-check:
   stage: test
-  # Use a currently supported Alpine branch (check the Alpine releases page) and pin it by digest.
-  image: alpine:3.23
+  # Use a currently supported Alpine branch (check the Alpine releases page) and pin it by digest: replace <digest> with the digest of the tag you have reviewed.
+  image: alpine:3.23@sha256:<digest>
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
@@ -399,7 +399,7 @@ Primary sources below were read on 2026-12-08 (EUR-Lex and the Commission's digi
 - [EUR-Lex, consolidated text as at 27 July 2026](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02024R1689-20260727): the Act as amended by the Omnibus (Articles 4, 50(7), 111 and 113 differ from the original; Articles 12, 14, 19, 26 and 73 are identical); documentation only, no legal effect.
 - [EUR-Lex, Regulation (EU) 2026/1744](https://eur-lex.europa.eu/eli/reg/2026/1744/oj): the Digital Omnibus on AI, read 2026-12-08: dated 8 July 2026, OJ L 24.7.2026, in force 27 July 2026 (Art 4); Article 1 points (5) (Art 4), (20) (Art 50(7)), (38) (Art 99), (39) (Art 111) and (40) (Art 113).
 - [Commission opinion on the Code of Practice on Transparency of AI-generated Content](https://digital-strategy.ec.europa.eu/en/library/commission-opinion-assessment-code-practice-transparency-ai-generated-content) and the Commission's [Code of Practice](https://digital-strategy.ec.europa.eu/en/policies/code-practice-ai-generated-content) and [Article 50 guidelines](https://digital-strategy.ec.europa.eu/en/library/guidelines-transparency-obligations-providers-and-deployers-ai-systems) pages, read 2026-12-08.
-- Superseded by the EUR-Lex text above (host unreachable on 2026-12-08): AI Act Service Desk pages for [Article 113](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-113), [Article 101](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-101), [Article 19](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-19), [Article 26](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-26) and [Article 14](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-14): staged dates, fines, log retention, deployer duties and oversight measures (snippets only).
+- Superseded by the EUR-Lex text above (host could not be reached from the network this note was written on, 2026-12-08): AI Act Service Desk pages for [Article 113](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-113), [Article 101](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-101), [Article 19](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-19), [Article 26](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-26) and [Article 14](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-14): staged dates, fines, log retention, deployer duties and oversight measures (snippets only).
 - [White & Case on the AI Omnibus entering into force](https://www.whitecase.com/insight-alert/eu-ai-omnibus-enters-force-amending-ai-act): new Annex III and Annex I dates (snippet only).
 - [Cooley on the AI Omnibus](https://cdp.cooley.com/digital-ai-omnibus-delays-key-deadlines-introduces-new-rules/): Article 50(1) and 50(4) not deferred (snippet only).
 - [European Commission, Code of Practice on AI-generated content](https://digital-strategy.ec.europa.eu/en/policies/code-practice-ai-generated-content) and [Jones Day on the final Code of Practice](https://www.jonesday.com/en/insights/2026/06/european-commission-publishes-final-code-of-practice-on-marking-and-labelling-aigenerated-content): final Code on marking and labelling, June 2026, and reliance on it only once assessed positively (snippets only).

@@ -10,7 +10,7 @@ tags:
   - gke
   - gitlab-ci
 created: 2026-12-07
-modified: 2026-12-08
+modified: 2026-12-11
 draft: false
 ---
 
@@ -20,7 +20,7 @@ The NIST AI Risk Management Framework (AI RMF) is voluntary guidance, not a law 
 > These notes are general engineering guidance. Your auditor, assessor or legal counsel decides what satisfies a control or an obligation. The AI RMF is voluntary; following it does not demonstrate compliance with any law or standard, and this note makes no such claim.
 
 > [!info] Scope and verification
-> Written 2026-12-07 from secondary search results only. The primary NIST pages and PDFs could not be fetched, and a second attempt on 2026-12-08 failed the same way (the proxy refused nist.gov, nvlpubs.nist.gov, airc.nist.gov and csrc.nist.gov), so every NIST statement below is still a summary to be confirmed against the official source. Only the GitLab and gcloud details of the CI example were checked on 2026-12-08 (see Verification status). Publication dates, revision status and counts are time-sensitive: check nist.gov and the NIST AI Resource Center before you cite them. See Verification status. This note is unrated: no evidence level is claimed.
+> Written 2026-12-07 from secondary search results only. The primary NIST pages and PDFs could not be fetched, and a second attempt on 2026-12-08 failed the same way (nist.gov, nvlpubs.nist.gov, airc.nist.gov and csrc.nist.gov could not be reached from the network this note was written on), so every NIST statement below is still a summary to be confirmed against the official source. Only the GitLab and gcloud details of the CI example were checked on 2026-12-08 (see Verification status). Publication dates, revision status and counts are time-sensitive: check nist.gov and the NIST AI Resource Center before you cite them. See Verification status. This note is unrated: no evidence level is claimed.
 
 ## What this note adds
 
@@ -185,11 +185,16 @@ collect-ai-evidence:
       aud: https://iam.googleapis.com/projects/123456789/locations/global/workloadIdentityPools/gitlab/providers/gitlab # change: the audience of your Workload Identity Pool provider
   before_script:
     # Authenticate with Workload Identity Federation: no key file. Build the credential config from the ID token.
-    - echo "$GCP_ID_TOKEN" > "$CI_PROJECT_DIR/.gcp-id-token"
-    - gcloud iam workload-identity-pools create-cred-config "$WIF_PROVIDER" --service-account="$WIF_SERVICE_ACCOUNT" --credential-source-file="$CI_PROJECT_DIR/.gcp-id-token" --output-file="$CI_PROJECT_DIR/.gcp-cred.json"
-    - gcloud auth login --cred-file="$CI_PROJECT_DIR/.gcp-cred.json" --quiet
+    # Keep the token and credential config out of the checkout, readable only by the job user, and delete them in after_script.
+    - umask 077
+    - cred_dir="$(mktemp -d "${CI_BUILDS_DIR}/gcp-cred-${CI_JOB_ID}.XXXXXX")"
+    - printf '%s' "$GCP_ID_TOKEN" > "${cred_dir}/id_token.jwt"
+    - gcloud iam workload-identity-pools create-cred-config "$WIF_PROVIDER" --service-account="$WIF_SERVICE_ACCOUNT" --credential-source-file="${cred_dir}/id_token.jwt" --output-file="${cred_dir}/cred.json"
+    - gcloud auth login --cred-file="${cred_dir}/cred.json" --quiet
   script:
     - bash scripts/collect-ai-rmf-evidence.sh
+  after_script:
+    - rm -rf "${CI_BUILDS_DIR}/gcp-cred-${CI_JOB_ID}."*
   artifacts:
     access: developer
     paths:
@@ -201,6 +206,7 @@ Notes on this job:
 
 - `PROJECT_ID`, `CLUSTER`, `REGION` and `AI_NAMESPACES` are plain CI/CD variables, not secrets. The image is a literal in the YAML, not a variable, so nobody can swap it without a reviewed change.
 - The `id_tokens` block and the `gcloud iam workload-identity-pools create-cred-config` step are how the job authenticates without a key file; the audience, provider and service account values are yours. The flags were checked on 2026-12-08: `gcloud` 570.0.0 help output shows `create-cred-config` taking the provider's fully qualified identifier as its positional argument, with `--service-account`, `--credential-source-file` and `--output-file`, and `gcloud auth login --cred-file`; the [GitLab reference](https://docs.gitlab.com/ci/yaml/) shows `id_tokens:` with a required `aud`. Check the Google Cloud Workload Identity Federation documentation for your version. Bind the provider's attribute condition to this project's path and to protected refs, so a pipeline on an unprotected branch cannot get the credential: the [GitLab ID token documentation](https://docs.gitlab.com/ci/secrets/id_token_authentication/) lists `ref_protected` as a claim that is always present (`true` if the Git ref is protected, `false` otherwise; its example shows the value as the string `"false"`).
+- The ID token and the credential config are written under `umask 077` into a `mktemp -d` directory outside the checkout, and `after_script` removes it even when the job fails, so the token cannot land in the artifacts or be read by another user of the runner.
 - Least privilege: in Google Cloud IAM the service account gets only what `get-credentials` needs on the cluster (for example `roles/container.clusterViewer` on the cluster's project), not a project-wide viewer role. In the cluster, bind that identity to a ClusterRole with only `get` and `list` on `deployments` and `statefulsets` in the `apps` API group, and no access to Secrets.
 - `access: developer` keeps the workload inventory away from everyone who can only view pipelines. The [GitLab reference](https://docs.gitlab.com/ci/yaml/) lists `artifacts:access` (values `all`, `developer`, `maintainer`, `none`) and says it affects UI and API access only; it supersedes `artifacts:public`. The first GitLab version with the `developer` value was not checked, so confirm it for yours. `CI_COMMIT_REF_PROTECTED` in the `rules:` line is a documented predefined variable. Alternatively publish to the evidence store described in [[ai-audit-evidence-pack]].
 - Keep retention in line with [[audit-evidence-collection-and-retention]]. Replace `400 days` with the period your policy sets.
@@ -251,8 +257,8 @@ This note is unrated: it declares no evidence level, because no primary NIST pag
 
 ### Not verified
 
-- Every NIST statement above rests on search summaries. The primary NIST pages and PDFs were unreachable from the research session, so none was read directly.
-- A re-check on 2026-12-07 tried the primary sources again: the AI 100-1 and AI 600-1 PDFs on nvlpubs.nist.gov, the AI RMF overview and FAQ pages on www.nist.gov, the Playbook on airc.nist.gov and the NIST IR 8596 page on csrc.nist.gov. None could be reached (name resolution failed). On 2026-12-08 the same hosts, doi.org and the NIST GitHub organisation were tried again and refused by the session proxy, and no reachable mirror of the NIST text was found, so no NIST claim in this note was confirmed or corrected.
+- Every NIST statement above rests on search summaries. The primary NIST pages and PDFs could not be reached from the network this note was written on, so none was read directly.
+- A re-check on 2026-12-07 tried the primary sources again: the AI 100-1 and AI 600-1 PDFs on nvlpubs.nist.gov, the AI RMF overview and FAQ pages on www.nist.gov, the Playbook on airc.nist.gov and the NIST IR 8596 page on csrc.nist.gov. None could be reached (name resolution failed). On 2026-12-08 the same hosts, doi.org and the NIST GitHub organisation were tried again and could not be reached from the network this note was written on, and no reachable mirror of the NIST text was found, so no NIST claim in this note was confirmed or corrected.
 - The exact AI RMF 1.0 publication day (26 January 2023) and the AI 600-1 release day (26 July 2024); confirm the cover dates on the PDFs before citing.
 - That an April 2024 initial public draft of AI 600-1 exists and how its wording and numbering differ from the final.
 - The Core structure as described here (GOVERN, MAP, MEASURE and MANAGE, each split into categories and subcategories) and the review cadence statement (formal community input no later than 2028); neither was checked against the AI 100-1 text.

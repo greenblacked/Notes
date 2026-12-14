@@ -8,7 +8,7 @@ tags:
   - audit
   - security
 created: 2026-12-07
-modified: 2026-12-08
+modified: 2026-12-11
 draft: false
 ---
 
@@ -135,7 +135,8 @@ Data Access audit logs for Vertex AI must be enabled first; without them the que
 ```yaml title=".gitlab-ci.yml (fragment)"
 ai-release-gate:
   stage: test
-  image: python:3.12-slim
+  # Production pins the image by digest: replace <digest> with the digest of the tag you have reviewed.
+  image: python:3.12-slim@sha256:<digest>
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
@@ -222,9 +223,9 @@ This note is unrated: it declares no evidence level. The items under Seen in sea
 - [NIST AI RMF to ISO/IEC 42001 crosswalk](https://airc.nist.gov/docs/NIST_AI_RMF_to_ISO_IEC_42001_Crosswalk.pdf): crosswalk exists and is built against a draft text; seen 2026-12-07 in search results only.
 - [Advisera on integrating ISO 42001 and ISO 27001](https://advisera.com/articles/how-to-integrate-iso-42001-iso-27001/): shared clause structure, no one-to-one control mapping; seen 2026-12-07 in search results only.
 - [Cloud Security Alliance on the ISO 42001 certification process](https://cloudsecurityalliance.org/articles/what-to-expect-in-the-iso-42001-certification-process): three-year certification cycle; seen 2026-12-07 in search results only.
-- [BSI press release on UKAS and RvA accreditation](https://www.bsigroup.com/en-GB/insights-and-media/media-centre/press-releases/2025/november/bsi-becomes-the-first-certification-body-accredited-by-ukas-and-rva-to-deliver-certification-for-isoiec-42001/): BSI accredited by UKAS and RvA for ISO/IEC 42001, November 2025 per the URL; seen 2026-12-07 in search results only, page unreachable.
-- [BSI press release on ANAB accreditation](https://www.bsigroup.com/en-GB/insights-and-media/media-centre/press-releases/2026/march/bsi-secures-anab-accreditation-to-certify-isoiec-42001/): BSI accredited by ANAB for ISO/IEC 42001, March 2026 per the URL; seen 2026-12-07 in search results only, page unreachable.
-- [BSI product page for ISO/IEC 42001](https://knowledge.bsigroup.com/products/information-technology-artificial-intelligence-management-system-1): no technical differences between BS ISO/IEC 42001:2023 and BS EN ISO/IEC 42001:2026, corrigendum of 31 March 2026; seen 2026-12-07 as a search snippet only, page unreachable.
+- [BSI press release on UKAS and RvA accreditation](https://www.bsigroup.com/en-GB/insights-and-media/media-centre/press-releases/2025/november/bsi-becomes-the-first-certification-body-accredited-by-ukas-and-rva-to-deliver-certification-for-isoiec-42001/): BSI accredited by UKAS and RvA for ISO/IEC 42001, November 2025 per the URL; seen 2026-12-07 in search results only, page could not be reached from the network this note was written on.
+- [BSI press release on ANAB accreditation](https://www.bsigroup.com/en-GB/insights-and-media/media-centre/press-releases/2026/march/bsi-secures-anab-accreditation-to-certify-isoiec-42001/): BSI accredited by ANAB for ISO/IEC 42001, March 2026 per the URL; seen 2026-12-07 in search results only, page could not be reached from the network this note was written on.
+- [BSI product page for ISO/IEC 42001](https://knowledge.bsigroup.com/products/information-technology-artificial-intelligence-management-system-1): no technical differences between BS ISO/IEC 42001:2023 and BS EN ISO/IEC 42001:2026, corrigendum of 31 March 2026; seen 2026-12-07 as a search snippet only, page could not be reached from the network this note was written on.
 - [European Commission FAQ on AI Act standardisation](https://digital-strategy.ec.europa.eu/en/faqs/understanding-standardisation-ai-act): read in full on 2026-12-08 (page last updated 10 March 2026). ISO/IEC 42001:2023 goals and definitions are not aligned with the AI Act quality management system and the Commission requested a new standard; harmonised standards need an Official Journal reference; the first are expected from CEN and CENELEC in 2026. It does not mention prEN 18286.
 - [GitLab CI/CD YAML reference](https://docs.gitlab.com/ci/yaml/): read 2026-12-08 for `artifacts:access`, `artifacts:expire_in`, `id_tokens` (required `aud`) and `stages`.
 
@@ -241,7 +242,7 @@ This note is unrated: it declares no evidence level. The items under Seen in sea
 - Current accreditation status of any certification body, and the number of accredited bodies.
 - Whether the 2026 European and UK editions differ technically from the 2023 text.
 - The NIST crosswalk contents against the final text.
-- The gcloud and kubectl commands and the CI fragment were not run; flag names, role names and audit-log availability should be checked against current documentation, and the scripts named in the CI fragment are placeholders. Checked on 2026-12-08: the GitLab reference confirms `artifacts:access` (`developer` is a supported value), the superseded `artifacts:public`, the required `aud` under `id_tokens:` and the `expire_in` duration forms; `gcloud` 570.0.0 help output (offline) shows `gcloud asset analyze-iam-policy` with `--project`, `--full-resource-name` and `--permissions`, and `gcloud logging read` with `--freshness` and `--limit`. Still not checked: the `logName:` substring filter, that Data Access audit logs must be enabled for Vertex AI, the collector roles (`roles/iam.securityReviewer`, `roles/logging.privateLogViewer`, Kubernetes `view`), and the first GitLab version that supports `artifacts:access: developer`; docs.cloud.google.com was unreachable.
+- The gcloud and kubectl commands and the CI fragment were not run; flag names, role names and audit-log availability should be checked against current documentation, and the scripts named in the CI fragment are placeholders. Checked on 2026-12-08: the GitLab reference confirms `artifacts:access` (`developer` is a supported value), the superseded `artifacts:public`, the required `aud` under `id_tokens:` and the `expire_in` duration forms; `gcloud` 570.0.0 help output (offline) shows `gcloud asset analyze-iam-policy` with `--project`, `--full-resource-name` and `--permissions`, and `gcloud logging read` with `--freshness` and `--limit`. Still not checked: the `logName:` substring filter, that Data Access audit logs must be enabled for Vertex AI, the collector roles (`roles/iam.securityReviewer`, `roles/logging.privateLogViewer`, Kubernetes `view`), and the first GitLab version that supports `artifacts:access: developer`; docs.cloud.google.com could not be reached from the network this note was written on.
 
 ## Related
 
