@@ -7,14 +7,14 @@ tags:
   - gitops
   - reliability
 created: 2026-12-04
-modified: 2026-12-04
+modified: 2026-12-14
 draft: false
 ---
 
 > [!info] Level: middle | Time: about 4 h | You need: [[learn/automating-a-boring-task-safely|Career 41: Deciding whether to automate a repetitive task, and doing it safely]] and [[learn/git-merge-rebase-and-undo|Git 02: Merge, rebase, conflicts and undoing mistakes]] | Lab: any Linux or macOS machine with Python 3.11 or newer and git; standard library only, no cluster, no cloud, no network, no packages
 
 > [!info] What was run, and what only read
-> The script and the unit tests on this page were run on 2026-12-03 in a Linux sandbox with Python 3.13, git 2.43.0 and GNU diffutils 3.10. The shell blocks of exercises 1 to 12 were extracted from this page and run in order under bash, and the outputs below are copied from those runs with temporary paths shortened to `/tmp/tmp.XXXXXX`. The ninth test and the symlink guard in `remove_file` were added and re-run on 2026-12-04 after a review caught the prune bug; the exercise outputs were not re-copied after that change. Commit hashes depend on your clock and will differ, so treat them as illustrative; the sha256 values of the file contents will match if you type the files exactly. Not run: any zsh session (zsh was not installed, and the shell lines are plain POSIX-style constructs, so confirm in your own terminal), macOS, and Python 3.11 or 3.12 specifically. Not verified: how `fcntl.flock` behaves on a network filesystem, what your filesystem does after a power cut, and how any real controller schedules its work. There is no `kubectl` or `helm` here, so the `kind-lab` context rule does not apply.
+> The script and the unit tests on this page were run on 2026-12-03 in a Linux sandbox with Python 3.13, git 2.43.0 and GNU diffutils 3.10. The shell blocks of exercises 1 to 12 were extracted from this page and run in order under bash, and the outputs below are copied from those runs with temporary paths shortened to `/tmp/tmp.XXXXXX`. The ninth test and the symlink guard in `remove_file` were added and re-run on 2026-12-04 after a review caught the prune bug, and the tenth test and the check that the repository and the target directory do not contain each other were added and re-run on 2026-12-14; the exercise outputs were not re-copied after that change. Commit hashes depend on your clock and will differ, so treat them as illustrative; the sha256 values of the file contents will match if you type the files exactly. Not run: any zsh session (zsh was not installed, and the shell lines are plain POSIX-style constructs, so confirm in your own terminal), macOS, and Python 3.11 or 3.12 specifically. Not verified: how `fcntl.flock` behaves on a network filesystem, what your filesystem does after a power cut, and how any real controller schedules its work. There is no `kubectl` or `helm` here, so the `kind-lab` context rule does not apply.
 
 > [!warning] Scratch directory only
 > The lab lives under one `mktemp -d` directory and the tool refuses to start unless three environment variables name existing directories, with no defaults. Never point `RECONCILE_ACTUAL` at a real configuration directory. The prune step deletes files, and the only protection is the ownership record you build in this lesson.
@@ -247,6 +247,8 @@ Run these in Lab A, in one terminal, in order. Everything is bounded: no step lo
                raise Refused(f"{name} is not a directory: {path}")
        if state == actual or state.is_relative_to(actual) or actual.is_relative_to(state):
            raise Refused("RECONCILE_STATE and RECONCILE_ACTUAL must not contain each other")
+       if repo == actual or repo.is_relative_to(actual) or actual.is_relative_to(repo):
+           raise Refused("RECONCILE_REPO and RECONCILE_ACTUAL must not contain each other")
        return Config(repo, actual, state)
 
 
@@ -623,6 +625,12 @@ Run these in Lab A, in one terminal, in order. Everything is bounded: no step lo
        def test_missing_environment_is_refused(self) -> None:
            self.assertEqual(reconcile.main(["plan", "--rev", "main"], {}), reconcile.EX_REFUSED)
 
+       def test_target_inside_the_repository_is_refused(self) -> None:
+           rev = self.commit({"a.yaml": "a\n"})
+           env = dict(self.env, RECONCILE_ACTUAL=str(self.repo))
+           self.assertEqual(reconcile.main(["apply", "--rev", rev], env), reconcile.EX_REFUSED)
+           self.assertFalse((self.repo / "a.yaml").exists())
+
 
    if __name__ == "__main__":
        unittest.main()
@@ -634,7 +642,7 @@ Run these in Lab A, in one terminal, in order. Everything is bounded: no step lo
 
    ```text
    ----------------------------------------------------------------------
-   Ran 9 tests in 0.653s
+   Ran 10 tests in 0.653s
 
    OK
    ```
