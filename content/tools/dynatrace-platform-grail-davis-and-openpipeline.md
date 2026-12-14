@@ -112,7 +112,7 @@ In SaaS environments the platform ships apps such as Notebooks, Dashboards, Logs
 
 - The Clouds app needs DPS.
 - The new Kubernetes app needs the latest platform on Grail and AppEngine, and DPS with the Kubernetes Platform Monitoring capability.
-- Services and Smartscape can be scoped with segments, which is the feature to look at when a team should see only its own part of the estate.
+- Services and Smartscape can be scoped with segments, which is the feature to look at when a team should see its own part of the estate by default. Segments are filters, not an access boundary: users can change or remove them and still see whatever their IAM policies allow. Restricting a team to its own data takes separately configured IAM policies (see the segments documentation, which makes the same distinction).
 
 Smartscape is the topology model Davis uses for causal analysis. A service that is not instrumented is probably missing from that model, so expect a weaker causal answer for a problem that crosses it. Whether a new Distributed Tracing app exists was not confirmed. For how tracing backends compare on GKE, see [[tempo-vs-jaeger-vs-cloud-trace]].
 
