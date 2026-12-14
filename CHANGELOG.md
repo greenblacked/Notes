@@ -9,8 +9,14 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 ### Added
 
 - **Two Dynatrace notes in Tools, and a `dynatrace` tag.** One covers the current platform from an operator's side (Grail and DQL, bucket retention, Davis AI, OpenPipeline, Workflows, the built-in apps, migration from classic, the DPS licensing model, dtctl and dt-app) with operating advice on query cost and workflow permissions. The other covers the Dynatrace Operator and DynaKube modes, runtime vulnerability analytics, Kubernetes security posture management, OpenTelemetry and the Terraform provider, with a comparison against the GKE-native and Prometheus stack. Both are unrated: they were checked against search summaries only, not the documentation pages, and each lists what was not verified. The tag is added to the Platform row of the taxonomy in Writing notes.
+- **Eight more management notes for senior and staff situations.** Stopping a project with kill criteria, performance conversations when the team are friends, an engineer who goes around the process, the probation decision after a bad hire, building a writing culture, an open source usage and licence policy, telling an engineer their project was cancelled, and protecting focus time. They are unrated.
+- **Six more optional Career lessons (Career 56 to 61).** A GitOps reconcile loop from scratch, a secret leak response drill, a tiny CI runner in Bash, HTTP caching and CDN basics, reading and writing SSH config safely, and Terraform state surgery, all in local labs. The learn path now has 43 core and 81 optional lessons.
 - **Five notes on AI and compliance.** ISO/IEC 42001 for engineering teams, a mapping of the NIST AI RMF and its Generative AI Profile to platform controls, the EU AI Act's logging, human oversight and transparency duties, GDPR for LLM and RAG pipelines, and an audit evidence pack for AI services with a CI job. They extend the control mapping for AI services, are unrated, and each lists what was not verified against official text.
 - **Four more compliance notes.** The EU Cyber Resilience Act for software producers (with a disclosure intake path, a security.txt check and an evidence checklist), VEX statements for scanner findings (reviewed, expiring OpenVEX or CycloneDX records per image digest), credential rotation evidence for audits (token, key and secret age reports with a scheduled check), and answering customer security questionnaires from an evidence-backed answer bank with a stale-answer check. All four are unrated and each lists what was not verified.
+
+### Changed
+
+- **Review fixes across the leading and learning notes.** Corrects the capability dismissal stages, the git scope of the leaver inventory script, shell portability claims, record-retention advice and several unverifiable or country-specific lines.
 
 ## [0.17.0] - 2026-12-04
 

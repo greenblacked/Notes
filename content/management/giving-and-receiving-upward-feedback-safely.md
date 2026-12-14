@@ -261,7 +261,7 @@ If any answer is shaky: "Let me take a day and come back to you on <date>."
 
 ### Loop-overdue checker
 
-A Python script that reads a list of received feedback items and flags those with no reply within a limit, so the "you said, we did" loop does not slip. It fails loudly on bad input and has no default that could point at the wrong file. It uses only the standard library and works the same on Linux and macOS. It was run on 2026-12-03 with Python 3.13, and the expected output below is from that run; it needs Python 3.11 or newer for `date.fromisoformat`.
+A Python script that reads a list of received feedback items and flags those with no reply within a limit, so the "you said, we did" loop does not slip. It fails loudly on bad input and has no default that could point at the wrong file. It uses only the standard library and works the same on Linux and macOS. It was run on 2026-12-03 with Python 3.13, and the expected output below is from that run; it needs Python 3.7 or newer (`date.fromisoformat` with YYYY-MM-DD dates).
 
 ```python title="loop-check.py"
 #!/usr/bin/env python3

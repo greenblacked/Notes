@@ -14,7 +14,7 @@ draft: false
 
 The executive wanted to know why engineering would not simply give a date for the launch, and why a number on a dashboard should decide whether it went ahead at all. Behind that sat a second question nobody said aloud: could anyone in engineering be relied on to commit to anything?
 
-The platform lead's first instinct was to answer in the language they knew. Availability target, error budget, burn rate, a chart with a line sloping towards zero. Two minutes in, the executive was looking at the clock. That is not impatience. This is someone who reads dense financial reports for a living and trusts them because they can interrogate them. What they heard was a refusal wrapped in jargon, and a refusal wrapped in jargon sounds like an excuse.
+The platform lead's first instinct was to answer in the language they knew. Availability target, error budget, burn rate, a chart with a line sloping towards zero. Two minutes in, the executive was looking at the clock. It was not impatience: this is someone who reads dense financial reports for a living and trusts them because they can interrogate them. What they heard was a refusal wrapped in jargon, and a refusal wrapped in jargon sounds like an excuse.
 
 The better move starts from what the executive is actually deciding. They are spending a launch date, a promise made to a partner and some goodwill against a level of risk to customers, and they want to know their options and who carries the downside. Everything else is vocabulary. The second half of the better move happens months earlier. The rule that links the budget to the release has to be agreed while nobody is under pressure, so that the meeting where the budget runs out is about applying something the executive helped write, not about whether engineering is being difficult. That is where the conversation is won or lost, and it is where most of this note spends its time.
 
@@ -33,7 +33,7 @@ The unit means nothing outside engineering. Nobody who does not run services has
 
 The target looks like something engineering chose, and often it was. [[standards/slo-definition-standard]] asks for the product owner to agree the target and for the SLI to be something a user would notice. A target engineering picked alone is a number the executive has no stake in, so when it blocks a launch it feels like engineering moving the goalposts.
 
-The consequence arrives as a surprise. This is the one that does the damage. An executive who first hears that a budget exists on the day it stops their launch has met the policy and the refusal in the same sentence, and they cannot separate them. Nothing the lead says about burn rates will fix that, because the problem was never comprehension. It was sequence.
+The consequence arrives as a surprise. This is the one that does the damage. An executive who first hears that a budget exists on the day it stops their launch has met the policy and the refusal in the same sentence, and they cannot separate them. Nothing the lead says about burn rates will fix that, because the problem was never comprehension but sequence.
 
 So the work splits in two. Before any pressure, agree the rule in the terms of a decision: what happens to releases at each level of remaining budget, who can change that and how. Under pressure, do not re-teach the theory. Describe what customers experienced, say what the agreed rule says, and set out the options with their costs. The SLI and burn-rate vocabulary stays available for people who ask, and most will not. The alerting that tells you the budget is going lives in [[patterns/slo-burn-rate-alerting]], and the introductory lesson is [[learn/slis-slos-and-error-budgets]].
 
@@ -55,7 +55,7 @@ In the second, the lead brought the tiers: healthy with 25 percent or more remai
 
 The third meeting was about the override. The head of product wanted a clause saying an executive could always release anyway. The lead's instinct was to refuse, because a policy with an escape hatch is a weaker policy. The lead weighed that against the realistic alternative, which was a policy nobody senior signed, and accepted a general manager's override, which diluted the policy. The lead did raise an expiry and a named risk owner, the strictest parts of the standard's exception flow, and traded them away when the head of product objected, in return for the general manager's signature on the whole policy. What was signed said only that the general manager could authorise a release in the exhausted tier. The lead left with a document they considered about two-thirds of what they had wanted.
 
-Looking back, the thing to hold on to was the expiry and a count of overrides: treat the expiry and a count of overrides as the one thing not to trade, and give up something else instead. The override was always going to be conceded. How it worked was the part worth holding.
+Looking back, the expiry and an override count were the parts not to trade; give up something else instead. The override was always going to be conceded. How it worked was the part worth holding.
 
 ### Week 0: the budget runs out
 
@@ -107,13 +107,13 @@ Launch risk went alongside, in words: what could go wrong, how bad, how soon it 
 
 The first override, for the launch, had the written record. Two more followed. One came in week 1, for a settlement-file change a partner had asked for, while the service was still in the exhausted tier. The general manager approved it in a chat thread in one line, and nobody wrote down the risk or the expiry. The second came in week 4 for a promotional feature. Checked afterwards against the dashboard, it needed no override at all, because the budget had recovered by then. Nobody had looked at the dashboard first, because asking the general manager was quicker than checking a tier.
 
-Three overrides in a quarter. None had expired, because the clause had no expiry. Only one had a record. Nobody had checked whether the second or third had cost anything. The policy was nominally in force and had quietly become a request channel to one person.
+Three overrides in a quarter. Only the first had a record, and only that record carried a lapse date; the clause itself had no expiry, so the other two never lapsed. Nobody had checked whether the second or third had cost anything. The policy was nominally in force and had quietly become a request channel to one person.
 
 ### Week 6: the quarterly review
 
 The [[quarterly-engineering-review]] fell in week 6. For the first time the reliability section carried one page: the budget over the window, the three overrides with date, requester, approver and outcome, and the incident cost in the five terms above.
 
-The general manager read the page and asked, unprompted, why there were three overrides and whether the third had been worth it. Then they asked to be told before any further override and suggested that overrides should lapse after a short period. The lead had given up exactly that clause in a meeting months earlier and got it back from the executive in a single review, because it was now their own page and their own name on it. That is the real outcome of the story. It was a change in who was asking the questions.
+The general manager read the page and asked, unprompted, why there were three overrides and whether the third had been worth it. Then they asked to be told before any further override and suggested that overrides should lapse after a short period. The lead had given up exactly that clause in a meeting months earlier and got it back from the executive in a single review, because it was now their own page and their own name on it. The real outcome was a change in who was asking the questions.
 
 ### How a safety valve became a habit, and the next revision
 
@@ -139,7 +139,7 @@ A hard release gate against an advisory budget. Engineers with an SRE background
 
 My own preference is the last row. A checkout path or an identity service deserves a gate that costs someone senior a signature to pass. An internal reporting tool does not. The mechanics of the gate belong in the standard and not in the meeting.
 
-Automatic enforcement against discretion. This is the same argument in a different place. Enforcement removes arguments and also removes context, and a rule that cannot bend gets worked around instead. Discretion keeps context and also keeps the habit I described above. What has worked for me is discretion that is visible and costs something, which means expiry, a count and a signature, not discretion that is free.
+Automatic enforcement against discretion. This is the same argument in a different place. Enforcement removes arguments and also removes context, and a rule that cannot bend gets worked around instead. Discretion keeps context and also keeps the habit I described above. I prefer discretion that is visible and costs something, which means expiry, a count and a signature, not discretion that is free.
 
 Money against user-minutes. Money is what executives are used to, and a number in their own currency gets attention quickly. It is also the figure most likely to be wrong, since revenue per minute depends on assumptions about traffic, retries and recovered purchases that engineering rarely owns. User-minutes and counts of failed attempts are honest and less vivid. I lead with impact on users, bring money in only when finance owns the assumption, and show a range. Some people with good judgement use money first and accept the risk of being wrong, because attention is scarce. I think the first time the figure is challenged and fails, it costs more than the attention gained.
 

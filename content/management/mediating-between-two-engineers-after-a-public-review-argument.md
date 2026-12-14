@@ -133,7 +133,7 @@ The one-month check-in nearly did not happen, because the dispute felt resolved 
 The case above was mutual heat: two people who both contributed, both unhappy with how the thread went, neither crossing a line that the company's code of conduct addresses. That is a management matter and you can handle it with the steps above. Stop and bring in HR when you see any of these:
 
 - Personal attacks that go beyond the work: insults about intelligence, appearance or personality.
-- Slurs, or comments about someone's gender, ethnicity, nationality, religion, age, disability, family situation or any other protected characteristic.
+- Slurs, or comments about someone's gender, ethnicity, nationality, religion, age, disability, family situation or other personal characteristics, including any protected by law where you work (HR can tell you which).
 - Harassment, intimidation or threats, public or private.
 - A pattern where one person repeatedly belittles, mocks or targets the other, who does not respond in kind. That is not mutual heat and it should not be framed as two-sided; [[managing-a-difficult-high-performer]] covers the one-sided pattern, including supporting the person on the receiving end.
 - A person telling you they feel unsafe, or someone retaliating against a person who raised a concern.
@@ -173,8 +173,9 @@ Four things to adapt. Each is for the lead's use first, and the agreement is the
 Opening: "I am speaking to both of you today, separately, about the thread
 on <MR>. I want to hear how it looked to you. I will not pass on what you say
 without asking you first, with one exception: if anything you tell me
-breaches company policy, I may need to involve HR, and I would tell you
-first."
+may breach company policy, I may need to involve HR. Where I can, I will
+tell you that I am doing so, but HR's process decides what I can say and
+when."
 
 Ask, and listen without correcting:
 1. What were you trying to achieve in the thread?
