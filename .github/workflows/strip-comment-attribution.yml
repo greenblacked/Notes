@@ -8,8 +8,11 @@ name: Strip comment attribution
 # the API, drops only the lines that match the footer patterns, and writes the comment back only
 # when something was removed. Edits made with GITHUB_TOKEN start no new workflow runs, and a
 # comment without a footer is left untouched, so the job cannot loop on its own edits.
+# zizmor flags issue_comment because it runs with a write token on the default branch. It is safe
+# here: the job has no checkout and no action, reads the comment through the API by numeric id, and
+# never uses comment text in a shell command or an expression, so there is no untrusted code path.
 on:
-  issue_comment:
+  issue_comment: # zizmor: ignore[dangerous-triggers]
     types: [created, edited]
   pull_request_review_comment:
     types: [created, edited]
