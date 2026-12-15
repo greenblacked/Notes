@@ -131,7 +131,7 @@ A timeout on a payment capture leaves a question the client cannot answer: did t
 
 Load shedding means refusing work early, with a `503` and a `Retry-After`, once in-flight work has reached what a replica can serve with good latency. Refusing at the door is cheaper than accepting, queueing and failing after the client has left. The lab's orders service has no shedding, which will show up in your findings.
 
-A PodDisruptionBudget limits voluntary disruption: drains, upgrades and autoscaler scale-downs, which ask the Eviction API for permission. It does nothing for a node crash, an out-of-memory kill, a zone outage or a Pod someone deletes directly. Replica count and spread cover those, and [[learn/kubernetes-scheduling-affinity-taints-and-draining|Kubernetes 10]] has the mechanics. Whether two replicas carry the evening peak is a measurement, and [[learn/capacity-and-load-reasoning-with-measurements|Career 20]] is about making it.
+A PodDisruptionBudget limits voluntary disruption: drains, node upgrades and Cluster Autoscaler node scale-downs, which ask the Eviction API for permission. It does nothing for a node crash, an out-of-memory kill, a zone outage or a Pod someone deletes directly, and a replica scale-down by a Deployment or HPA deletes Pods directly too, so it is not checked against the PDB. Replica count and spread cover those, and [[learn/kubernetes-scheduling-affinity-taints-and-draining|Kubernetes 10]] has the mechanics. Whether two replicas carry the evening peak is a measurement, and [[learn/capacity-and-load-reasoning-with-measurements|Career 20]] is about making it.
 
 ## Three forks with no settled answer
 
@@ -358,6 +358,7 @@ I would not run it as a substitute for talking to the owner of the dependency. I
          labels:
            app: payment
        spec:
+         automountServiceAccountToken: false
          securityContext:
            runAsNonRoot: true
            runAsUser: 10001
@@ -433,6 +434,7 @@ I would not run it as a substitute for talking to the owner of the dependency. I
          labels:
            app: orders
        spec:
+         automountServiceAccountToken: false
          securityContext:
            runAsNonRoot: true
            runAsUser: 10001
@@ -518,6 +520,7 @@ I would not run it as a substitute for talking to the owner of the dependency. I
      labels:
        app: client
    spec:
+     automountServiceAccountToken: false
      securityContext:
        runAsNonRoot: true
        runAsUser: 100

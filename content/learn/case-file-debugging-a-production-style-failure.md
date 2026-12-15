@@ -408,6 +408,7 @@ Run these in Lab B (context `kind-lab`). They are zsh-compatible, and every `kub
    >       labels:
    >         app: store
    >     spec:
+   >       automountServiceAccountToken: false
    >       terminationGracePeriodSeconds: 10
    >       containers:
    >         - name: app
@@ -496,6 +497,7 @@ Run these in Lab B (context `kind-lab`). They are zsh-compatible, and every `kub
    >       labels:
    >         app: orders
    >     spec:
+   >       automountServiceAccountToken: false
    >       terminationGracePeriodSeconds: 10
    >       containers:
    >         - name: app
@@ -579,6 +581,7 @@ Run these in Lab B (context `kind-lab`). They are zsh-compatible, and every `kub
    >       labels:
    >         app: web
    >     spec:
+   >       automountServiceAccountToken: false
    >       terminationGracePeriodSeconds: 10
    >       containers:
    >         - name: app
@@ -682,6 +685,7 @@ Run these in Lab B (context `kind-lab`). They are zsh-compatible, and every `kub
      labels:
        app: traffic
    spec:
+     automountServiceAccountToken: false
      restartPolicy: Never
      activeDeadlineSeconds: 3600
      containers:

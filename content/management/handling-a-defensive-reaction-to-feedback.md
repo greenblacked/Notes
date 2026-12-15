@@ -261,7 +261,7 @@ Next conversation: <day, time>. If something else is easier to say in
 writing, reply here and I will read it before we meet.
 ```
 
-The fourth is a small script for the log. Keep the log to one line per feedback conversation, in a private file that lives only on your machine (or wherever company policy says such notes may live), with a deletion date set when you start it, with the person's reaction labelled by what you observed (`accepted`, `argued`, `shutdown`, `agreed-quickly`) and `change_seen` set to `yes` or `no` after the follow-up. It runs under bash, and `bash reaction-summary.sh reaction-log.csv` works from zsh as well.
+The fourth is a small script for the log. Keep the log to one line per feedback conversation, only where company policy says manager notes about individuals may live (check with HR first), not on a personal device, with a deletion date set when you start it, with the person's reaction labelled by what you observed (`accepted`, `argued`, `shutdown`, `agreed-quickly`) and `change_seen` set to `yes` or `no` after the follow-up. It runs under bash, and `bash reaction-summary.sh reaction-log.csv` works from zsh as well.
 
 ```bash title="reaction-summary.sh"
 #!/usr/bin/env bash

@@ -338,11 +338,13 @@ Run these in Lab A. They are zsh and Bash compatible when pasted into a terminal
    t1="$(now)"
 
    # 2. Member list: no absolute paths, no .. components, exactly one regular file loans.db.
-   bad="$(tar -tzf "$archive" | awk '/^\// || /(^|\/)\.\.(\/|$)/' | head -n 1)"
+   # awk reads to the end and prints only the first hit, so no reader closes a pipe early
+   # (head -n 1 would, and under pipefail that kills the script with 141 and no REFUSED line).
+   members="$(tar -tzf "$archive")" || die "cannot list $archive"
+   bad="$(printf '%s\n' "$members" | awk '!f && (/^\// || /(^|\/)\.\.(\/|$)/) {print; f=1}')"
    [ -z "$bad" ] || die "archive has an unsafe member: $bad"
-   members="$(tar -tzf "$archive")"
-   [ "$members" = "loans.db" ] || die "unexpected members: $(echo "$members" | head -n 3 | tr '\n' ' ')"
-   nonreg="$(tar -tvzf "$archive" | awk 'substr($1,1,1) != "-"' | head -n 1)"
+   [ "$members" = "loans.db" ] || die "unexpected members: $(printf '%s\n' "$members" | awk 'NR<=3' | tr '\n' ' ')"
+   nonreg="$(tar -tvzf "$archive" | awk '!f && substr($1,1,1) != "-" {print; f=1}')"
    [ -z "$nonreg" ] || die "archive has a member that is not a regular file: $nonreg"
 
    # 3. Extract into the empty target only.
@@ -602,6 +604,12 @@ Run these in Lab A. They are zsh and Bash compatible when pasted into a terminal
    tar -czf "${WORK:?run exercise 1 first}/linkcase/link.tgz" -C "${WORK:?run exercise 1 first}/linkcase" loans.db
    ( cd "${WORK:?run exercise 1 first}/linkcase" && sha link.tgz > "${WORK:?run exercise 1 first}/vault/link.sha256" )
    refuses "symlink member, good checksum" "$WORK/linkcase/link.tgz" "$WORK/vault/link.sha256" "$L" "$WORK/scratch/r5" "$WORK/live" "$H"
+
+   # Many members: the guard must still print a reason, not die silently on a closed pipe.
+   mkdir -p "${WORK:?run exercise 1 first}/many"
+   ( cd "${WORK:?run exercise 1 first}/many" && for n in $(seq 1 3000); do : > "f$n"; done \
+     && tar -czf many.tgz -P --transform 's,^,/abs/,' f* && sha many.tgz > "${WORK:?run exercise 1 first}/vault/many.sha256" )
+   refuses "many members, absolute paths" "$WORK/many/many.tgz" "$WORK/vault/many.sha256" "$L" "$WORK/scratch/r6" "$WORK/live" "$H"
    ```
 
    Expected output (illustrative):
@@ -615,6 +623,7 @@ Run these in Lab A. They are zsh and Bash compatible when pasted into a terminal
    nothing was written outside the target
    ok (other archive, valid manifest of another): REFUSED: manifest has no entry for evil.tgz; not extracting
    ok (symlink member, good checksum): REFUSED: archive has a member that is not a regular file: lrwxrwxrwx you/you 0 2026-12-03 10:05 loans.db -> /etc/hostname
+   ok (many members, absolute paths): REFUSED: archive has an unsafe member: /abs/f1
    ```
 
    If you see something else: any `FAIL` line is a hole in a guard, so fix the guard before you trust the script with anything else. If the hostile case reports a different refusal, read `neg.out`: the manifest line must name `hostile.tgz` and be checked from its own directory, which the subshell does for you. If you change `restore.sh`, rerun this exercise, because the guards are the part of the script that has no other test.

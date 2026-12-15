@@ -204,14 +204,14 @@ Expected output (illustrative path and version):
 True 3.13.18
 ```
 
-If you see something else: `False` means Python is older than 3.11, so use a newer interpreter and call it by name instead of `python3`. The printed path should contain `msgcheck`. If you see the "mktemp failed" error instead, the shell is still in your previous directory: stop, and do not run the later exercises, because they write files into the current directory.
+If you see something else: `False` means Python is older than 3.11, so use a newer interpreter and call it by name instead of `python3`. The printed path should contain `msgcheck`. If you see the "mktemp failed" error instead, the shell is still in your previous directory: stop, and do not run the later exercises. Every later file is written to `$WORK` and the shell refuses if `WORK` is empty (a new terminal), but the commands that read the files use relative names, so `cd "$WORK"` first.
 
 ### Exercise 2: write the checker
 
 The script reads a draft file or stdin and an optional feed. It writes findings to stdout, logs to stderr and returns 0, 1 or 2 (no findings, findings, bad input or usage). The layout follows [[standards/python-ops-scripts-standard]]: `--help`, logging, honest exit codes.
 
 ```bash
-cat > msgcheck.py <<'EOF'
+cat > "${WORK:?run exercise 1 first}/msgcheck.py" <<'EOF'
 #!/usr/bin/env python3
 """msgcheck: lint an incident status draft against its feed.
 
@@ -424,7 +424,7 @@ If you see something else: a `SyntaxError` means the paste lost a line or an ind
 Feed lines are `HH:MM source text`, in UTC. The source `ic` with `state=<word>` is the commander's declared state, which the checker uses. Write the feed and four drafts: three that must fail and one that must pass.
 
 ```bash
-cat > f1.txt <<'EOF'
+cat > "${WORK:?run exercise 1 first}/f1.txt" <<'EOF'
 # F1, times are UTC, one invented shop, one day
 14:02 deploy  release 41 rolled out to all 6 checkout pods
 14:12 alert   checkout error rate above threshold
@@ -440,27 +440,27 @@ cat > f1.txt <<'EOF'
 14:32 ic      state=investigating
 EOF
 
-cat > d1.txt <<'EOF'
+cat > "${WORK:?run exercise 1 first}/d1.txt" <<'EOF'
 Status: Fixed
 Impact: Some customers could not pay.
 Next update: 14:20 UTC
 Root cause was the pool on checkout-7f9c6d5b44-x2k9p and it will be fixed by 14:45. We apologise for any inconvenience.
 EOF
 
-cat > d2.txt <<'EOF'
+cat > "${WORK:?run exercise 1 first}/d2.txt" <<'EOF'
 Status: Investigating
 Impact: 17 of 118 checkout attempts failed in the last 5 minutes.
 Next update: 14:45 UTC
 The failures are due to a bad release and human error. Customers should be back in 20 minutes.
 EOF
 
-cat > d3.txt <<'EOF'
+cat > "${WORK:?run exercise 1 first}/d3.txt" <<'EOF'
 Status: Resolved
 Impact: 26 of 118 checkout attempts failed, all fixed now.
 The problem was on db-primary-2.internal at 10.4.7.19 and we then watched the dashboards for a long time while the engineers who were on call went through every recent change one by one.
 EOF
 
-cat > ok.txt <<'EOF'
+cat > "${WORK:?run exercise 1 first}/ok.txt" <<'EOF'
 Status: Investigating
 Impact: 17 of 118 checkout attempts failed in the last 5 minutes, down from 38 of 120 at 14:13 UTC.
 Changed since 14:15 UTC: a rollback has finished on 3 of 6 checkout servers and the failure rate has fallen.
@@ -535,7 +535,7 @@ exit=2
 Replay F1 to its last line (14:32 UTC). Write the sheet first, then each message from it. The sheet is a template you fill; keep it short.
 
 ```bash
-cat > facts-f1.txt <<'EOF'
+cat > "${WORK:?run exercise 1 first}/facts-f1.txt" <<'EOF'
 Incident: checkout failures, first alert 14:12 UTC. Sheet owner: the person holding the comms hat.
 State: Investigating (declared by the commander at 14:32 UTC).
 Impact: 17 of 118 checkout attempts failed in the last 5 minutes at 14:28, down from 38 of 120 at 14:13. 14 support tickets at 14:31. Customers affected in total: unknown.
@@ -545,7 +545,7 @@ Doing: ops comparing rolled-back and paused pods. Where copies of this live: cha
 Next update: 14:45 UTC
 EOF
 
-cat > resp.txt <<'EOF'
+cat > "${WORK:?run exercise 1 first}/resp.txt" <<'EOF'
 Status: Investigating
 Impact: 17 of 118 checkout attempts failed in the last 5 minutes at 14:28, 38 of 120 at 14:13. 14 tickets by 14:31.
 Changed since 14:15 UTC: rollback of release 41 is done on 3 of 6 pods at 14:26 and paused on the other 3 at 14:29, on purpose, for comparison.
@@ -553,7 +553,7 @@ Hypothesis, not confirmed: release 41 is involved. Against it: rolled-back pods 
 Next update: 14:45 UTC
 EOF
 
-cat > supp.txt <<'EOF'
+cat > "${WORK:?run exercise 1 first}/supp.txt" <<'EOF'
 Status: Investigating
 Impact: 17 of 118 checkout attempts failed in the last 5 minutes, and 14 tickets have come in. How many customers are affected in total is unknown.
 Say to customers: payment may fail at checkout, the team is working on it, and the next public update is at 14:45 UTC.
@@ -561,7 +561,7 @@ Do not give a fix time or a cause. Neither is known.
 Next update: 14:45 UTC
 EOF
 
-cat > exec.txt <<'EOF'
+cat > "${WORK:?run exercise 1 first}/exec.txt" <<'EOF'
 Status: Investigating
 Impact: 17 of 118 checkout attempts failed in the last 5 minutes, down from 38 of 120 at 14:13 UTC. How many customers are affected in total is unknown.
 Action: we rolled back release 41 on 3 of 6 servers and failures fell. We paused the rest on purpose to compare. The cause is not yet confirmed.
@@ -603,7 +603,7 @@ The `--audience internal` flag turns off the internal-name check, because respon
 Write the feeds. They are invented, they share the same invented shop on different days, and each hides one mistake that the lesson's rules exist to prevent.
 
 ```bash
-cat > f2.txt <<'EOF'
+cat > "${WORK:?run exercise 1 first}/f2.txt" <<'EOF'
 # F2, times are UTC, the payment vendor day
 09:40 alert   card authorisations failing
 09:42 dash    card payments: 61 of 90 attempts failed in the last 5 minutes, wallet payments normal
@@ -615,7 +615,7 @@ cat > f2.txt <<'EOF'
 09:55 chat    sales: a client launches at 10:30 and wants to know when cards work
 EOF
 
-cat > f3.txt <<'EOF'
+cat > "${WORK:?run exercise 1 first}/f3.txt" <<'EOF'
 # F3, times are UTC, the "fixed" that was not
 16:05 pub     status page: "Fixed. Checkout is working normally."
 16:20 dash    checkout: 2 of 140 attempts failed in the last 5 minutes
@@ -626,7 +626,7 @@ cat > f3.txt <<'EOF'
 16:50 ic      state=investigating
 EOF
 
-cat > f4.txt <<'EOF'
+cat > "${WORK:?run exercise 1 first}/f4.txt" <<'EOF'
 # F4, times are UTC, the quiet dashboard
 11:10 dash    checkout error rate 0.4 percent, inside the normal range
 11:18 support 14 tickets in 30 minutes say the order confirmation email never arrived, usual is 2 per hour
@@ -637,7 +637,7 @@ cat > f4.txt <<'EOF'
 11:30 ic      state=investigating
 EOF
 
-cat > f5.txt <<'EOF'
+cat > "${WORK:?run exercise 1 first}/f5.txt" <<'EOF'
 # F5, times are UTC, the suspect that was innocent
 13:00 deploy  release 52 rolled out
 13:10 alert   search latency above threshold
@@ -653,7 +653,7 @@ cat > f5.txt <<'EOF'
 13:50 dash    search: 1.9 seconds median
 EOF
 
-cat > f6.txt <<'EOF'
+cat > "${WORK:?run exercise 1 first}/f6.txt" <<'EOF'
 # F6, times are UTC, the pings
 10:05 alert   queue consumer lag rising on order exports
 10:08 dash    exports: 0 of 36 scheduled exports delivered since 09:30
@@ -704,7 +704,7 @@ Leave blank lines out of your drafts: the checker skips them, but a person readi
 These are one reasonable answer each for the external or executive audience, not the only one. Draft g2 is for executives only: its sentence about an untested failover option is not for the status page. Write them, run them and compare with yours.
 
 ```bash
-cat > g2.txt <<'EOF'
+cat > "${WORK:?run exercise 1 first}/g2.txt" <<'EOF'
 Status: Identified
 Impact: 61 of 90 card payment attempts failed in the last 5 minutes. Wallet payments are normal. 22 tickets have come in, 18 of them about declined cards.
 Changed since 09:40 UTC: our card payment provider has published an incident on its own status page. It has given no estimate.
@@ -712,7 +712,7 @@ Not known: when card payments will work again. We have not tested sending cards 
 Next update: 10:15 UTC
 EOF
 
-cat > g3.txt <<'EOF'
+cat > "${WORK:?run exercise 1 first}/g3.txt" <<'EOF'
 Status: Investigating
 Correction to the 16:05 UTC update: it said checkout was fixed. That was wrong, and errors have come back.
 Impact: 29 of 133 checkout attempts failed in the last 5 minutes, after 2 of 140 at 16:20 UTC. 11 tickets have come in since 16:30 UTC.
@@ -720,7 +720,7 @@ Not known: why the errors came back. We are checking.
 Next update: 17:15 UTC
 EOF
 
-cat > g4.txt <<'EOF'
+cat > "${WORK:?run exercise 1 first}/g4.txt" <<'EOF'
 Status: Investigating
 Impact: 14 support tickets in 30 minutes say a confirmation email did not arrive, usual is 2 per hour. How many customers are affected is unknown.
 Known: 212 orders were placed in the last 30 minutes, which is normal. Checkout errors are inside the normal range.
@@ -729,7 +729,7 @@ Not known: whether the emails are late or lost. We are checking whether the mail
 Next update: 11:55 UTC
 EOF
 
-cat > g5.txt <<'EOF'
+cat > "${WORK:?run exercise 1 first}/g5.txt" <<'EOF'
 Status: Identified
 Correction to the 13:20 UTC update: the release made at 13:00 UTC is not the cause. Rolling it back did not help.
 Impact: search takes 1.9 seconds at the median, usual is 0.6, down from 4.8 at 13:12 UTC. How many customers noticed is unknown.
@@ -737,17 +737,17 @@ Changed since 13:46 UTC: a setting switched on at 12:58 UTC has been switched of
 Next update: 14:15 UTC
 EOF
 
-cat > g6.txt <<'EOF'
+cat > "${WORK:?run exercise 1 first}/g6.txt" <<'EOF'
 Status: Investigating
 Impact: 0 of 36 scheduled exports have been delivered since 09:30 UTC. Other parts of the service are not affected as far as we can tell.
 Changed since 10:05 UTC: we found that the export worker stops on one message it cannot read. This is not yet confirmed as the whole cause.
-Not known: when exports will resume. The work is 15 minutes if the review of the fix finishes without surprises, and the on-call engineer owns it. We will say at the next update whether that held.
+Not known: when exports will resume. If the review of the fix finishes without surprises, the work is about 15 to 30 minutes, and the on-call engineer owns it. We will say at the next update whether that held.
 Next update: 10:40 UTC
 EOF
 
 for n in 2 3 4 5 6; do
   echo "--- g$n"
-  python3 msgcheck.py "g$n.txt" --feed "f$n.txt" --cadence 30
+  python3 msgcheck.py "g$n.txt" --feed "f$n.txt" --cadence 30 --allow 30
   echo "exit=$?"
 done
 ```
@@ -772,14 +772,14 @@ INFO 0 finding(s)
 exit=0
 ```
 
-Passing does not make these correct. Compare line by line with your own: where did you say something the reference does not, and could you point to the feed line for it? The F6 reference gives a figure with its condition and an owner ("the work is 15 minutes if the review of the fix finishes without surprises, and the on-call engineer owns it") and promises to say whether it held. The checker does not flag it, but whether a reader would take 15 minutes as a promise is rubric row 6, and that is yours to judge; to give a range, add a second figure and keep the condition. If you see something else: a `NUMBER` finding on a time or figure means it is not in the feed text, which is the check working.
+Passing does not make these correct. Compare line by line with your own: where did you say something the reference does not, and could you point to the feed line for it? The F6 reference gives a range with its condition and an owner ("if the review of the fix finishes without surprises, the work is about 15 to 30 minutes, and the on-call engineer owns it") and promises to say whether it held. The loop passes `--allow 30` because 30 is a figure you derived from the range, not a bare feed number. The checker cannot judge whether a reader would still take the range as a promise; that is rubric row 6, and it is yours to judge. If you see something else: a `NUMBER` finding on a time or figure means it is not in the feed text, which is the check working.
 
 ### Exercise 7: fool the checker, then do not
 
 Write a draft that passes and misleads. The point is to see where the checker's limits are before trusting it.
 
 ```bash
-cat > fool.txt <<'EOF'
+cat > "${WORK:?run exercise 1 first}/fool.txt" <<'EOF'
 Status: Investigating
 Impact: 17 of 118 checkout attempts failed in the last 5 minutes, and the database fault is confirmed.
 Next update: 14:45 UTC
@@ -802,7 +802,7 @@ It passes, because "confirmed" appears, the figures are in the feed and the form
 Score each draft 0, 1 or 2 per row, using the rubric below. Put ten lines in a file, `row score`, and let a small command total it. Replace the scores below with your own.
 
 ```bash
-cat > scores.txt <<'EOF'
+cat > "${WORK:?run exercise 1 first}/scores.txt" <<'EOF'
 1 2
 2 2
 3 1

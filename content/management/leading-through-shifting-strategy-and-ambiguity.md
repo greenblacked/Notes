@@ -182,7 +182,7 @@ else
 fi
 
 declare -A per_week
-while IFS='|' read -r day type owner reason; do
+while IFS='|' read -r day type owner reason || [[ -n "${day:-}" ]]; do
   reason="${reason%$'\r'}"
   day="${day// /}"
   type="${type// /}"

@@ -144,7 +144,7 @@ Run these in Lab B. They are zsh and Bash compatible, none uses `exit`, `return`
 1. **Check the lab and the proxy mode, then build the app.** Define the helper first, because every later command uses it.
 
    ```bash
-   WORK="$(mktemp -d)"
+   WORK="$(mktemp -d)" && [ -d "$WORK" ] || echo "mktemp failed; stop here" >&2
    unalias k 2>/dev/null || true
    k() { kubectl --context kind-lab "$@"; }
    case "$(type k 2>&1 | head -n 1)" in *alias*) echo "k is still an alias; it would skip the pinned context. Stop and fix this first." >&2 ;; *) echo "k is a function pinned to kind-lab" ;; esac
@@ -154,7 +154,7 @@ Run these in Lab B. They are zsh and Bash compatible, none uses `exit`, `return`
    docker exec lab-worker2 sh -c 'for t in iptables conntrack ip; do command -v "$t" >/dev/null 2>&1 && echo "have $t" || echo "MISSING $t"; done'
    ```
 
-   Many people have `alias k=kubectl`. The `unalias` line removes it for this shell, so `k` is the pinned function and every `k apply`, `k scale` and `k delete` below carries `--context kind-lab`. If the check prints the alias warning, do not go on.
+   Many people have `alias k=kubectl`. The `unalias` line removes it for this shell, so `k` is the pinned function and every `k apply`, `k scale` and `k delete` below carries `--context kind-lab`. If the check prints the alias warning, do not go on. `WORK` and `k` exist only in the shell where you defined them: in a new terminal, rerun this block before any later exercise. The commands that change the cluster (the scale and `exec` lines) spell out `--context kind-lab` anyway.
 
    Expected output (illustrative):
 
@@ -176,7 +176,7 @@ Run these in Lab B. They are zsh and Bash compatible, none uses `exit`, `return`
    Now the application. The image logs the client address and path of every request, and each Pod writes its own name into the page it serves. Pin the image tag, or its digest for anything beyond a lab.
 
    ```bash
-   cat > "$WORK/web.yaml" <<'EOF'
+   cat > "${WORK:?run exercise 1 first}/web.yaml" <<'EOF'
    apiVersion: v1
    kind: Namespace
    metadata:
@@ -278,7 +278,7 @@ Run these in Lab B. They are zsh and Bash compatible, none uses `exit`, `return`
            limits:
              memory: 32Mi
    EOF
-   k apply -f "$WORK/web.yaml"
+   k apply -f "${WORK:?run exercise 1 first}/web.yaml"
    k -n trace rollout status deploy/web --timeout=120s
    k -n trace wait --for=condition=Ready pod/client --timeout=60s
    ```
@@ -336,7 +336,7 @@ Run these in Lab B. They are zsh and Bash compatible, none uses `exit`, `return`
    Traffic entering the node from a Pod's network interface passes `PREROUTING`, which jumps to `KUBE-SERVICES`; that is hop 3 starting. Now save the script. It finds the rule for the Service's address and port, follows the `KUBE-SVC` chain to every `KUBE-SEP` chain, collects each rewrite target and compares the set with the ready addresses in the EndpointSlices.
 
    ```bash
-   cat > "$WORK/trace-rules.sh" <<'EOF'
+   cat > "${WORK:?run exercise 1 first}/trace-rules.sh" <<'EOF'
    #!/usr/bin/env bash
    # Usage: trace-rules.sh <namespace> <service> <node-container>
    # Reads kube-proxy's iptables NAT rules on one kind node and compares the
@@ -396,7 +396,7 @@ Run these in Lab B. They are zsh and Bash compatible, none uses `exit`, `return`
      exit 1
    fi
    EOF
-   bash "$WORK/trace-rules.sh" trace web lab-worker2
+   bash "${WORK:?run exercise 1 first}/trace-rules.sh" trace web lab-worker2
    ```
 
    Expected output (illustrative):
@@ -436,7 +436,7 @@ Run these in Lab B. They are zsh and Bash compatible, none uses `exit`, `return`
 5. **The marker trace.** Save the script, then send one request through the Service and check the hops.
 
    ```bash
-   cat > "$WORK/trace-request.sh" <<'EOF'
+   cat > "${WORK:?run exercise 1 first}/trace-request.sh" <<'EOF'
    #!/usr/bin/env bash
    # Usage: trace-request.sh <namespace> <service> <client-pod> <client-node-container>
    # Sends one request with a unique marker through the Service and checks
@@ -524,7 +524,7 @@ Run these in Lab B. They are zsh and Bash compatible, none uses `exit`, `return`
    [ "$FAILS" -eq 0 ] || { echo "result: $FAILS hop(s) failed"; exit 1; }
    echo "result: every checked hop passed"
    EOF
-   bash "$WORK/trace-request.sh" trace web client lab-worker2
+   bash "${WORK:?run exercise 1 first}/trace-request.sh" trace web client lab-worker2
    ```
 
    Expected output (illustrative):
@@ -585,12 +585,12 @@ Run these in Lab B. They are zsh and Bash compatible, none uses `exit`, `return`
    wait_seps() {
      want="$1"; t0="$(date +%s)"; n=0; ok=no
      while [ "$n" -lt 60 ] && [ "$ok" = no ]; do
-       if bash "$WORK/trace-rules.sh" trace web lab-worker2 2>/dev/null | grep -q "verdict=MATCH seps=$want "; then ok=yes; else n=$((n + 1)); sleep 1; fi
+       if bash "${WORK:?run exercise 1 first}/trace-rules.sh" trace web lab-worker2 2>/dev/null | grep -q "verdict=MATCH seps=$want "; then ok=yes; else n=$((n + 1)); sleep 1; fi
      done
      if [ "$ok" = yes ]; then echo "rules match $want endpoint(s) after about $(( $(date +%s) - t0 )) s"; else echo "gave up after 60 s waiting for $want endpoint(s)" >&2; fi
    }
-   k -n trace scale deploy/web --replicas=2; wait_seps 2
-   k -n trace scale deploy/web --replicas=3; wait_seps 3
+   kubectl --context kind-lab -n trace scale deploy/web --replicas=2; wait_seps 2
+   kubectl --context kind-lab -n trace scale deploy/web --replicas=3; wait_seps 3
    ```
 
    Expected output (illustrative):
@@ -609,7 +609,7 @@ Run these in Lab B. They are zsh and Bash compatible, none uses `exit`, `return`
    ```bash
    P="$(k -n trace get pods -l app=web -o jsonpath='{.items[0].metadata.name}')"
    PIP="$(k -n trace get pod "$P" -o jsonpath='{.status.podIP}')"
-   i=0; while [ "$i" -lt 12 ]; do k -n trace exec "$P" -- wget -qO- -T 3 "http://web/?m=hairpin" >/dev/null; i=$((i + 1)); done
+   i=0; while [ "$i" -lt 12 ]; do kubectl --context kind-lab -n trace exec "$P" -- wget -qO- -T 3 "http://web/?m=hairpin" >/dev/null; i=$((i + 1)); done
    echo "caller: $P at $PIP"
    for p in $(k -n trace get pods -l app=web -o jsonpath='{.items[*].metadata.name}'); do
      echo "== $p"; k -n trace logs "$p" | grep 'm=hairpin' | cut -d' ' -f1 | sort | uniq -c
@@ -635,7 +635,7 @@ Run these in Lab B. They are zsh and Bash compatible, none uses `exit`, `return`
 10. **Write the trace report.** Keep a short record of every trace, so the next person sees which hops were checked.
 
     ```bash
-    cat > "$WORK/trace-report.md" <<'EOF'
+    cat > "${WORK:?run exercise 1 first}/trace-report.md" <<'EOF'
     # Trace report: <namespace>/<service>
 
     Date:
@@ -657,7 +657,7 @@ Run these in Lab B. They are zsh and Bash compatible, none uses `exit`, `return`
     ## Differences from production
     ## Conclusion
     EOF
-    head -n 3 "$WORK/trace-report.md"
+    head -n 3 "${WORK:?run exercise 1 first}/trace-report.md"
     ```
 
     Expected output (illustrative):
@@ -675,7 +675,8 @@ Run these in Lab B. They are zsh and Bash compatible, none uses `exit`, `return`
     ```bash
     case "$(type k 2>&1 | head -n 1)" in *alias*) echo "k is an alias; stop, redo the helper from exercise 1" >&2 ;; *) kubectl --context kind-lab delete namespace trace ;; esac
     unset -f k wait_seps
-    case "${WORK:-}" in */tmp.*) [ -d "$WORK" ] && rm -rf "$WORK" ;; *) echo "WORK is not a mktemp path; not removing anything" >&2 ;; esac
+    TMPROOT="${TMPDIR:-/tmp}"; TMPROOT="${TMPROOT%/}"
+    case "${WORK:-}" in *..*) echo "WORK contains ..; not removing anything" >&2 ;; "$TMPROOT"/tmp.*|/tmp/tmp.*|/var/folders/*/tmp.*) [ -d "$WORK" ] && rm -rf -- "$WORK" ;; *) echo "WORK is not a mktemp path; not removing anything" >&2 ;; esac
     ```
 
     Expected output (illustrative):

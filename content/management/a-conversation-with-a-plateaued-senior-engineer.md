@@ -227,7 +227,7 @@ Read that as a question, not a verdict: scope and decisions are rising while rev
 
 ## Prep sheet, conversation outline and exercise
 
-The prep sheet is filled in before the conversation and is for you, not for sharing. Write it as if the person may read it: it can be requested, shown in a dispute or found in a shared folder. Record observed work facts and the questions you will ask, and nothing that speculates about their health or private life. Store it where HR policy says such notes live, and delete it after the conversation unless HR tells you to keep it.
+The prep sheet is filled in before the conversation and is for you, not for sharing. Write it as if the person may read it: it can be requested, shown in a dispute or found in a shared folder. Record observed work facts and the questions you will ask, and nothing that speculates about their health or private life. Store it where HR policy says such notes live and keep or delete it according to that policy's retention period. Never delete it while a grievance, dispute or data-access request is pending or reasonably expected; ask HR first.
 
 ```markdown title="plateau-conversation-prep.md"
 # Prep: career conversation with <name>

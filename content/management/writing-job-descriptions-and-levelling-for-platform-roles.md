@@ -49,10 +49,10 @@ The harder call was the level, and the lead and the engineering director disagre
 
 Next came the question of whether to put the level in the title.
 
-| Option                                                  | In its favour                                                                                   | Against                                                                                                    |
-| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Level in the title ("Senior Site Reliability Engineer") | Filters well, candidates know what they are applying for, and it matches how most people search | Fixes the expectation before anyone reads the body; mismatches with the scope are visible and embarrassing |
-| Level only in the body                                  | Lets the scope speak first; avoids overpromising a title                                        | Fewer people click, and candidates cannot tell at a glance whether it is for them                          |
+| Option                                                  | In its favour                                                                                                   | Against                                                                                                    |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Level in the title ("Senior Site Reliability Engineer") | Filters well, candidates know what they are applying for, and likely matches how candidates search (unmeasured) | Fixes the expectation before anyone reads the body; mismatches with the scope are visible and embarrassing |
+| Level only in the body                                  | Lets the scope speak first; avoids overpromising a title                                                        | May get fewer clicks (unmeasured), and candidates cannot tell at a glance whether it is for them           |
 
 The lead chose the level in the title and made the body prove it. The reason was practical: if the body then described Staff work, anybody reading both would see the mismatch, which is the check a title gives you for free. A title and a body that disagree are a red flag to candidates and a reminder to the writer.
 
@@ -78,7 +78,7 @@ The posting separated the two lists with a plain label. "Nice to have" meant "we
 
 The old advert asked for "8+ years". The lead wanted to replace it with a description of the scope: has owned a system in production through at least one significant incident and one major change. Recruiting objected: their applicant system had a filter on years, and the internal approval form for the vacancy had a field for it.
 
-Whether to describe the scope or keep a number was an honest trade-off. The pragmatic answer was both, in different places. The posting body described scope evidence. The recruiting form carried a number, chosen as a low floor and not as the bar, and the lead wrote down that it was for the filter only. A years-of-experience floor in an applicant filter can amount to indirect age discrimination in some places, so take that question to HR or counsel before you set one. Check this with recruiting before you publish, because it varies by system, and do not assume that a number in the form must also appear in the advert.
+Whether to describe the scope or keep a number was an honest trade-off. The pragmatic answer was to describe scope in the posting and take the number question to HR before anything was set. The posting body described scope evidence. The lead asked HR whether the form could carry a number at all. A years-of-experience floor in an applicant filter can amount to indirect age discrimination in some places, and it also screens out people from other backgrounds who could do the job. HR confirmed the field could hold a low number for reporting, but that it must not auto-reject anyone, so the filter was switched off and every application was read by a person. Check this with HR or counsel and recruiting before you publish, because it varies by system and place, and do not assume that a number in the form must also appear in the advert.
 
 ### Pay, location and what the posting must say
 
@@ -188,8 +188,8 @@ Things that look like a second job and are deliberately left out: <list>
 - Must-haves (cap 5), each with the scorecard competency that tests it:
   1. <item> -> <competency>
 - Nice-to-haves, each learnable in the first quarter: <list>
-- Years figure: advert shows <none / number>, recruiting form shows <number>,
-  because <reason>
+- Years figure: advert shows <none / number>, recruiting form shows <none / number>,
+  HR-approved on <date>, auto-reject off: yes/no, because <reason>
 - Pay range: <range, location, approved by whom, on which date>
 - On-call facts: <rotation, recent paging load, compensation, what is changing>
 - Process: <stages, exercise length, total time, adjustments line>

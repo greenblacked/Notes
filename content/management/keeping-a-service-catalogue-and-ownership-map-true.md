@@ -139,12 +139,13 @@ def check(d: Path, today: date) -> list[dict]:
 
     for e in entities:
         eid, owner = e["id"], e.get("owner", "")
-        ask = owner if owner in groups else "platform-lead"
+        owner_ok = owner in groups and groups[owner].get("active_members", 0) >= 1
+        ask = owner if owner_ok else "platform-lead"
         if owner not in groups:
             add("error", "owner-unresolved", eid, ask,
                 f"owner '{owner}' is not a group in the identity export")
-        elif groups[owner].get("active_members", 0) < 1:
-            add("error", "owner-empty", eid, "platform-lead",
+        elif not owner_ok:
+            add("error", "owner-empty", eid, ask,
                 f"owner group '{owner}' has no active members")
         if e.get("lifecycle") == "production":
             for field in PROD_LINKS:
@@ -179,7 +180,7 @@ def main() -> int:
     p.add_argument("--today", type=date.fromisoformat, default=date.today())
     p.add_argument("--report-only", action="store_true", help="exit 0 even with findings")
     a = p.parse_args()
-    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    logging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(message)s")
     if not a.export_dir.is_dir():
         print(f"usage error: {a.export_dir} is not a directory", file=sys.stderr)
         return 2
