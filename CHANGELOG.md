@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-21
+
 ### Added
 
 - **Two Dynatrace notes in Tools, and a `dynatrace` tag.** One covers the current platform from an operator's side (Grail and DQL, bucket retention, Davis AI, OpenPipeline, Workflows, the built-in apps, migration from classic, the DPS licensing model, dtctl and dt-app) with operating advice on query cost and workflow permissions. The other covers the Dynatrace Operator and DynaKube modes, runtime vulnerability analytics, Kubernetes security posture management, OpenTelemetry and the Terraform provider, with a comparison against the GKE-native and Prometheus stack. Both are unrated: they were checked against search summaries only, not the documentation pages, and each lists what was not verified. The tag is added to the Platform row of the taxonomy in Writing notes.
