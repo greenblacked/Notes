@@ -5,7 +5,7 @@ tags:
   - management
   - leadership
 created: 2026-10-16
-modified: 2026-12-03
+modified: 2026-12-22
 draft: false
 ---
 
@@ -64,6 +64,7 @@ These notes cover the engineering manager's side of a platform or DevOps team. T
 - [[promotion-calibration-and-sponsorship|Promotion calibration and sponsorship for platform engineers]]: prepare and argue a promotion case in calibration, sponsor engineers for visible work and check the process for bias toward loud or visible work.
 - [[coaching-an-engineer-through-a-promotion-denial|Coaching a strong engineer through a promotion denial]]: tell a strong engineer the promotion did not happen, say what you can and cannot promise, agree a growth plan and read the retention risk.
 - [[moving-between-individual-contributor-and-manager-roles|Trying management and going back without shame]]: Run a time-boxed management trial, step back from management cleanly, and keep the return from reading as failure for the person or the team.
+- [[moving-from-devops-lead-to-ai-security-lead-or-em|Moving from DevOps lead to AI security lead or EM in 12 months]]: a phased plan with a gap analysis against current postings, technical and leadership tracks, certifications with costs, portfolio projects and quarterly metrics.
 - [[managing-a-difficult-high-performer|Managing a high performer whose behaviour hurts the team]]: separate impact from conduct, set behaviour expectations for a senior engineer, count the cost to the team and know when to escalate.
 - [[team-health-checks|Running team health checks in a platform team]]: a recurring team-owned health check with self-rated dimensions, run in a retrospective, with action on red areas and no manager scorecards.
 - [[leave-coverage-and-return-from-absence|Leave coverage and return from long absence]]: plan cover for parental leave, sabbaticals and long sick leave, hand over services and on-call, and re-onboard on return.
