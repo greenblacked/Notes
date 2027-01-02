@@ -460,6 +460,12 @@ async function openDiagramPage(page: Page) {
   // The drawing and the motion-ready waits below may take 15s each on the headless WebKit phone.
   const { browserName, isMobile } = test.info().project.use
   test.slow(browserName === "webkit" && !!isMobile, "headless WebKit at 3x paints slowly")
+  const chunkRequests: string[] = []
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname.includes("/static/vendor/mermaid/chunks/")) {
+      chunkRequests.push(request.url())
+    }
+  })
   await page.goto(diagramPage)
   await page.waitForLoadState("networkidle")
   await page.waitForFunction(
@@ -469,6 +475,15 @@ async function openDiagramPage(page: Page) {
       ),
     undefined,
     { timeout: 15_000 },
+  )
+  const svg = page.locator(".center code.mermaid > svg")
+  await expect(svg).toHaveCount(1)
+  // Mermaid 13 can split labels into SVG text spans without intervening whitespace.
+  await expect(svg).toContainText(/Service\s*blue:\s*v1,\s*6\s*pods/)
+  await expect(svg).toContainText(/Service\s*green:\s*v2,\s*6\s*pods/)
+  expect(chunkRequests.length).toBeGreaterThan(0)
+  expect(chunkRequests.every((url) => new URL(url).origin === new URL(page.url()).origin)).toBe(
+    true,
   )
   await expect(page.locator("html")).toHaveClass(/motion-ready/, { timeout: 15_000 })
 }
@@ -531,6 +546,9 @@ test("the section row stays put while the diagrams are redrawn for a new theme",
   await expect(page.locator("html")).not.toHaveAttribute("saved-theme", "light")
   // Until the new SVGs are in (they were removed for a moment), then a while longer.
   await redrawn(page)
+  await expect(page.locator(".center code.mermaid > svg")).toContainText(
+    /Service\s*green:\s*v2,\s*6\s*pods/,
+  )
   await page.waitForTimeout(1_500)
   expect(await tuckLog(page)).toEqual([])
   await expect(page.locator("html")).toHaveAttribute("data-bar-tucked", /.*/)
@@ -624,9 +642,9 @@ test("a second switch while the diagrams are redrawn keeps the page and the row 
   expect(Math.abs((await page.evaluate(() => scrollY)) - before)).toBeLessThan(2)
 })
 
-// The second switch comes inside the first redraw, in the same task as the mutation that shows the
-// temporary wrapper gone (the block holds neither the wrapper nor an SVG). The first run's SVG
-// then still lands, and it must not release the lock: the latest redraw is not in yet.
+// The second switch comes synchronously inside the first redraw, as soon as the original SVG is
+// removed. Mermaid 13 stages its render off the diagram block, so do not depend on a temporary
+// wrapper in that block. The next finished SVG must not release the latest lock prematurely.
 test("a late SVG of the first redraw does not release the lock of the second", async ({
   page,
   isMobile,
@@ -655,12 +673,10 @@ test("a late SVG of the first redraw does not release the lock of the second", a
     const code = document.querySelector<HTMLElement>(".center code.mermaid")!
     const pre = code.parentElement!
     const toggle = document.querySelector<HTMLElement>(".darkmode")!
-    let wrapper = false
     new MutationObserver(() => {
       const svg = code.querySelector(":scope > svg")
       if (!w.__clicked) {
-        if (code.children.length > 0 && !svg) wrapper = true
-        if (!wrapper || code.children.length !== 0) return
+        if (svg) return
         w.__clicked = true
         w.__drawn = [...document.querySelectorAll(".center code.mermaid")].map((c) =>
           c.querySelector(":scope > svg"),
