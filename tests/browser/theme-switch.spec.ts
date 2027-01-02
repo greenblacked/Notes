@@ -478,8 +478,9 @@ async function openDiagramPage(page: Page) {
   )
   const svg = page.locator(".center code.mermaid > svg")
   await expect(svg).toHaveCount(1)
-  await expect(svg).toContainText("Service blue: v1, 6 pods")
-  await expect(svg).toContainText("Service green: v2, 6 pods")
+  // Mermaid 13 can split labels into SVG text spans without intervening whitespace.
+  await expect(svg).toContainText(/Service\s*blue:\s*v1,\s*6\s*pods/)
+  await expect(svg).toContainText(/Service\s*green:\s*v2,\s*6\s*pods/)
   expect(chunkRequests.length).toBeGreaterThan(0)
   expect(chunkRequests.every((url) => new URL(url).origin === new URL(page.url()).origin)).toBe(
     true,
@@ -546,7 +547,7 @@ test("the section row stays put while the diagrams are redrawn for a new theme",
   // Until the new SVGs are in (they were removed for a moment), then a while longer.
   await redrawn(page)
   await expect(page.locator(".center code.mermaid > svg")).toContainText(
-    "Service green: v2, 6 pods",
+    /Service\s*green:\s*v2,\s*6\s*pods/,
   )
   await page.waitForTimeout(1_500)
   expect(await tuckLog(page)).toEqual([])
