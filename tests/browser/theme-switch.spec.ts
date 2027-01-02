@@ -460,6 +460,12 @@ async function openDiagramPage(page: Page) {
   // The drawing and the motion-ready waits below may take 15s each on the headless WebKit phone.
   const { browserName, isMobile } = test.info().project.use
   test.slow(browserName === "webkit" && !!isMobile, "headless WebKit at 3x paints slowly")
+  const chunkRequests: string[] = []
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname.includes("/static/vendor/mermaid/chunks/")) {
+      chunkRequests.push(request.url())
+    }
+  })
   await page.goto(diagramPage)
   await page.waitForLoadState("networkidle")
   await page.waitForFunction(
@@ -469,6 +475,14 @@ async function openDiagramPage(page: Page) {
       ),
     undefined,
     { timeout: 15_000 },
+  )
+  const svg = page.locator(".center code.mermaid > svg")
+  await expect(svg).toHaveCount(1)
+  await expect(svg).toContainText("Service blue: v1, 6 pods")
+  await expect(svg).toContainText("Service green: v2, 6 pods")
+  expect(chunkRequests.length).toBeGreaterThan(0)
+  expect(chunkRequests.every((url) => new URL(url).origin === new URL(page.url()).origin)).toBe(
+    true,
   )
   await expect(page.locator("html")).toHaveClass(/motion-ready/, { timeout: 15_000 })
 }
@@ -531,6 +545,9 @@ test("the section row stays put while the diagrams are redrawn for a new theme",
   await expect(page.locator("html")).not.toHaveAttribute("saved-theme", "light")
   // Until the new SVGs are in (they were removed for a moment), then a while longer.
   await redrawn(page)
+  await expect(page.locator(".center code.mermaid > svg")).toContainText(
+    "Service green: v2, 6 pods",
+  )
   await page.waitForTimeout(1_500)
   expect(await tuckLog(page)).toEqual([])
   await expect(page.locator("html")).toHaveAttribute("data-bar-tucked", /.*/)

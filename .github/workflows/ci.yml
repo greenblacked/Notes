@@ -49,6 +49,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Check Playwright image version
+        run: node --test --test-name-pattern="the browser job runs in the official Playwright image" scripts/workflows.test.mjs
+
       - name: Type check
         run: npm run check
 
@@ -112,7 +115,7 @@ jobs:
     #     https://mcr.microsoft.com/v2/playwright/manifests/v<version>-noble | grep -i docker-content-digest
     # --ipc=host and --init as Playwright's Docker docs recommend (Chromium shared memory, PID 1).
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
       options: --ipc=host --init
     # Container jobs default to sh; the steps use bash syntax ([[ ]]).
     defaults:

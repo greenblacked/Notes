@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ## [Unreleased]
 
+## [0.18.2] - 2027-01-02
+
+### Fixed
+
+- Keep the pinned Playwright browser image aligned with the locked test package and check the image before building.
+- Restore the direct D3 type dependency and self-host Mermaid 13 minified chunks at their published paths. Add asset-copy and diagram-rendering regression coverage.
+
+### Changed
+
+- Update the grouped npm dependencies, including Playwright 1.66.1, and upgrade Mermaid to 13.0.0.
+
 ## [0.18.0] - 2026-12-21
 
 ### Added

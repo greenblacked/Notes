@@ -41,6 +41,7 @@ import {
 import { dirname, join, relative } from "node:path"
 import { fileURLToPath } from "node:url"
 import { buildGraphData } from "./graph-data.mjs"
+import { copyMermaidAssets } from "./mermaid-assets.mjs"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
 const pub = join(root, "public")
@@ -64,16 +65,7 @@ function* walk(dir) {
 
 // 1. Copy the pinned libraries.
 mkdirSync(vendor, { recursive: true })
-const mermaidDir = join(vendor, "mermaid")
-mkdirSync(mermaidDir, { recursive: true })
-cpSync(nm("mermaid", "dist", "mermaid.esm.min.mjs"), join(mermaidDir, "mermaid.esm.min.mjs"))
-cpSync(
-  nm("mermaid", "dist", "chunks", "mermaid.esm.min"),
-  join(mermaidDir, "chunks", "mermaid.esm.min"),
-  {
-    recursive: true,
-  },
-)
+copyMermaidAssets(nm("mermaid", "dist"), join(vendor, "mermaid"))
 
 // 1b. Slim graph index for the graph view.
 const contentIndexPath = join(pub, "static", "contentIndex.json")
