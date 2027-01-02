@@ -642,9 +642,9 @@ test("a second switch while the diagrams are redrawn keeps the page and the row 
   expect(Math.abs((await page.evaluate(() => scrollY)) - before)).toBeLessThan(2)
 })
 
-// The second switch comes inside the first redraw, in the same task as the mutation that shows the
-// temporary wrapper gone (the block holds neither the wrapper nor an SVG). The first run's SVG
-// then still lands, and it must not release the lock: the latest redraw is not in yet.
+// The second switch comes synchronously inside the first redraw, as soon as the original SVG is
+// removed. Mermaid 13 stages its render off the diagram block, so do not depend on a temporary
+// wrapper in that block. The next finished SVG must not release the latest lock prematurely.
 test("a late SVG of the first redraw does not release the lock of the second", async ({
   page,
   isMobile,
@@ -673,12 +673,10 @@ test("a late SVG of the first redraw does not release the lock of the second", a
     const code = document.querySelector<HTMLElement>(".center code.mermaid")!
     const pre = code.parentElement!
     const toggle = document.querySelector<HTMLElement>(".darkmode")!
-    let wrapper = false
     new MutationObserver(() => {
       const svg = code.querySelector(":scope > svg")
       if (!w.__clicked) {
-        if (code.children.length > 0 && !svg) wrapper = true
-        if (!wrapper || code.children.length !== 0) return
+        if (svg) return
         w.__clicked = true
         w.__drawn = [...document.querySelectorAll(".center code.mermaid")].map((c) =>
           c.querySelector(":scope > svg"),

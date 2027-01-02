@@ -11,7 +11,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 ### Fixed
 
 - Keep the pinned Playwright browser image aligned with the locked test package and check the image before building.
-- Restore the direct D3 type dependency and self-host Mermaid 13 minified chunks at their published paths. Add asset-copy and diagram-rendering regression coverage.
+- Restore the direct D3 type dependency and self-host Mermaid 13 minified chunks at their published paths. Preserve the classic dark diagram geometry, and add asset-copy and diagram-rendering regression coverage.
 
 ### Changed
 

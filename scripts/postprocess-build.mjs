@@ -82,6 +82,12 @@ const rewrites = [
     re: /https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/mermaid\/[0-9.]+\/mermaid\.esm\.min\.mjs/g,
     to: "/static/vendor/mermaid/mermaid.esm.min.mjs",
   },
+  {
+    // Mermaid 13's "dark" is a new geometry family. "classic-dark" preserves the v12
+    // geometry shared with "base", preventing a layout shift on a theme redraw.
+    re: /"dark":"base"(?=,themeVariables:\{fontFamily:)/g,
+    to: '"classic-dark":"base"',
+  },
 ]
 const counts = rewrites.map(() => 0)
 const preconnect = /<link rel="preconnect" href="https:\/\/cdnjs\.cloudflare\.com"[^>]*>/g
@@ -170,5 +176,5 @@ for (const file of walk(pub)) {
 if (leftovers.length > 0) fail(`third-party origins remain:\n  ${leftovers.join("\n  ")}`)
 
 console.log(
-  `postprocess-build: graph.json nodes=${graph.nodes.length} links=${graph.links.length}, rewrote mermaid=${counts[0]} url(s), removed ${preconnects} preconnect hint(s) and ${dataFnsRemoved} data-data-fns attribute(s), copied ${fontFiles.length} font files (${fontBytes} bytes), light theme by default`,
+  `postprocess-build: graph.json nodes=${graph.nodes.length} links=${graph.links.length}, rewrote mermaid=${counts[0]} url(s) and ${counts[1]} dark theme(s), removed ${preconnects} preconnect hint(s) and ${dataFnsRemoved} data-data-fns attribute(s), copied ${fontFiles.length} font files (${fontBytes} bytes), light theme by default`,
 )
